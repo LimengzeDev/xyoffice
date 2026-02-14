@@ -1,0 +1,296 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/iconfont.css" />
+		<link rel="stylesheet" href="../css/timeline.css" />
+		<style>
+			fieldset {
+				border-bottom: none;
+				border-left: none;
+				border-right: none;
+			}
+			
+			span.done {
+				border-radius: 9px;
+				margin-left: 10px;
+				font-size: 10px;
+				padding: 3px 6px;
+				background-color: #5FB878;
+				color: #fff;
+			}
+			.cd-timeline-content span
+			{
+				border-radius: 9px;
+				margin-left: 10px;
+				font-size: 10px;
+				padding: 3px 6px;
+			}
+			span.ing,
+			span.cancel,
+			span.time {
+				border-radius: 9px;
+				margin-left: 10px;
+				font-size: 10px;
+				padding: 3px 6px;
+				background-color: #e6e6e6;
+				color: #666;
+			}
+			.mid{
+				    background-color: #398EED;
+    				color: #fff;
+			}
+			.fast { background-color: #EE544F; color: #fff; }
+        .high { background-color: #F7B32B; color: #fff; }
+        .low { background-color: #83B6BA; color: #fff; }
+        .del { background-color: #FF5722; color: #fff; cursor: pointer; }
+        .manage { background-color: #f3f3f3; border-radius: 6px; margin-left: 20px; padding: 3px; font-size: 13px; }
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<fieldset style="margin-top: 20px;">
+				<legend v-text="flow.Title"></legend>
+			</fieldset>
+			<section id="cd-timeline" class="cd-container" style="">
+				<div class="cd-timeline-block" v-if="(flow != '')">
+					<div class="cd-timeline-img cd-picture"></div>
+					<div class="cd-timeline-content">
+						<div>{{createtime}} {{creator}}<span class='done'>立项</span> <span v-bind:class="flow.Status==0?'ing':(flow.Status==1?'done':'cancel')">{{flow.Status==0?'进行中':(flow.Status==1?'完成':'关闭')}}</span></div>
+						<div style="margin-top: 5px;"><span class='time'>{{flow.BeginTime}}至 {{(flow.EndTime == null ? '' :flow.EndTime)}}</span></div>
+						<div class="content-edit" v-html="flow.Content" v-on:tap="EditFlow(flow)"></div>
+					</div>
+				</div>
+				<div class="cd-timeline-block" v-for="(node,index) in flownodeinfo">
+					<div class="cd-timeline-img cd-movie" v-bind:style="{background:node.Status==0?'#5fb878':(node.Status==1?'#60B2FB':'#dc1b1b')}"></div>
+					<div class="cd-timeline-content" v-on:tap="EditNode(node,flownodelist[index])">
+						<div>{{node.CreateTime}} {{node.CurrentCname}}
+						<span v-bind:class="node.Level==1?'fast':(node.Level==2?'high':(node.Level==3?'mid':'low'))">
+							{{node.Level==1?'急':(node.Level==2?'高':(node.Level==3?'中':'低'))}}
+						</span>
+						<span v-bind:class="node.Status==0?'ing':(node.Status==1?'done':'cancel')">{{node.Status==0?'处理中':(node.Status==1?'完成':'取消')}}</span>
+						</div>
+						<div class="content-edit" v-for="item in flownodelist[index].datas">
+							<p>{{item.Desc}}</p>
+							<p><span class="manage">期望时间:{{item.HopeTime}} |  负责人：{{item.ManageName}} | 进度：{{item.Progress}}%  </span></p>
+						</div>
+					</div>
+				</div>
+				<div class="cd-timeline-block" v-if="((IsCreator && flow.Status == 0) || (IsCurrent && Status == 0))">
+					<div class="cd-timeline-img cd-picture"></div>
+					<div class="cd-timeline-content" style="padding: 25px 5px;">
+						<div v-on:tap="AddNode()"><span class="icon iconfont icon-add"></span>添加节点</div>
+					</div>
+				</div>
+			</section>
+		</div>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript">
+			mui.init({beforeback: function() {
+                 var list = plus.webview.getWebviewById("project-tackinglist");
+                 if(list !=null)
+                 {
+                 	list.show("slide-in-right", 300);
+                 }
+			}})
+			$.getUrlParam = function(name) {
+				var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+				var r = window.location.search.substr(1).match(reg);
+				if(r != null && r != undefined) return unescape(r[2]);
+				return null;
+			};
+			var titleNView = { //详情页原生导航配置
+				backgroundColor: '#16A2FF', //导航栏背景色
+				titleText: '编辑流程', //导航栏标题
+				titleColor: '#FFFFFF', //文字颜色
+				//				type: 'transparent', //透明渐变样式
+				autoBackButton: true, //自动绘制返回箭头
+				splitLine: { //底部分割线
+					color: '#cccccc'
+				}
+			}
+        	var titleNView1 = { //详情页原生导航配置
+				backgroundColor: '#16A2FF', //导航栏背景色
+				titleText: '流程处理', //导航栏标题
+				titleColor: '#FFFFFF', //文字颜色
+				//				type: 'transparent', //透明渐变样式
+				autoBackButton: true, //自动绘制返回箭头
+				splitLine: { //底部分割线
+					color: '#cccccc'
+				},
+				
+			}
+        	var titleNView2 = { //详情页原生导航配置
+				backgroundColor: '#16A2FF', //导航栏背景色
+				titleText: '添加流程', //导航栏标题
+				titleColor: '#FFFFFF', //文字颜色
+				//				type: 'transparent', //透明渐变样式
+				autoBackButton: true, //自动绘制返回箭头
+				splitLine: { //底部分割线
+					color: '#cccccc'
+				},
+				
+			}
+			mui.plusReady(function() {
+				webview_detail = mui.preload({
+					url: "project-flowedit.html",
+					id: "project-flowedit", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": titleNView
+					},
+				});
+				webview_edit = mui.preload({
+					url: "project-flownodeedit.html",
+					id: "project-flownodeedit", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": titleNView1
+					}
+				});
+			})
+			var vm = new Vue({
+				el: '.mui-content',
+				data: {
+					flow: '',
+					flownodelist: '',
+					flownodeinfo: '',
+					createtime: '',
+					creator: '',
+					project: '',
+					IsCreator:'',
+					IsCurrent:'',
+					Status:''
+				},
+				methods: {
+					EditFlow:function(flow)
+					{
+//						console.log(vm.IsCreator)
+						if(vm.IsCreator)
+						{
+							mui.fire(webview_detail, 'project-flowedit', {
+							list: flow,
+							project:vm.project,
+
+						});
+						setTimeout(function() {
+							webview_detail.show("slide-in-right", 300);
+						}, 150);
+						}
+						else
+						{
+							mui.toast("你不是流程发起人，不能编辑！")
+						}
+					},
+					EditNode:function(node,datas)
+					{
+						if(vm.IsCreator || (node.IsCurrent && node.Status== 0))
+						{
+							mui.fire(webview_edit, 'project-flownodeedit', {
+							list: node,
+							datas:datas,
+							flowid:vm.flow.Id,
+
+						});
+						setTimeout(function() {
+							webview_edit.show("slide-in-right", 300);
+						}, 150);
+						}
+						else
+						{
+							mui.toast("改状态下不能编辑！")
+						}
+					},
+					AddNode:function()
+					{
+						mui.openWindow({
+					url: "project-flownodeadd.html?flowid="+vm.flow.Id,
+					id: "project-flownodeadd", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": titleNView2
+					},
+					 extras:{
+						    flowid:vm.flow.Id
+						    },
+				})
+					}
+				},
+				beforeCreate: function() {
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+'/API/quflowinfo.ashx?type=getNode',
+						data: {
+							"id": $.getUrlParam("Id"),
+							"UserId": JSON.parse(localStorage.TOKEN_USER).Id,
+						},
+						dataType: "json",
+						success: function(data) {
+							if(data && data != null) {
+								vm.flow = data.flow;
+								vm.flownodelist = data.dt;
+								vm.flownodeinfo = data.nodes;
+								vm.createtime = data.createtime;
+								vm.creator = data.creator;
+								vm.project = data.project;
+								vm.IsCreator = data.IsCreator;
+								vm.IsCurrent = data.nodes[data.nodes.length-1].IsCurrent;
+								vm.Status = data.nodes[data.nodes.length-1].Status;
+							}
+						},
+						error: function() {
+							mui.toast('网络异常,请稍候再试');
+						}
+					})
+
+				}
+			})
+			var id;
+			//监听自定义事件，获取详情
+			document.addEventListener('project-tackinginfo', function(event) {
+
+				id = event.detail.list.Id;
+				if(!id) {
+					return;
+				}
+				$.ajax({
+					type: "post",
+					url: appServiceApiUrl+'/API/quflowinfo.ashx?type=getNode',
+					data: {
+						"id": id,
+						"UserId": JSON.parse(localStorage.TOKEN_USER).Id,
+					},
+					dataType: "json",
+					success: function(data) {
+						if(data != null) {
+							
+							vm.flow = data.flow;
+							vm.flownodelist = data.dt;
+							vm.flownodeinfo = data.nodes;
+							vm.createtime = data.createtime;
+							vm.creator = data.creator;
+							vm.project = data.project;
+							vm.IsCreator = data.IsCreator;
+							vm.IsCurrent = data.nodes[data.nodes.length-1].IsCurrent;
+							vm.Status = data.nodes[data.nodes.length-1].Status;
+						}
+					},
+					error: function() {
+						mui.toast('网络异常,请稍候再试');
+					}
+				})
+			});
+			//监听返回刷新
+			window.addEventListener('renovate', function(e) { //执行刷新
+				console.log(e.detail.id);
+				window.location.href="project-tackinginfo.html?Id="+e.detail.id;
+			});
+		</script>
+	</body>
+
+</html>

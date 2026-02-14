@@ -1,0 +1,1041 @@
+<!doctype html>
+<head>
+	<meta charset="UTF-8">
+	<title>填写日报</title>
+	<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+	<link href="../css/mui.min.css" rel="stylesheet" />
+	<link rel="stylesheet" href="../css/iconfont.css" />
+	<!--		<link rel="stylesheet" href="../css/_floating-form-labels.css" />-->
+	<link rel="stylesheet" type="text/css" href="../css/mui.picker.min.css" />
+	<style>
+		.mui-scroll {
+				padding-bottom: 66px;
+			}
+			/*实时保存日报内容*/
+			body
+			{
+				font-size: 14px !important;
+			}
+			.realtime {
+				background-color: #efeff4;
+				font-size: 14px;
+				color: #797979;
+			}
+			/*左边显示系统时间*/
+			
+			.realtime-left {
+				/*text-align: left;*/
+				padding: 10px 16px;
+				font-size: 16px;
+			}
+			/*右边显示实时保存的动态消息*/
+			
+			.realtime-right {
+				text-align: center;
+				padding: 10px 16px;
+			}
+			
+			.table-view {
+				background: white;
+				-webkit-box-shadow: 0 1px 6px #ccc;
+				box-shadow: 0 1px 6px #ccc;
+				margin-bottom: 10px;
+			}
+			
+			.table-view .table-view-cell {
+				/*padding: 20px 16px 8px 16px;*/
+				padding: 0 10px;
+				border-bottom: 1px solid #f7f4f4;
+				position: relative;
+			}
+			
+			.table-view .table-view-cell:first-child,
+			.table-view .table-view-cell:last-child {
+				padding: 5px;
+			}
+			/*文本域样式*/
+			
+			.form-control {
+				display: block;
+				height: auto;
+				width: 100%;
+				border: none !important;
+				border-radius: 0 !important;
+				font-size: 15px;
+				font-family: inherit;
+				font-weight: 300;
+				padding: 0;
+				padding-left: 15px;
+				background-color: transparent;
+				box-shadow: none;
+				margin: 0 !important;
+				padding: 0 !important;
+				/*margin-top: 10px !important;*/
+				/*overflow: hidden;*/
+				line-height: 30px;
+				word-wrap: break-word;
+				white-space: pre-wrap;
+			}
+			/*文本域的悬浮字样式*/
+			
+			.ffl-wrapper .ffl-label {
+				top: 35%;
+			}
+			
+			.ffl-wrapper.ffl-floated .ffl-label {
+				top: 10px;
+			}
+			/*完成情况样式*/
+			
+			input.progress {
+				display: inline-block;
+				width: 30%;
+				padding: 4px !important;
+				margin-left: 10px;
+				margin-right: 10px;
+				margin-bottom: 0 !important;
+				text-align: center;
+				height: auto;
+			}
+			/*状态样式*/
+			
+			.status {
+				border: 1px solid #F0F0F0;
+				padding: 8px;
+				font-size: 14px;
+			}
+			
+			.daliy-add {
+				color: #288EFE;
+			}
+			
+			input#daily-submit {
+				padding: 10px 0;
+				margin: 0 !important;
+				font-size: 18px;
+				border-radius: 5px;
+				height: auto;
+				position: absolute;
+				top: 0;
+				left: 5%;
+				width: 90%;
+				color: #fff;
+				border: 1px solid #007aff;
+				background-color: #007aff;
+				z-index: 999;
+			}
+			
+			.upload1 {
+				position: absolute;
+				right: 0;
+				top: 0;
+				opacity: 0;
+			}
+			
+			#qcontentImg {
+				overflow: hidden;
+				margin: 15px 0;
+			}
+			
+			.fileStyle {
+				padding: 8px 16px;
+			}
+			
+			.mui-left {
+				float: left;
+				padding: 16px;
+				line-height: 30px;
+			}
+			
+			.mui-right {
+				float: right;
+				padding: 16px;
+			}
+			
+			.mui-table-view::before {
+				height: 0;
+			}
+			
+			.mui-table-view::after {
+				height: 0;
+			}
+			.submit {
+				padding: 10px;
+				height: 50px;
+				border-radius:unset;
+			}
+			
+			.foot {
+				height: 50px;
+				position: fixed;
+				bottom: 0px;
+				width: 100%;
+				z-index: 999;
+			}
+			
+			.mui-content {
+				padding-bottom: 50px;
+			}
+			.dailydate
+			{
+				padding: 0 10px;
+			}
+			.mui-switch:before{
+			content:'草稿'
+		}
+		.mui-switch.mui-active:before
+		{
+			content:'提交'
+		}
+		#divpopover {
+				width: 0px;
+				height: 0px;
+				background: red;
+				position: fixed;
+				top: 100px;
+				left: 50%;
+			}
+			/*移除底部或顶部三角,需要在删除此代码*/
+			.mui-popover .mui-popover-arrow:after {
+				width: 0px;
+			}
+			div#popover, div#popoveredit
+			{
+				width: 95%;
+				padding-top: 10px;
+				padding-bottom: 10px;
+			}
+			div#popover textarea, div#popoveredit textarea
+			{
+				font-size: 14px;
+				padding: 0;
+				height: auto;
+			}
+
+		</style>
+</head>
+
+<body>
+	<!--<header class="mui-bar mui-bar-nav">
+			<a class="mui-action-back mui-icon mui-icon-left-nav mui-pull-left"></a>
+			<h1 class="mui-title">写日报</h1>
+		</header>-->
+	<div class="mui-content">
+		<div class="mui-scroll-wrapper">
+			<div class="mui-scroll">
+				<div class="mui-row">
+					<div class="mui-col-sm-12 mui-col-xs-12 mui-row realtime">
+						<!--<div class="mui-col-sm-6 mui-col-xs-6 realtime-left" v-text="Time()">-->
+						<div class="realtime-left mui-text-center mui-table-view">
+							<i class="mui-icon iconfont icon-arrowleft mui-col-sm-2 mui-col-xs-2" v-on:tap="beforeday()"></i>
+							<span class="mui-text-right dailydate" v-on:tap="time()" v-text="Time()"></span>
+							<span class="mui-text-right dtweek" v-html="today[(new Date(Time())).getDay()]"></span>
+							<i class="mui-col-sm-2 mui-col-xs-2 mui-icon iconfont icon-arrowright" v-if="overtoday ==0" v-on:tap="afterday()"></i>
+						</div>
+					</div>
+				</div>
+				<div class="mui-row" style="height: 10px;"></div>
+				<div id="data" v-if="dailyWorkDatas">
+					<div class="table-view form" v-for="(item, index) in dailyWorkDatas">
+						<div class="table-view-cell mui-row">
+							<div class="mui-col-sm-10 mui-col-xs-10">
+								类型：<label class="isplan" :style="IsPlan(item.IsPlan,4)" v-text="IsPlan(item.IsPlan,1)"></label>
+							</div>
+							<div class="mui-col-sm-2 mui-col-xs-2 daliy-add" id="" onclick="daliyedit(this)">
+								<i class="iconfont icon-shanchu"></i> 编辑
+							</div>
+						</div>
+						<div class="table-view-cell ">
+							<span id="textarea" class="form-control content" readonly="readonly" name="Content" rows="" cols="" v-text="item.Content"></span>
+						</div>
+						<div class="table-view-cell" v-show="item.Summary">
+							<span class="form-control summary" name="Summary" readonly="readonly" rows="" cols="" v-text="item.Summary"></span>
+						</div>
+						<div class="table-view-cell" v-show="item.Resource">
+							<span class="form-control resource" name="Resource" readonly="readonly" rows="" cols="" v-text="item.Resource"></span>
+						</div>
+						<div class="table-view-cell mui-row">
+							<div class="mui-col-sm-8 mui-col-xs-8">
+								完成情况
+								<input type="tel" class="progress" name="Progress" :value="item.Progress" />%
+							</div>
+							<div class="mui-col-sm-4 mui-col-xs-4" style="line-height:31px;">
+								状态：
+								<span class="status" @tap="click_status()" :style="StatusColor(item.Status)" v-text="Status(item.Status)">
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="data" v-else>
+					<div class="table-view form">
+						<div class="table-view-cell mui-row">
+							<div class="mui-col-sm-10 mui-col-xs-10">
+								类型：<label class="isplan" style="color: green;">新增</label>
+							</div>
+							<div class="mui-col-sm-2 mui-col-xs-2 daliy-add" id="" onclick="daliyedit(this)">
+								<i class="iconfont icon-shanchu"></i> 编辑
+							</div>
+						</div>
+						<div class="table-view-cell ">
+							<span id="textarea" class="form-control content" readonly="readonly" name="Content" rows="" cols="" ></span>
+						</div>
+						<div class="table-view-cell" v-show="item.Summary">
+							<span class="form-control summary" name="Summary" readonly="readonly" rows="" cols="" ></span>
+						</div>
+						<div class="table-view-cell" v-show="item.Resource">
+							<span class="form-control resource" name="Resource" readonly="readonly" rows="" cols="" ></span>
+						</div>
+						<div class="table-view-cell mui-row">
+							<div class="mui-col-sm-8 mui-col-xs-8">
+								完成情况
+								<input type="tel" class="progress" name="Progress"  />%
+							</div>
+							<div class="mui-col-sm-4 mui-col-xs-4" style="line-height:31px;">
+								状态：
+								<span class="status" @tap="click_status()" >
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="mui-table-view" style="position: relative; height: 50px; margin-top: 30px;">
+					<input type='file' id="qcontentfile" name="qcontentfile" runat="server" class="upload1 change" multiple />
+					<span style="line-height: 50px; padding-left:16px;">附件:</span>
+					<span class="iconfont icon-fujian mui-pull-right" style="line-height: 50px; padding-right: 16px;"></span>
+				</div>
+				<div id="qcontentImg" class="mui-row"></div>
+
+				<div class="mui-table-view" style="overflow: hidden;">
+					<div class="mui-left">
+						草稿/提交
+					</div>
+					<div class="mui-right">
+						<!-- 简洁模式开关关闭状态 -->
+						<div class="mui-switch mui-active" id="mySwitch">
+							<div class="mui-switch-handle"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="mui-row foot">
+			<button type="button" id="btnsubmit" class=" mui-col-xs-6 mui-col-sm-6 mui-btn mui-btn-yellow submit" style="border-right: 0.5px solid;"
+			 onclick="daliyfromAdd()">新增细目</button>
+			<button type="button" class="mui-col-xs-6 mui-col-sm-6 mui-btn mui-btn-primary submit" style="border-left: 0.5px solid;"
+			 onclick="DailySubmit()">提 交</button>
+		</div>
+
+		<div class="table-view form" id="form0" style="display: none;">
+			<div class="table-view-cell mui-row">
+				<div class="mui-col-sm-8 mui-col-xs-8">
+					类型：<label class="isplan" style="color: green;">新增</label>
+				</div>
+				<div class="mui-col-sm-2 mui-col-xs-2 daliy-add" id="" onclick="daliyedit(this)">
+					<i class="iconfont icon-shanchu"></i> 编辑
+				</div>
+				<div class="mui-col-sm-2 mui-col-xs-2 daliy-add" id="" onclick="daliyfromRemove()">
+					<i class="iconfont icon-shanchu"></i> 删除
+				</div>
+			</div>
+			<div class="table-view-cell ">
+				<span id="textarea" class="form-control content" readonly="readonly" name="Content" rows="" cols="" placeholder="工作细目"></span>
+			</div>
+			<div class="table-view-cell" style="display: none;">
+				<span class="form-control summary" name="Summary" readonly="readonly" rows="" cols="" placeholder="说明"></span>
+			</div>
+			<div class="table-view-cell " style="display: none;">
+				<span class="form-control resource" name="Resource" readonly="readonly" rows="" cols="" placeholder="资源"></span>
+			</div>
+			<div class="table-view-cell mui-row">
+				<div class="mui-col-sm-8 mui-col-xs-8">
+					完成情况
+					<input type="tel" class="progress" name="Progress" value="0" />%
+				</div>
+				<div class="mui-col-sm-4 mui-col-xs-4" style="line-height:31px;">
+					状态：
+					<span class="status" onclick="togstatus()" style="color: red;">
+						进行中
+					</span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div id="divpopover"></div>
+	<div id="popover" class="mui-popover" style="height: auto;">
+		<div class="mui-popover-arrow"></div>
+		<div class="table-view-cell mui-row">
+			<div class="mui-col-xs-2" style="padding-left: 15px;line-height: 2rem;">工作<br>细目</div>
+			<div class="mui-col-sm-9 mui-col-xs-9">
+				<textarea id="textarea" class="content" name="Content" rows="3" cols=""></textarea>
+			</div>
+		</div>
+		<div class="table-view-cell mui-row">
+			<div class="mui-col-xs-2" style="padding-left: 15px;line-height: 2rem;">说明</div>
+			<div class="mui-col-sm-9 mui-col-xs-9">
+				<textarea id="textarea" class="summary" name="Summary" rows="2" cols=""></textarea>
+			</div>
+		</div>
+		<div class="table-view-cell mui-row">
+			<div class="mui-col-xs-2" style="padding-left: 15px;line-height: 2rem;">资源</div>
+			<div class="mui-col-sm-9 mui-col-xs-9">
+				<textarea id="textarea" class="resource" name="Resource" rows="2" cols=""></textarea>
+			</div>
+		</div>
+		<div class="table-view-cell mui-row">
+			<div class="mui-col-xs-2" style="padding-left: 15px;margin-top: -5px;">完成<br>情况</div>
+			<div class="mui-col-sm-9 mui-col-xs-9">
+				<input type="tel" class="progress" name="Progress" value="0" />%
+			</div>
+		</div>
+		<div class="table-view-cell " style="margin-top: 20px;">
+			<div class="mui-text-center">
+				<button type="button" id="btnadditem" class=" mui-btn mui-btn-blue " style="width: 80%;" onclick="addietm(this)">新增</button>
+			</div>
+		</div>
+	</div>
+	<div id="popoveredit" class="mui-popover" style="height: auto;">
+		<div class="mui-popover-arrow"></div>
+		<div class="table-view-cell mui-row">
+			<div class="mui-col-xs-2" style="padding-left: 15px;line-height: 2rem;">工作<br>细目</div>
+			<div class="mui-col-sm-9 mui-col-xs-9">
+				<textarea id="textarea" class="content" name="Content" rows="3" cols=""></textarea>
+			</div>
+		</div>
+		<div class="table-view-cell mui-row">
+			<div class="mui-col-xs-2" style="padding-left: 15px;line-height: 2rem;">说明</div>
+			<div class="mui-col-sm-9 mui-col-xs-9">
+				<textarea id="textarea" class="summary" name="Summary" rows="2" cols=""></textarea>
+			</div>
+		</div>
+		<div class="table-view-cell mui-row">
+			<div class="mui-col-xs-2" style="padding-left: 15px;line-height: 2rem;">资源</div>
+			<div class="mui-col-sm-9 mui-col-xs-9">
+				<textarea id="textarea" class="resource" name="Resource" rows="2" cols=""></textarea>
+			</div>
+		</div>
+		<div class="table-view-cell mui-row">
+			<div class="mui-col-xs-2" style="padding-left: 15px;margin-top: -5px;">完成<br>情况</div>
+			<div class="mui-col-sm-9 mui-col-xs-9">
+				<input type="tel" class="progress" name="Progress" value="0" />%
+			</div>
+		</div>
+		<div class="table-view-cell " style="margin-top: 20px;">
+			<div class="mui-text-center">
+				<button type="button" id="btnadditem" class=" mui-btn mui-btn-blue " style="width: 80%;" onclick="editietm(this)">保存</button>
+			</div>
+		</div>
+	</div>
+
+	<input type="hidden" id="hidval-qcontentfile" />
+	<script type="text/javascript" src="../js/app.js"></script>
+	<script type="text/javascript" src="../js/mui.min.js"></script>
+	<script type="text/javascript" src="../js/vue.min.js"></script>
+	<script type="text/javascript" src="../js/jquery-1.11.3.min.js"></script>
+	<!--		<script type="text/javascript" src="../js/floatingFormLabels.min.js"></script>-->
+	<script type="text/javascript" src="../js/mui.picker.min.js"></script>
+	<script type="text/javascript">
+		mui.init({
+			beforeback: function() {
+				//获得列表界面的webview
+				var list = plus.webview.getWebviewById("daily");
+				//触发列表界面的自定义事件（renovate）,从而进行数据刷新
+				mui.fire(list, 'renovate');
+
+				var list2 = plus.webview.getWebviewById("daily-search-result");
+				//触发列表界面的自定义事件（renovate）,从而进行数据刷新
+				mui.fire(list2, 'renovate');
+				//返回true，继续页面关闭逻辑
+				return true;
+			}
+		});
+		var today = new Array("星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六");
+		//vue开始		
+		var daily_add = new Vue({
+			el: '.mui-content',
+			data: {
+				isplan: "计划",
+				dailyWorkDatas: [],
+				dailyFile: [],
+				index: 1,
+				IsActive: 1,
+				overtoday: 1,
+				DateTime: '',
+			},
+			methods: {
+				//系统时间
+				Time: function() {
+					var year = new Date().getFullYear();
+					var month = PlusZero(parseInt(new Date().getMonth()) + 1);
+					var day = PlusZero(new Date().getDate());
+					var hours = PlusZero(new Date().getHours());
+					var minutes = PlusZero(new Date().getMinutes());
+					var seconds = PlusZero(new Date().getSeconds());
+					return year + '-' + month + '-' + day;
+				},
+				//切换状态
+				click_status: function() {
+					var el = event.currentTarget;
+					var index;
+					var statuArr = new Array("暂　停", "已完成", "进行中");
+					var statuColor = new Array("gray", "green", "red");
+					for (var i = 0; i < statuArr.length; i++) {
+						if (statuArr[i] == el.innerText) {
+							index = i + 1;
+							break;
+						}
+					}
+					if (index > 2) {
+						index = 0;
+					}
+					el.innerHTML = statuArr[index];
+					el.style.color = statuColor[index];
+				},
+				//切换类型 type:1.类型的名字  2.点击事件的改变（新增/删除）  3.新增/删除的小图标
+				IsPlan: function(value, type) {
+					switch (value) {
+						case '1':
+							switch (type) {
+								case 1:
+									return "计划";
+									break;
+								case 2:
+									return "";
+									break;
+								case 3:
+									return "";
+									break;
+								case 4:
+									return 'color:red';
+									break;
+								default:
+									break;
+							}
+							break;
+						case '3':
+							switch (type) {
+								case 1:
+									return "新增"
+									break;
+								case 2:
+									return daliyfromRemove()
+									break;
+								case 3:
+									return '<i class="iconfont icon-shanchu"></i> 删除';
+									break;
+								case 4:
+									return 'color:green';
+									break;
+								default:
+									break;
+							}
+							break;
+						default:
+							break;
+					}
+				},
+				Status: function(value) {
+					switch (value) {
+						case 3:
+							return "暂　停";
+							break;
+						case 2:
+							return "已完成";
+							break;
+						case 1:
+							return "进行中";
+							break;
+						default:
+							break;
+					}
+				},
+				StatusColor: function(value) {
+					switch (value) {
+						case 3:
+							return "color:gray";
+							break;
+						case 2:
+							return "color:green";
+							break;
+						case 1:
+							return "color:red";
+							break;
+						default:
+							break;
+					}
+				},
+				time: function() {
+					document.activeElement.blur();
+					date = new Date($(".realtime-left").find("span").html().split('-')[0], $(".realtime-left").find("span").html().split(
+						'-')[1] - 1, $(".realtime-left").find("span").html().split('-')[2]);
+
+					var dtPicker = new mui.DtPicker({
+						type: "date", //设置日历初始视图模式 
+						endDate: new Date(), //设置结束日期 
+						labels: ['年', '月', '日'], //设置默认标签区域提示语 
+					});
+					dtPicker.show(function(e) {
+						$(".realtime-left").find("span.dailydate").html(e.toString());
+						$('.dtweek').html(today[(new Date(e)).getDay()])
+						exitdaily(e.toString());
+						if (new Date(e) < new Date()) {
+							daily_add.overtoday = 0;
+						}
+						daily_add.DateTime = e.toString();
+					})
+				},
+				beforeday: function() {
+					date = new Date($('span.dailydate').html());
+					//					console.log(new Date(date-24*60*60*1000))
+					$('span.dailydate').html(timeFormat(new Date(date - 24 * 60 * 60 * 1000)));
+					$('.dtweek').html(today[(new Date(timeFormat(new Date(date - 24 * 60 * 60 * 1000)))).getDay()]);
+					exitdaily(timeFormat(new Date(date - 24 * 60 * 60 * 1000)));
+					if (new Date(date - 24 * 60 * 60 * 1000) < new Date()) {
+						daily_add.overtoday = 0;
+					}
+					daily_add.DateTime = $('span.dailydate').html();
+				},
+				afterday: function() {
+					date = new Date($('span.dailydate').html());
+					//					console.log(new Date(+date+24*60*60*1000));
+					$('span.dailydate').html(timeFormat(new Date(+date + 24 * 60 * 60 * 1000)));
+					$('.dtweek').html(today[(new Date(timeFormat(new Date(+date + 24 * 60 * 60 * 1000)))).getDay()]);
+					exitdaily(timeFormat(new Date(+date + 24 * 60 * 60 * 1000)))
+					if (new Date(+date + 2 * 24 * 60 * 60 * 1000) >= new Date()) {
+						daily_add.overtoday = 1;
+					}
+					daily_add.DateTime = $('span.dailydate').html();
+				}
+			},
+			updated: function() {
+				//初始化textarea
+				if (this.index == 1) {
+					var vartext = document.getElementsByClassName("form-control");
+					for (var i = 0; i < vartext.length; i++) {}
+					daily_add.index = 2;
+				}
+
+			},
+
+		});
+
+		function DailySubmit() {
+
+			uploadff('qcontentfile');
+
+			var isActive = document.getElementById("mySwitch").classList.contains("mui-active");
+			if (isActive) {
+				this.IsActive = 1;
+			} else {
+				this.IsActive = 0;
+			}
+
+			var data = document.getElementById("data");
+			var form = data.getElementsByClassName("form");
+			var State = 0; //0 可以提交 1不能提交
+			var r = /^100$|^(\d|[1-9]\d)$/; //0-100的正整数
+			var data = '{"data":[';
+
+			//				var datetime = new Date();
+			//				var day = datetime.getDate(); //返回一个月中的某一天
+			//				var month = parseInt(datetime.getMonth()) + 1; //返回月份
+			//				var year = datetime.getFullYear(); //以四位数字返回年份
+			//
+			//				var DateTime = "";
+			//
+			//				var self = plus.webview.currentWebview();
+			//				if(self.RecordTime) {
+			//					DateTime = self.RecordTime;
+			//				} else {
+			//					DateTime = year + '-' + month + '-' + day
+			//				}
+
+			for (var i = 0; i < form.length; i++) {
+				var isplan = form[i].getElementsByClassName("isplan")[0];
+				var content = form[i].getElementsByClassName("content")[0];
+				var resource = form[i].getElementsByClassName("resource")[0];
+				var summary = form[i].getElementsByClassName("summary")[0];
+				var progress = form[i].getElementsByClassName("progress")[0];
+				var status = form[i].getElementsByClassName("status")[0];
+				if (!content.textContent) {
+					mui.toast("工作细目不能为空");
+					State = 1;
+					break;
+				}
+				if (!r.test(progress.value)) {
+					mui.toast("完成情况必须是0-100的正整数");
+					State = 1;
+					break;
+				}
+
+				data += "{\"id\":\"\"";
+				data += ",\"isplan\":\"" + isplan.innerText + "\"";
+				data += ",\"content\":\"" + content.textContent + "\"";
+				data += ",\"resource\":\"" + resource.textContent + "\"";
+				data += ",\"summary\":\"" + summary.textContent + "\"";
+				data += ",\"progress\":\"" + progress.value + "\"";
+				data += ",\"status\":\"" + (progress.value == '100' ? '已完成' : status.innerText) + "\"";
+				data += "},";
+
+			}
+			data = data.substring(0, data.length - 1) + "]}";
+			if (State == 0) {
+				mui.ajax(appServiceApiUrl + "/API/daily.ashx?type=SubmitUpdate", {
+					type: "post",
+					data: {
+						RecordTime: daily_add.DateTime,
+						UserId: JSON.parse(localStorage.TOKEN_USER).Id,
+						Data: data,
+						FileName: $('#hidval-qcontentfile').val(),
+						IsActive: this.IsActive
+					},
+					dataType: "json",
+					success: function(data) {
+						mui.toast("日报提交成功");
+						if (data.code == "1") {
+							//关闭当前窗口
+							setTimeout(function() {
+								mui.back();
+							}, 150)
+						}
+					},
+					error: function() {
+						mui.alert("网络连接失败，请重新尝试一下", "错误", "OK", null);
+					}
+				});
+			}
+		}
+
+		document.getElementById("qcontentfile").onchange = function() {
+			for (var i = 0; i < this.files.length; i++) {
+				setHtml(this.files[i].name.substring(0, 10), 'qcontentImg', "1");
+			}
+		};
+
+		function setHtml(name, id, imgid) {
+			if (id = 'qcontentImg') {
+				var id1 = 'qcontentfile'
+			} else {
+				var id1 = 'qDescribefile'
+			}
+			$('#' + id).append("<div class='mui-col-sm-6 mui-col-xs-6 fileStyle'><a href='#'>" + name + "</a><i id='" + imgid +
+				"' class='icon iconfont icon-close imgdel' onclick='imgdel(this,\"" + imgid + "\")'></i></div>")
+		}
+
+		function imgdel(obj, id) {
+			if (id != "1") {
+				mui.confirm("是否要附件", "提示", ["取消", "删除"], function(e) {
+					if (e.index == 1) {
+						$.ajax({
+							url: appServiceApiUrl + "/API/daily.ashx?type=DelImg&Id=" + id,
+							data: "",
+							type: "post",
+							contentType: false,
+							cache: false,
+							currentType: false,
+							processData: false,
+							dataType: 'json',
+							async: false,
+							success: function(data) {
+								mui.toast("删除成功");
+								$(obj).parent().remove();
+							},
+							error: function(e) {
+								mui.alert("上传失败:" + e.Message);
+							}
+						});
+					}
+				});
+			} else {
+				$(obj).parent().remove();
+			}
+			//清空选择路径
+			var file = document.getElementById("qcontentfile");
+			file.value = ''; //虽然file的value不能设为有字符的值，但是可以设置为空值
+		}
+
+		mui.plusReady(function() {
+			//				window.addEventListener('savedaily', function() {
+			//					DailySubmit();
+			//				});
+
+			var datetime = new Date();
+			var day = datetime.getDate(); //返回一个月中的某一天
+			var month = parseInt(datetime.getMonth()) + 1; //返回月份
+			var year = datetime.getFullYear(); //以四位数字返回年份
+
+			var DateTime = "";
+
+			var self = plus.webview.currentWebview();
+			if (self.RecordTime) {
+				DateTime = self.RecordTime;
+			} else {
+				DateTime = year + '-' + month + '-' + day
+			}
+		
+			//				plus.nativeUI.showWaiting('加载中');
+			//每次进到这个页面判断今日是否有日报
+			mui.ajax(appServiceApiUrl + "/API/daily.ashx?type=TodayExists", {
+				type: "get",
+				data: {
+					RecordTime: DateTime,
+					userId: JSON.parse(localStorage.TOKEN_USER).Id
+				},
+				dataType: "json",
+				success: function(data) {
+					if (data.dailyWorkDatas != 1) {
+						daily_add.dailyWorkDatas = data.dailyWorkDatas.ds;
+					} else {
+						daily_add.dailyWorkDatas = "";
+					}
+					if (data.dailyFile != 1) {
+						daily_add.dailyFile = data.dailyFile.ds;
+					}
+					for (var i = 0; i < daily_add.dailyFile.length; i++) {
+						setHtml(daily_add.dailyFile[i].FileName, 'qcontentImg', daily_add.dailyFile[i].Id);
+					}
+					if (data.count != 0) {
+						console.log(JSON.stringify(data))
+						mui.toast("该日期日报已添加");
+						$('.foot').hide();
+					} else {
+						$('.foot').show();
+					}
+					plus.nativeUI.closeWaiting();
+				},
+				error: function() {
+					mui.alert("网络连接失败，请重新尝试一下", "错误", "OK", null);
+				}
+			});
+		});
+
+		function exitdaily(datetime) {
+			//每次进到这个页面判断今日是否有日报
+			mui.ajax(appServiceApiUrl + "/API/daily.ashx?type=TodayExists", {
+				type: "get",
+				data: {
+					RecordTime: datetime,
+					userId: JSON.parse(localStorage.TOKEN_USER).Id
+				},
+				dataType: "json",
+				success: function(data) {
+					//								console.log(JSON.stringify(data))
+					if (data.dailyWorkDatas != "") {
+						if (data.dailyWorkDatas != 1) {
+							daily_add.dailyWorkDatas = data.dailyWorkDatas.ds;
+						} else {
+							daily_add.dailyWorkDatas = "";
+						}
+						if (data.dailyFile != 1) {
+							daily_add.dailyFile = data.dailyFile.ds;
+						}
+						if (data.count != 0) {
+							mui.toast("该日期日报已添加");
+							$('.foot').hide();
+						} else {
+							$('.foot').show();
+						}
+					}
+				},
+				error: function() {
+					mui.alert("网络连接失败，请重新尝试一下", "错误", "OK", null);
+				}
+			});
+
+		}
+
+		//新增细目
+		function daliyfromAdd() {
+			parent = $("#popover");
+			$("#popover").find('.content').removeAttr("disabled");
+			$("#popover").find('.resource').removeAttr("disabled");
+			Content = parent.find('.content').val('');
+			Progress = parent.find('.progress').val('');
+			Summary = parent.find('.summary').val('');
+			Resource = parent.find('.resource').val('');
+			mui("#popover").popover('toggle', document.getElementById("divpopover"));
+		}
+
+		function daliyfromRemove() {
+			var el = event.currentTarget;
+			//获取要删除的内容
+			mui.c
+			mui.confirm("确定删除工作细目", ['确认', '取消'], function(e) {
+				if (e.index == 0) {
+					var parentNode = el.parentNode.parentNode;
+					parentNode.parentNode.removeChild(parentNode);
+					var scroll = mui('.mui-scroll-wrapper').scroll();
+					scroll.reLayout();
+					scroll.scrollToBottom(100);
+					mui.toast("删除成功");
+				}
+			})
+
+		}
+
+		function daliyedit(obj) {
+			parent = $(obj).parent().parent();
+			if ($(parent).attr("id") == undefined) {
+				$("#popoveredit").find('.content').attr("disabled", "disabled");
+				$("#popoveredit").find('.resource').attr("disabled", "disabled");
+			} else {
+				$("#popoveredit").find('.content').removeAttr("disabled");
+				$("#popoveredit").find('.resource').removeAttr("disabled");
+			}
+			$("#popoveredit").find('.content').val(parent.find('.content').html());
+			$("#popoveredit").find('.progress').val(parent.find('.progress').val());
+			$("#popoveredit").find('.summary').val(parent.find('.summary').html());
+			$("#popoveredit").find('.resource').val(parent.find('.resource').html());
+			$("#popoveredit").find('#btnadditem').attr('onclick', '').click(eval(function() {
+				editietm(parent);
+			}))
+			mui("#popoveredit").popover('toggle', document.getElementById("divpopover"));
+		}
+
+		function editietm(obj) {
+			$(obj).find('.content').html($("#popoveredit").find('.content').val());
+			$(obj).find('.resource').html($("#popoveredit").find('.resource').val());
+			$(obj).find('.progress').val($("#popoveredit").find('.progress').val());
+			var Resource = $("#popoveredit").find('.resource').val();
+			$(obj).find('.summary').html($("#popoveredit").find('.summary').val());
+			var Summary = $("#popoveredit").find('.summary').val();
+			if (Summary != "") {
+				$(obj).find('.summary').html(Summary).parent().show();;
+			}
+			if (Resource != "") {
+				$(obj).find('.resource').html(Resource).parent().show();;
+			}
+			mui('#popoveredit').popover('hide');
+			var scroll = mui('.mui-scroll-wrapper').scroll();
+			//				scroll.reLayout();
+			scroll.scrollToBottom(100);
+		}
+		//初始化提交按钮
+		//			var dailySubmit = document.getElementById("daily-submit");
+		//			var availHeight = window.screen.availHeight;
+		//			dailySubmit.style.top = availHeight - 100 + "px";
+
+		//初始化scroll
+		mui('.mui-scroll-wrapper').scroll({
+			deceleration: 0.0008 //flick 减速系数，系数越大，滚动速度越慢，滚动距离越小，默认值0.0006
+		});
+
+		//处理一位数的时间加0
+		function PlusZero(value) {
+			if (value < 10) {
+				return "0" + value;
+			} else {
+				return value;
+			}
+		}
+
+		//安卓和苹果返回顶部
+		function scrollUp() {
+			if (mui.os.android) {
+				window.scrollTo(0, 0);
+			} else if (mui.os.ios) {
+				mui('.mui-scroll-wrapper').scroll().scrollTo(0, 0, 100); //100毫秒滚动到顶  
+			}
+		}
+
+		//上传
+		function uploadff(id) {
+			// 获得上传文件DOM对象
+			var oFiles = document.querySelector("#" + id).files;
+			if (oFiles.length > 0) {
+				// 实例化一个表单数据对象
+				var formData = new FormData();
+
+				// 遍历图片文件列表，插入到表单数据中
+				for (var i = 0, file; file = oFiles[i]; i++) {
+					// 文件名称，文件对象
+					formData.append(file.name, file);
+				}
+				$.ajax({
+					url: appServiceApiUrl + "/API/daily.ashx?type=upload_file&userId=" + JSON.parse(localStorage.TOKEN_USER).Id,
+					data: formData,
+					type: "post",
+					contentType: false,
+					cache: false,
+					currentType: false,
+					processData: false,
+					dataType: 'json',
+					async: false,
+					success: function(data) {
+						$('#hidval-' + id).val(data.dailyWorks);
+					},
+					error: function(e) {
+						mui.alert("上传失败:" + e.Message);
+					}
+				});
+			} else {
+				$('#hidval-' + id).val("");
+			}
+		}
+
+		function addietm(obj) {
+			var parent = $(obj).parent().parent().parent();
+			var Content = parent.find('.content').val();
+			var Progress = parent.find('.progress').val();
+			var Summary = parent.find('.summary').val();
+			var Resource = parent.find('.resource').val();
+			if (Content == "") {
+				mui.toast("请输入工作细目!")
+				return false;
+			}
+			var data = document.getElementById("data");
+			console.log(data);
+			var dailyid = data.children.length + 1;
+			var form0 = document.getElementById("form0");
+			var clonedNode = form0.cloneNode(true); // 克隆节点
+			clonedNode.setAttribute("id", "form" + dailyid); // 修改一下id 值，避免id 重复
+			data.appendChild(clonedNode); // 在父节点插入克隆的节点
+			var form = document.getElementById("form" + dailyid);
+			$("#form" + dailyid).find('.content').html(Content);
+			$("#form" + dailyid).find('.progress').val(Progress);
+			if (Summary.length > 0) {
+				$("#form" + dailyid).find('.summary').html(Summary).parent().show();;
+			}
+			if (Resource.length > 0) {
+				$("#form" + dailyid).find('.resource').html(Resource).parent().show();;
+			}
+			mui('#popover').popover('hide');
+			form.style.display = "block";
+			var scroll = mui('.mui-scroll-wrapper').scroll();
+			scroll.reLayout();
+			scroll.scrollToBottom(10);
+		}
+
+		function timeFormat(date) {
+			if (date != null) {
+				var date = new Date(Date.parse(date));
+				var y = date.getFullYear();
+				var m = date.getMonth() + 1;
+				var d = date.getDate();
+				m = m > 9 ? m : '0' + m;
+				d = d > 9 ? d : '0' + d;
+				return y + '-' + m + '-' + d;
+			}
+		}
+
+		function togstatus() {
+			var el = event.currentTarget;
+			var index;
+			var statuArr = new Array("暂　停", "已完成", "进行中");
+			var statuColor = new Array("gray", "green", "red");
+			for (var i = 0; i < statuArr.length; i++) {
+				if (statuArr[i] == el.innerText) {
+					index = i + 1;
+					break;
+				}
+			}
+			if (index > 2) {
+				index = 0;
+			}
+			el.innerHTML = statuArr[index];
+			el.style.color = statuColor[index];
+		}
+	</script>
+</body>
+
+</html>

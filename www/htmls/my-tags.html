@@ -1,0 +1,143 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<script type="text/javascript" src="../js/jquery-1.11.3.min.js"></script>
+		<script type="text/javascript" src="../js/tagcloud.js"></script>
+		<style type="text/css">
+			.wrapper {
+				width: 100%;
+				height: 100%;
+				margin: 0 auto;
+				overflow: hidden;
+			}
+			
+			.wrapper p {
+				padding-top: 200px;
+				line-height: 27px;
+				color: #999;
+				font-size: 14px;
+				text-align: center;
+				color: blue;
+			}
+			
+			.tagcloud {
+				position: relative;
+				margin-top: -150px;
+			}
+			
+			.tagcloud a {
+				position: absolute;
+				top: 0;
+				left: 0;
+				display: block;
+				padding: 11px 30px;
+				color: #333;
+				font-size: 16px;
+				border: 1px solid #e6e7e8;
+				border-radius: 18px;
+				background-color: #f2f4f8;
+				text-decoration: none;
+				white-space: nowrap;
+				-o-box-shadow: 6px 4px 8px 0 rgba(151, 142, 136, .34);
+				-ms-box-shadow: 6px 4px 8px 0 rgba(151, 142, 136, .34);
+				-moz-box-shadow: 6px 4px 8px 0 rgba(151, 142, 136, .34);
+				-webkit-box-shadow: 6px 4px 8px 0 rgba(151, 142, 136, .34);
+				box-shadow: 6px 4px 8px 0 rgba(151, 142, 136, .34);
+				-ms-filter: "progid:DXImageTransform.Microsoft.Shadow(Strength=4,Direction=135, Color='#000000')";
+				/*兼容ie7/8*/
+				filter: progid:DXImageTransform.Microsoft.Shadow(color='#969696', Direction=125, Strength=9);
+				/*strength是阴影大小，direction是阴影方位，单位为度，可以为负数，color是阴影颜色 （尽量使用数字）使用IE滤镜实现盒子阴影的盒子必须是行元素或以行元素显示（block或inline-block;）*/
+			}
+			
+			.tagcloud a:hover {
+				color: #3385cf;
+			}
+			.mui-bar
+			{
+				background-color:#FFFFFF;
+			}
+		</style>
+		</style>
+	</head>
+
+	<body>
+		<div id="mytag">
+			<div class="mui-content">
+				<div class="wrapper">
+					<p>同事眼中的你: </p>
+					<div class="tagcloud">
+						<a href="#" v-for="tag in tags">{{tag.Tag}}</a>
+					</div>
+				</div>
+			</div>
+		</div>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+
+		<script type="text/javascript">
+			mui.init()
+			var vm2 = new Vue({
+				el: '#mytag',
+				data: {
+					tags: ''
+				},
+				methods: {
+					init: function() {
+						// 调用ajax  
+						$.ajax({
+							type: "post",
+							url: appServiceApiUrl+'/API/user.ashx?type=getmyTag',
+							data: {
+								"userId": JSON.parse(localStorage.TOKEN_USER).Id
+							},
+							dataType: "json",
+							success: function(data) {
+								if(data.length > 0) {
+									vm2.tags = data
+								} else {
+									$('.wrapper').html("<P>没有同事对你添加便签</P>")
+								}
+
+							},
+							error: function() {
+								mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+							}
+						})
+					}
+				},
+				mounted: function() {
+					this.init();
+				},
+				updated: function() {
+					this.$nextTick(function() { /*3D标签云*/
+						tagcloud({
+							selector: ".tagcloud", //元素选择器
+							fontsize: 16, //基本字体大小, 单位px
+							radius: 100, //滚动半径, 单位px
+							mspeed: "normal", //滚动最大速度, 取值: slow, normal(默认), fast
+							ispeed: "normal", //滚动初速度, 取值: slow, normal(默认), fast
+							direction: 135, //初始滚动方向, 取值角度(顺时针360): 0对应top, 90对应left, 135对应right-bottom(默认)...
+							keep: false //鼠标移出组件后是否继续随鼠标滚动, 取值: false, true(默认) 对应 减速至初速度滚动, 随鼠标滚动
+						});
+
+						$(".tagcloud a").each(
+							function() {
+								$(this).css('color', '#' + Math.floor(16777216 * Math.random()).toString(16))
+							}
+						)
+					})
+				}
+			})
+			mui.plusReady(function() { 
+			});
+
+		</script>
+	</body>
+
+</html>

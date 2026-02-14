@@ -1,0 +1,193 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/iconfont.css" />
+		<link rel="stylesheet" href="../css/msg.css" />
+	</head>
+
+	<body>
+		<div id="mui-content" class="mui-content">
+			<!--下拉刷新容器-->
+			<div id="pullrefresh" class="mui-content mui-scroll-wrapper">
+				<div class="mui-scroll">
+					<!--数据列表-->
+					<div v-for="list in lists" class="jianju">
+						<p class="mui-text-center timep" v-text="list.send_time"></p>
+						<span class="icon iconfont img" v-bind:class="list.icon" v-bind:style="{color:list.color}"></span>
+						<div>
+							<span v-show="list.isRead==0" class="noread"></span>
+							<p class="mui-ellipsis namep mui-inline" v-text="list.cate_name"></p>
+						</div>
+						<div class="mui-card" v-on:tap="show(list)" :class="{'No-Read':list.isRead==0}">
+							<div class="mui-card-header" v-text="list.msg_title"></div>
+							<div class="mui-card-content">
+								<p v-if="list.msg_content !='' && JSON.parse(list.msg_content) !=null" v-html="JSON.parse(list.msg_content).content"></p>
+								<p v-else>无</p>
+							</div>
+							<div class="mui-card-footer" v-if="list.pageUrl">
+								<p class="mui-text-left">查看详情</p>
+								<p><i class="mui-icon iconfont icon-arrowright mui-content-padded"></i></p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<script type="text/javascript" src="../js/app.js"></script>
+		<script type="text/javascript" src="../js/mui.min.js"></script>
+		<!-- 引入它的作用是使支持babel，你可以使用ES6写法 -->
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript" charset="utf-8">
+			mui.init({
+				swipeBack: true,
+				gestureConfig: {
+					longtap: true //默认为false
+				},
+				beforeback: function() {
+					//触发列表界面的自定义事件（renovate）
+					var _msgPage = plus.webview.getWebviewById("tab-message.html");
+					mui.fire(_msgPage, 'RefreshMsgList');
+					//返回true，继续页面关闭逻辑
+					return true;
+				},
+				pullRefresh: {
+					container: '#pullrefresh',
+					down: {
+						auto: true, //可选,默认false.首次加载自动下拉刷新一次
+						style: 'circle',
+						callback: refreshData //必选，刷新函数，根据具体业务来编写，比如通过ajax从服务器获取新数据；
+					},
+					up: { //上拉加载
+						auto: false,
+						height: 50, //可选.默认50.触发上拉加载拖动距离
+						contentrefresh: "正在加载...", //可选，正在加载状态时，上拉加载控件上显示的标题内容
+						contentnomore: '没有更多数据了', //可选，请求完毕若没有更多数据时显示的提醒内容；
+						callback: pullupRefresh
+					}
+				}
+			});
+
+			$.getUrlParam = function(name) {
+				var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+				var r = window.location.search.substr(1).match(reg);
+				if (r != null && r != undefined) return unescape(r[2]);
+				return null;
+			};
+
+			mui.plusReady(function() {
+
+			})
+
+			var vm = new Vue({
+				el: '#mui-content',
+				data: {
+					lists: [],
+					PageSize: 10
+				},
+				methods: {
+					GetPageIndex: function() {
+						return parseInt(this.lists.length / this.PageSize) + 1;
+					},
+					show: function(list) {
+						if (list.pageUrl) {
+							url = "../" + list.pageUrl + "?recivemsgId=" + list.id + "&Id=" + list.businessId;
+
+							//console.log(url);
+							var web = mui.openWindow({
+								url: url,
+								styles: {
+									"titleNView": { //详情页原生导航配置
+										backgroundColor: '#16A2FF', //导航栏背景色
+										titleText: '值日评价', //导航栏标题
+										titleColor: '#FFFFFF', //文字颜色
+										//				type: 'transparent', //透明渐变样式
+										autoBackButton: true, //自动绘制返回箭头
+										splitLine: { //底部分割线
+											color: '#cccccc'
+										}
+									}
+								},
+								show: {
+									autoShow: false,
+								},
+								waiting: {
+									autoShow: false,
+								},
+							});
+
+							setTimeout(function() {
+								web.show("pop-in", 300);
+							}, 300);
+						}
+					}
+
+				}
+			});
+
+			//下拉刷新
+			function refreshData() {
+				$.getJSON(appServiceApiUrl + '/API/duty.ashx?action=GetDutyMsg', {
+					CateId: 10,
+					userId: JSON.parse(localStorage.TOKEN_USER).Id,
+					PageSize: vm.PageSize,
+					PageIndex: 1
+				}, function(resp) {
+					vm.lists.splice(0, vm.lists.length);
+					vm.lists = vm.lists.concat(resp.data);
+					mui('#pullrefresh').pullRefresh().endPulldownToRefresh();
+					mui.toast("已获取最新数据");
+					//更改已读状态 
+					UpdateMsgStatus(resp.data);
+
+					//重置上拉加载
+					//mui('#pullrefresh').pullRefresh().refresh(true);
+					// 					if (vm.lists.length < 10) {
+					// 						mui('#pullrefresh').pullRefresh().endPullupToRefresh(true);
+					// 					}
+				});
+			}
+			//上拉加载
+			function pullupRefresh() {
+				$.getJSON(appServiceApiUrl + '/API/duty.ashx?action=GetDutyMsg', {
+					CateId: 10,
+					userId: JSON.parse(localStorage.TOKEN_USER).Id,
+					PageSize: vm.PageSize,
+					PageIndex: vm.GetPageIndex()
+				}, function(resp) {
+					vm.lists = vm.lists.concat(resp.data);
+					mui('#pullrefresh').pullRefresh().endPullupToRefresh(vm.lists.length >= resp.count);
+					//更改已读状态 
+					UpdateMsgStatus(resp.data);
+				});
+			}
+
+			//更改消息状态
+			function UpdateMsgStatus(data) {
+
+				//未读消息
+				var _NoReadList = data.filter(function(p) {
+					return p.isRead == 0;
+				});
+
+				var _msgReceiveIds = "";
+				for (var i = 0, len = _NoReadList.length; i < len; i++) {
+					_msgReceiveIds += "'" + _NoReadList[i].id + "',";
+				}
+				if (_msgReceiveIds != "") {
+					//更改已读状态 
+					$.post(appServiceApiUrl + "/API/duty.ashx?action=UpdateDutyMsgStatus", "ids=" + _msgReceiveIds + "&IsRead=1");
+				}
+			}
+		</script>
+
+	</body>
+
+</html>

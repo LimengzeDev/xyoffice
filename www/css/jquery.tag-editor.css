@@ -1,0 +1,154 @@
+/* surrounding tag container */
+.tag-editor {
+    list-style-type: none; padding: 0 5px 0 0; margin-top :10px; overflow: hidden; border: 1px solid #eee;
+    font: normal 14px sans-serif; color: #555; background: #fff;height:100px;
+}
+
+/* core styles usually need no change */
+span.tag {  -moz-border-radius:2px; -webkit-border-radius:2px; display: block; float: left; padding: 5px; text-decoration:none;background: #e0eaf1;color: #46799b; margin-right: 5px; margin-bottom:5px;font-family: helvetica;  font-size:13px; cursor:pointer;}
+.tag-editor li { display: block; float: left; overflow: hidden; margin: 3px 0; line-height: 1.5; }
+.tag-editor div { float: left; padding: 0 4px; }
+.tag-editor .placeholder { padding: 0 8px; color: #bbb; }
+.tag-editor .tag-editor-spacer { padding: 0; width: 8px; overflow: hidden; color: transparent; background: none; }
+.tag-editor input {
+    vertical-align: inherit; border: 0; outline: none; padding: 0; margin: 0; cursor: text;
+    box-shadow: none; background: none;
+}
+
+/* tag style */
+.tag-editor .tag-editor-tag {
+    padding-left: 5px; color: #46799b; background: #e0eaf1; white-space: nowrap;
+    overflow: hidden; cursor: pointer; border-radius: 2px 0 0 2px;
+}
+
+/* delete icon */
+.tag-editor .tag-editor-delete { background: #e0eaf1; cursor: pointer; padding-right: 5px; border-radius: 0 2px 2px 0; }
+.tag-editor .tag-editor-delete i {
+    display: inline-block; width: 7px; height: 7px; vertical-align: middle; background: url(../imgs/delete.png) 0 0 no-repeat;
+    position: relative; top: -1px;
+}
+.tag-editor .tag-editor-delete:hover i { background-position: 0 -14px; }
+.tag-editor .tag-editor-tag.active+.tag-editor-delete,
+.tag-editor .tag-editor-tag.active+.tag-editor-delete i { background: none; cursor: text; }
+
+.tag-editor .tag-editor-tag.active { background: none !important; }
+
+/* jQuery UI autocomplete - code.jquery.com/ui/1.10.2/themes/smoothness/jquery-ui.css */
+.ui-autocomplete { position: absolute; top: 0; left: 0; cursor: default; font-size: 14px; }
+.ui-front { z-index: 9999; }
+.ui-menu { list-style: none; padding: 1px; margin: 0; display: block; outline: none; }
+.ui-menu .ui-menu-item {
+	width: 200px;
+}
+.ui-menu .ui-menu-item a { text-decoration: none; display: block; padding: 2px .4em; line-height: 1.4; min-height: 0; /* support: IE7 */ }
+.ui-widget-content { border: 1px solid #bbb; background: #fff; color: #555; }
+.ui-widget-content a { color: #46799b; }
+.ui-widget-content .ui-state-hover, .ui-widget-header .ui-state-hover, .ui-state-focus, .ui-widget-content .ui-state-focus,
+.ui-widget-header .ui-state-focus { background: #e0eaf1; }
+.ui-helper-hidden-accessible { display: none; }
+
+ /*body { margin: 0; padding: 0; border: 0; min-width: 320px; color: #777; }
+
+        html, button, input, select, textarea, .pure-g [class *= "pure-u"] { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 1.02em; }
+
+        p, td { line-height: 1.5; }
+
+        ul { padding: 0 0 0 20px; }
+
+
+
+        th { background: #eee; white-space: nowrap; }
+
+        th, td { padding: 10px; text-align: left; vertical-align: top; font-size: .9em; font-weight: normal; border-right: 1px solid #fff; }
+
+        td:first-child { white-space: nowrap; color: #008000; width: 1%; font-style: italic; }
+
+
+
+        h1, h2, h3 { color: #4b4b4b; font-family: "Source Sans Pro", sans-serif; font-weight: 300; margin: 0 0 1.2em; }
+
+        h1 { font-size: 4.5em; color: #1f8dd6; margin: 0 0 .4em; }
+
+        h2 { font-size: 2em; color: #636363; }
+
+        h3 { font-size: 1.8em; color: #4b4b4b; margin: 1.8em 0 .8em }
+
+        h4 { font: bold 1em sans-serif; color: #636363; margin: 4em 0 1em; }
+
+        a { color: #4e99c7; text-decoration: none; }
+
+        a:hover { text-decoration: underline; }
+
+        p, pre { margin: 0 0 1.2em; }
+
+        ::selection { color: #fff; background: #328efd; }
+
+        ::-moz-selection { color: #fff; background: #328efd; }*/
+
+
+
+        @media (max-width:480px) {
+
+            h1 { font-size: 3em; }
+
+            h2 { font-size: 1.8em; }
+
+            h3 { font-size: 1.5em; }
+
+            td:first-child { white-space: normal; }
+
+        }
+
+
+
+        .inline-code { padding: 1px 5px; background: #eee; border-radius: 2px; }
+
+        pre { padding: 15px 10px; font-size: .9em; color: #555; background: #edf3f8; }
+
+        pre i { color: #aaa; } /* comments */
+
+        pre b { font-weight: normal; color: #cf4b25; } /* strings */
+
+        pre em { color: #0c59e9; } /* numeric */
+
+
+
+        /* Pure CSS */
+
+        .pure-button { margin: 5px 0; text-decoration: none !important; }
+
+        .button-lg { margin: 5px 0; padding: .65em 1.6em; font-size: 105%; }
+
+        .button-sm { font-size: 85%; }
+
+
+
+        textarea {
+
+            width: 100%; height: 29px; padding: .3em .5em; border: 1px solid #ddd; font-size: .9em;
+
+            box-sizing: border-box; margin: 0 0 20px;
+
+        }
+
+        textarea[readonly] { color: #aaa; background: #f7f7f7; }
+
+
+
+        #response {
+
+            margin: 0 0 1.2em; padding: 10px; background: #f3f3f3; color: #777;
+
+            font-size: .9em; max-height: 150px; overflow: hidden; overflow-y: auto;
+
+        }
+
+        #response i { font-style: normal; color: #cf4b25; }
+
+        #response hr { margin: 2px 0; border: 0; border-top: 1px solid #eee; border-bottom: 1px solid #fdfdfd; }
+
+
+
+       
+
+       

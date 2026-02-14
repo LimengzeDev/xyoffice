@@ -1,0 +1,399 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+		<meta name="HandheldFriendly" content="true" />
+		<meta name="MobileOptimized" content="320" />
+		<title></title>
+		<link href="css/mui.min.css" rel="stylesheet" />
+	</head>
+	<style>
+		html {
+			width: 100%;
+			height: 100%;
+		}
+		
+		body {
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			padding: 0;
+			font-family: Arial;
+			font-size: 16px;
+			color: #6c6c6c;
+			/*-webkit-touch-callout: none;*/
+			/*-webkit-tap-highlight-color: rgba(0, 0, 0, 0);*/
+			/*-webkit-text-size-adjust: none;*/
+			background-color: #000;
+		}
+		
+		#bcid {
+			width: 100%;
+			position: fixed;
+			top: 0px;
+			bottom: 0px;
+			text-align: center;
+			z-index: 1;
+		}
+		
+		.tip {
+			color: #FFFFFF;
+			/*text-shadow: 0px -1px #103E5C;*/
+		}
+		
+		#footer {
+			width: 100%;
+			height: 40px;
+			line-height: 40px;
+			text-align: center;
+			position: fixed;
+			bottom: 10px;
+			color: #bebebe;
+			/* z-index: 999999; */
+		}
+		
+		.fbt {
+			width: 40%;
+			height: 100%;
+			display: inline-block;
+			border: 0.5px solid #565555;
+			/*background-color: #16A2FF;*/
+			opacity: 0.85;
+			/*float: left;*/
+			/* z-index: 999999; */
+		}
+		
+		.cancel {
+			border-top-left-radius: 22px;
+			border-bottom-left-radius: 22px;
+			margin-right: -2px;
+		}
+		.light {
+			border-top-right-radius: 22px;
+			border-bottom-right-radius: 22px;
+			margin-left: -2px;
+		} 
+		
+	</style>
+
+
+	<script src="js/app.js"></script>
+	<script src="js/mui.min.js"></script>
+	<script src="js/zepto-1.2.min.js"></script>
+	<script type="text/javascript">
+		var ws = null,
+			wo = null;
+		var scan = null,
+			domready = false;
+
+		// H5 plus事件处理
+		mui.plusReady(function() {
+			// 获取窗口对象
+			ws = plus.webview.currentWebview();
+			wo = ws.opener();
+
+			// 开始扫描
+			ws.addEventListener("show", function() {
+				openScan();
+				createSubview();
+			}, false);
+
+			function openScan() {
+				if (scan == null) {
+					scan = new plus.barcode.Barcode("bcid", [plus.barcode.QR], {
+						frameColor: '#007aff',
+						scanbarColor: '#007aff'
+					});
+					scan.onmarked = onmarked;
+					//scan.start({conserve:true,filename:'_doc/barcode/'});
+					scan.start();
+				} else {}
+			}
+			// 显示页面并关闭等待框
+			ws.show('pop-in'); //这句关键，否则有可能打不开扫码
+			//wo.evalJS('closeWaiting()');
+
+			//监听返回键
+			plus.key.addEventListener('backbutton', function() {
+				CloseObj();
+			})
+		})
+
+
+		// 创建子窗口
+		var view = null;
+
+		function createSubview() {
+			view = new plus.nativeObj.View('nbutton', {
+				bottom: '40px',
+				left: '10%',
+				width: '80%',
+				height: '44px'
+			}, [{
+					tag: 'rect',
+					id: 'rect1',
+					rectStyles: {
+						radius: '4px',
+						borderWidth: '1px',
+						borderColor: '#999999',
+						color: 'rgba(0,0,0,0.1)'
+					}
+				}, {
+					tag: 'font',
+					id: 'text1',
+					text: '取  消',
+					position: {
+						top: '0px',
+						left: '0',
+						width: '50%',
+						height: '100%'
+					},
+					textStyles: {
+						color: '#ccc'
+					}
+				}, {
+					tag: 'rect',
+					id: 'rect2',
+					position: {
+						top: '0px',
+						left: '50%',
+						width: '0.5px',
+						height: '100%'
+					},
+					rectStyles: {
+						radius: '0',
+						borderWidth: '0.5px',
+						borderColor: '#999999',
+						color: 'rgba(0,0,0,0)'
+					}
+				},
+				{
+					tag: 'font',
+					id: 'text2',
+					text: '手电筒',
+					position: {
+						top: '0px',
+						left: '50%',
+						width: '50%',
+						height: '100%'
+					},
+					textStyles: {
+						color: '#ccc'
+					}
+				}
+			]);
+
+			// view处理事件
+			var pageW = window.innerWidth;
+			view.addEventListener('click', function(e) {
+				var clientX = e.clientX;
+				if (clientX > 0 && clientX <= parseInt(pageW * 0.4)) { //0.4=0.8*0.5
+					//取消
+					back();
+				} else if (clientX > parseInt(pageW * 0.4)) { //0.4=0.8*0.5
+					//手电筒
+					openlight();
+				}
+			}, false);
+
+			view.addEventListener('touchstart', function(e) {
+				view.drawRect({
+					radius: '4px',
+					color: 'rgba(0,0,0,0.4)'
+				}, {}, 'rect');
+			}, false);
+			view.addEventListener('touchend', function(e) {
+				view.drawRect({
+					radius: '4px',
+					color: 'rgba(0,0,0,0.1)'
+				}, {}, 'rect');
+			}, false);
+			ws.append(view);
+		}
+
+		// 二维码扫描成功
+		function onmarked(type, result, file) {
+			switch (type) {
+				case plus.barcode.QR:
+					type = 'QR';
+					break;
+				case plus.barcode.EAN13:
+					type = 'EAN13';
+					break;
+				case plus.barcode.EAN8:
+					type = 'EAN8';
+					break;
+				default:
+					type = '其它' + type;
+					break;
+			}
+			//扫码结果
+			result = result.replace(/\n/g, '');
+			try {
+				if (checkURL(result)) {
+					//结果中URL是否为指定的PC端面url
+					if (result.indexOf(appSiteUrl) >= 0) {
+						//扫码类型
+						var _type = getUrlParam(result, "type");
+						//扫码时间
+						var _s_time = new Date().getTime();
+						//二维码过期时间
+						var _expires = getUrlParam(result, "expires");
+						if (_s_time > _expires) {
+							throw "二维码已过期，请返回重新扫码";
+						} else {
+							//扫码成功
+
+							var _user_id = JSON.parse(localStorage.TOKEN_USER).Id;
+							var _sid = getUrlParam(result, "sid");
+							var _data = "type=" + _type + "&sid=" + _sid + "&userid=" + _user_id + "&s_time=" + _s_time;
+
+							switch (_type) {
+								case "login":
+									ScanSuccess(_data, result);
+									break;
+								default:
+									break;
+							}
+						}
+					} else {
+						plus.nativeUI.confirm("是否要在浏览器打开\r\n" + result, function(e) {
+							if (e.index == 0) {
+								//启动浏览器
+								plus.runtime.openURL(result);
+								scan.close();
+								ws.close();
+							} else {
+								scan.start();
+							}
+						}, {
+							"buttons": ["确定", "取消"]
+						});
+					}
+				} else {
+					throw result;
+				}
+			} catch (err) {
+				plus.nativeUI.alert(err, function() {
+					scan.start();
+				});
+			}
+		}
+
+		//扫码成功
+		function ScanSuccess(_data, result) {
+			$.ajax({
+				type: "post",
+				url: appServiceApiUrl + "/API/qrcodescan.ashx?action=ScanSuccess",
+				data: _data,
+				dataType: "json",
+				success: function(msg) {
+					console.log(_data);
+					console.log(msg.code);
+					if (msg.code == 200) {
+						CloseObj();
+						//转到确认页面
+						wo.evalJS("openScanResultPage('" + result + "');");
+					} else {
+						plus.nativeUI.alert(msg.msg, function() {
+							scan.start();
+						});
+					}
+				},
+				error: function(XMLHttpRequest, textStatus, errorThrown) {
+					plus.nativeUI.alert(XMLHttpRequest.responseText, function() {
+						scan.start();
+					});
+				}
+			})
+		}
+		
+		// 从相册中选择二维码图片 
+		function scanPicture() {
+			plus.gallery.pick(function(path) {
+				plus.barcode.scan(path, onmarked, function(error) {
+					plus.nativeUI.alert('无法识别此图片');
+				});
+			}, function(err) {
+				console.log('Failed: ' + err.message);
+			});
+		}
+		
+		//关闭对象
+		function CloseObj() {
+			if (scan != null) {
+				scan.close();
+				ws.close();
+			}
+		}
+		//判断是否URL
+		function checkURL(URL) {
+			var str = URL;
+			//判断URL地址的正则表达式为:http(s)?://([\w-]+\.)+[\w-]+(/[\w- ./?%&=]*)?
+			//下面的代码中应用了转义字符"\"输出一个字符"/"
+			var Expression = /http(s)?:\/\/([\w-]+\.)+[\w-]+(\/[\w- .\/?%&=]*)?/;
+			var objExp = new RegExp(Expression);
+			if (objExp.test(str) == true) {
+				return true;
+			} else {
+				return false;
+			}
+		}
+		// 处理取消事件
+		window.back = function(hide) {
+			//			console.log("33");
+			if (window.plus) {
+				ws || (ws = plus.webview.currentWebview());
+				if (hide || ws.preate) {
+					ws.hide('auto');
+				} else {
+					ws.close('auto');
+				}
+			} else if (history.length > 1) {
+				history.back();
+			} else {
+				window.close();
+			}
+			CloseObj();
+		};
+
+		//打开闪关灯
+		var setFlash = false;
+
+		function openlight() {
+			if (setFlash) {
+				setFlash = false;
+			} else {
+				setFlash = true;
+			}
+			scan.setFlash(setFlash);
+		}
+
+		//获取URL参数
+		function getUrlParam(url, paras) {
+			var paraString = url.substring(url.indexOf("?") + 1, url.length).split("&");
+			var paraObj = {}
+			for (i = 0; j = paraString[i]; i++) {
+				paraObj[j.substring(0, j.indexOf("=")).toLowerCase()] = j.substring(j.indexOf("=") + 1, j.length);
+			}
+			var returnValue = paraObj[paras.toLowerCase()];
+			if (typeof(returnValue) == "undefined") {
+				return "";
+			} else {
+				return returnValue;
+			}
+		};
+	</script>
+	<body id="bd" style="background-color:#000000;">
+		<div id="bcid">
+			<div style="height:40%; "></div>
+			<p class="tip">载入中……</p>
+			<!-- 			<div id="footer">
+				<div class="fbt cancel" onclick="back()">取　 消</div>
+				<div id="btCancel" class="fbt light" onclick="openlight()">手电筒</div>
+			</div> -->
+		</div>
+	</body>
+</html>

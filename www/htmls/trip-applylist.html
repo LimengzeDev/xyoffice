@@ -1,0 +1,336 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/flow.css" />
+		 <style>
+        .serach {
+            position: fixed;
+            z-index: 99;
+            padding-left: 10px;
+            top: 2px;
+        }
+        .form-list {
+            overflow-y: auto;
+        }
+        
+    </style>
+	</head>
+
+	<body>
+		 <div class="mui-content">
+		 	<div style="padding: 10px 10px;">
+				<div id="segmentedControl" class="mui-segmented-control">
+					<a class="mui-control-item mui-active" alt="0"  v-on:tap="change('0')">待审批</a>
+					<a class="mui-control-item" alt="1" v-on:tap="change('1')">已审批</a>
+				</div>
+			</div>
+        <!--下拉刷新容器-->
+        <div id="pullrefresh" class="mui-content mui-scroll-wrapper">
+            <div class="mui-scroll">
+                <!--数据列表-->
+                <div class="mui-card" v-for="list in lists" v-on:tap="show(list)">
+                    <div class="mui-card-header">
+                        <span v-text="list.title"></span>
+                        <p style="margin:0;" v-text="list.ApplyNo"></p>
+                    </div>
+                    <div class="mui-card-content" v-for="da in JSON.parse(list.FormData)">
+                        <div class="mui-row mui-content-padded">
+                            <span class="mui-col-xs-3" v-text="da.label"></span>
+                            <p class="mui-col-xs-9" v-html="da.text"></p>
+                        </div>
+                    </div>
+                    <div class="mui-card-content">
+                        <div class="mui-row mui-content-padded">
+                            <span class="mui-col-xs-3">申请时间:</span><p class="mui-col-xs-9" v-text="list.Applilertime.split('T')[0]"></p>
+                        </div>
+                    </div>
+                    <div class="mui-card-content">
+                        <div class="mui-row mui-content-padded">
+                            <span class="mui-col-xs-3">当前节点</span>
+                            <p class="mui-col-xs-9" v-text="list.checkusername"></p>
+                        </div>
+                    </div>
+                    <div class="mui-card-footer">
+                        <span>状态</span>
+                        <p style="margin:0;" v-text=" list.statustext"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+         <div class="mui-col-sm-12 mui-col-xs-12 footer" style="position: absolute;top: 50%;" >
+				<p> 暂无数据</p>
+			</div>
+    </div>
+    <script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script src="../js/vue.min.js"></script>
+		<script src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript">
+			  mui.init({
+            pullRefresh: {
+                container: '#pullrefresh',
+                down: { //下拉刷新
+                    style: 'circle',
+                    auto:true,
+                    callback: pulldownRefresh
+                },
+                up: { //上拉加载
+                    //auto:true,//可选,默认false.自动上拉加载一次
+                    contentrefresh: '正在加载...',
+                    contentnomore: '没有更多数据了', //可选，请求完毕若没有更多数据时显示的提醒内容；
+                    callback: pullupRefresh
+                }
+            }
+       });
+        var titleNView = { //详情页原生导航配置
+				backgroundColor: '#16A2FF', //导航栏背景色
+				titleText: '申请详情', //导航栏标题
+				titleColor: '#FFFFFF', //文字颜色
+				//				type: 'transparent', //透明渐变样式
+				autoBackButton: true, //自动绘制返回箭头
+				splitLine: { //底部分割线
+					color: '#cccccc'
+				}
+			}
+        var titleNView1 = { //详情页原生导航配置
+				backgroundColor: '#16A2FF', //导航栏背景色
+				titleText: '编辑详情', //导航栏标题
+				titleColor: '#FFFFFF', //文字颜色
+				//				type: 'transparent', //透明渐变样式
+				autoBackButton: true, //自动绘制返回箭头
+				splitLine: { //底部分割线
+					color: '#cccccc'
+				},
+				
+			}
+        	mui.plusReady(function() {
+				if(mui.os.ios) {
+					plus.navigator.setStatusBarStyle("UIStatusBarStyleBlackOpaque");
+				}
+				webview_detail = mui.preload({
+					url: "trip-applyinfo.html",
+					id: "trip-applyinfo", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": titleNView
+					},
+				});
+				webview_edit = mui.openWindow({
+					url: "trip-applyadd.html",
+					id: "trip-applyadd", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": titleNView1
+					},
+					show: {
+						autoShow: false,
+					}
+				});
+				plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+			})
+        var where = "";
+        var vm = new Vue({
+            el: '.mui-content',
+            data: {
+                lists: '',
+                check:'0',
+                
+            },
+            mounted: function () {
+               pulldownRefresh();
+        },
+            methods: {
+                show: function (list) {
+                    if (list.Status == "6")
+                    {
+                    	
+                       mui.fire(webview_edit, 'trip-applyadd', {
+								list: list,
+
+							});
+							setTimeout(function() {
+								
+								webview_edit.show("slide-in-right", 300);
+							}, 150);
+                    }
+                    else
+                    {
+							//触发子窗口变更详情
+						mui.fire(webview_detail, 'trip-applyinfo', {
+							list: list,
+
+						});
+						setTimeout(function() {
+							webview_detail.show("slide-in-right", 300);
+						}, 150);
+                    }
+                   
+                },
+                change:function(o)
+                {
+                	vm.check = o;
+                	vm.lists="";
+                	$('.footer').hide();
+                	pulldownRefresh();
+                },
+                
+            }
+        })
+        //下拉刷新
+        function pulldownRefresh() {
+            setTimeout(function () {
+                count = 1; //刷新并显示第一页
+                data = {
+                    //...,
+                    page: count
+                };
+                type = 1; //代表下拉刷新
+                toList(data, type); //具体取数据的方法
+            }, 100);
+        }
+      
+        //上拉加载
+        function pullupRefresh() {
+            setTimeout(function () {
+                count++; //翻下一页
+                data = {
+                    //...,
+                    page: count
+                };
+                type = 2; //代表上拉加载
+
+                toList(data, type); //具体取数据的方法
+            }, 100);
+        }
+        function toList(data, type) {
+//      	plus.nativeUI.showWaiting("等待中....", {
+//					padlock: true
+//				}); //数据出来前显示等待加载框
+            $.ajax({
+                type: 'post',
+                url: appServiceApiUrl+'/api/approve_record.ashx?action=getapplyinfolist',
+                data: {
+                    "page": data.page,
+                    "where": where,
+                    "type":"trip",
+                    "UserId":JSON.parse(localStorage.TOKEN_USER).Id,
+                   	"check":vm.check,
+                },
+                dataType: 'json',
+                success: function (result) {
+                    if (result.dt.length > 0)
+                    {
+                        for (var i in result.dt) {
+                            if (type == 1) { //上拉刷新
+                            	vm.lists ="";
+                                /*下面这句很关键！*/
+                                mui('#pullrefresh').pullRefresh().refresh(true); //有重新触发上拉加载的需求（比如当前类别已无更多数据，但切换到另外一个类别后，应支持继续上拉加载）
+                                vm.lists = result.dt;
+                                plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+								mui.currentWebview.show(); //显示当前页面           
+                            }
+                            if (type == 2) { //下拉加载
+                                vm.lists.push(result.dt[i]);
+                                plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+								mui.currentWebview.show(); //显示当前页面
+                            }
+                        }
+                        mui('#pullrefresh').pullRefresh().endPulldownToRefresh(); //结束下拉刷新
+                        /*结束上拉加载，并根据情况切换“下拉显示更多数据”，以及“没有更多数据了”。执行endPullupToRefresh()方法，结束转雪花进度条的“正在加载...”过程,若还有更多数据，则传入false; 否则传入true，之后滚动条滚动到底时*/
+
+                        if (result.totalPages > data.page) {
+                            mui('#pullrefresh').pullRefresh().endPullupToRefresh(false);
+                        } else {
+                            mui('#pullrefresh').pullRefresh().endPullupToRefresh(true);
+                        }
+                       
+						plus.nativeUI.closeWaiting();
+						mui.currentWebview.show(); //显示当前页面
+						if(result.totalPages == 1 && count == 1) {
+							plus.nativeUI.closeWaiting();
+							mui.currentWebview.show(); //显示当前页面
+						}
+                    }
+                    else
+                    {
+                    	 if(result.dt.length == 0) {
+							$('.footer').show()
+							}
+                        vm.lists = "";
+                        plus.nativeUI.closeWaiting();
+                        mui('#pullrefresh').pullRefresh().endPulldownToRefresh(); //结束下拉刷新
+                        mui('#pullrefresh').pullRefresh().endPullupToRefresh(true);
+                    }
+                   
+                },
+                error:function(){
+                    mui.alert('网络异常,请稍候再试');
+                    plus.nativeUI.closeWaiting();
+                    mui('#pullrefresh').pullRefresh().endPullupToRefresh(true);
+                }
+            })
+           
+            where = "";
+        }
+			window.addEventListener('custom', function(event) {
+				titleNView1.titleText = "新增申请"
+				mui.openWindow({
+					url: "trip-applyadd.html",
+					id: "trip-applyadd", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": titleNView1
+					},
+				})
+
+			})
+			window.addEventListener('serach', function(event) {
+				mui.openWindow({
+					url: "trip-serach.html",
+					id: "trip-serach", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": { //详情页原生导航配置
+							backgroundColor: '#16A2FF', //导航栏背景色
+							titleText: '筛选', //导航栏标题
+							titleColor: '#FFFFFF', //文字颜色
+							//				type: 'transparent', //透明渐变样式
+							autoBackButton: true, //自动绘制返回箭头
+							splitLine: { //底部分割线
+								color: '#cccccc'
+							},
+							buttons: [{
+								text: '搜索',
+								float: 'right',
+								fontSize: '16px',
+								onclick: function() {
+									var qurecords = plus.webview.getWebviewById('trip-serach');
+
+									mui.fire(qurecords, 'check');
+
+								}
+							}],
+						}
+					},
+				})
+				plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+			})
+			window.addEventListener("setwhere", function(e) {
+				where = JSON.parse(e.detail.where);
+				vm.list = '';
+				toList({
+					page: 1
+				}, 1);
+				$('.footer').hide();
+				plus.nativeUI.closeWaiting();
+			});
+
+			//监听返回刷新
+			window.addEventListener('renovate', function(e) { //执行刷新
+				location.reload();
+			});
+		</script>
+	</body>
+
+</html>

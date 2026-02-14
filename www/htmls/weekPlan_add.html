@@ -1,0 +1,518 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link href="../css/iconfont.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/weekPlan.css" />
+		<link rel="stylesheet" href="../css/mui.picker.min.css" />
+		<style>
+			.labeltile {
+				top: -15px;
+				font-size: 12px;
+				color: royalblue;
+			}
+			.submit {
+				width: 90%;
+				padding: 10px;
+				margin: 5px auto;
+				margin-left: 5%;
+			}
+			
+			.foot {
+				height: 50px;
+				position: fixed;
+				bottom: 2px;
+				width: 100%;
+			}
+			
+			.mui-content {
+				padding-bottom: 50px;
+			}
+			.fenpei {}
+			.mui-switch:before{
+			content:'草稿'
+		}
+		.mui-switch.mui-active:before
+		{
+			content:'提交'
+		}
+		</style>
+	</head>
+
+	<body>
+		<div id="content" class="mui-content">
+			<div class="weekHeader">
+				<i @tap="upWeek(startWeek)" class="iconfont icon-arrowleft"></i>
+				<div class="timeBox">
+					<span v-text="timeFormat(startWeek)"></span> 至 <span v-text="timeFormat(endWeek)"></span>
+				</div>
+				<i @tap="downWeek(startWeek)" class="iconfont icon-arrowright" style="float: right;"></i>
+			</div>
+			<div v-for="days in weekDay" :id="days" class="mui-card" style="width: 100%;margin:10px 0;padding:0">
+				<div class="mui-card-header">
+					<span v-text="days"></span>
+					<span v-text="getdate(days)"></span>
+				</div>
+				<div class="mui-card-content" :weeknum=getnum(days)>
+					<div class="contentBox">
+						<div class="form-group">
+							<textarea class="form-control mui-table-view-cell" spellcheck="true" name="Content" type="text" size="18" required=""></textarea>
+							<span class="form-highlight"></span>
+							<span class="form-bar"></span>
+							<label for="Content" class="float-label">工作细目</label>
+						</div>
+						<div class="form-group">
+							<textarea class="form-control mui-table-view-cell" spellcheck="true" name="Summary" type="text" size="18" required=""></textarea>
+							<span class="form-highlight"></span>
+							<span class="form-bar"></span>
+							<label for="Summary" class="float-label">说明</label>
+						</div>
+						<div class="form-group">
+							<textarea spellcheck="true" class="form-control mui-table-view-cell" name="Resource" type="text" size="18" required=""></textarea>
+							<span class="form-highlight"></span>
+							<span class="form-bar"></span>
+							<label for="Resource" class="float-label">资源</label>
+						</div>
+						<div class="form-group">
+							<textarea style="border:none" spellcheck="true" :dataid="Id" onfocus="this.blur();" onclick="assigner(this,JSON.parse(localStorage.TOKEN_USER).Id)" :value="JSON.parse(localStorage.TOKEN_USER).Cname" class="form-control mui-table-view-cell" name="assigner" type="text" size="18" required=""></textarea>
+							<span class="form-highlight"></span>
+							<span class="form-bar"></span>
+							<label for="assigner" class="float-label">分配人</label>
+						</div>
+					</div>
+				</div>
+
+				<div @tap="addItem(days)" class="addButton">
+					<span>新增细目</span>
+				</div>
+
+			</div>
+			<div class="mui-card">
+				<div class="mui-card-header"><span>提交/草稿：</span>
+					<div id="copy" class="mui-switch mui-active ">
+						<div class="mui-switch-handle"></div>
+					</div>
+				</div>
+			</div>
+			<div class="mui-col-sm-10 mui-col-xs-10 foot">
+			<button type="button" id="btnsubmit" class="mui-col-sm-10 mui-btn mui-btn-primary submit" onclick="submit()">提  交</button>
+		</div>
+
+			<div id="addItem" class="mui-card-content" style="display: none;">
+				<div class="contentBox">
+					<!--删除-->
+					<div class="closeBox">
+						<i class="iconfont icon-close" style="color: white;"></i>
+					</div>
+					<div class="form-group">
+						<textarea class="form-control mui-table-view-cell " rows="" cols="" spellcheck=false name="Content" type="text" size="18" required=""></textarea>
+						<span class="form-highlight"></span>
+						<span class="form-bar"></span>
+						<label for="Content" class="float-label">工作细目</label>
+					</div>
+					<div class="form-group">
+						<textarea class="form-control mui-table-view-cell" spellcheck="true" name="Summary" type="text" size="18" required=""></textarea>
+						<span class="form-highlight"></span>
+						<span class="form-bar"></span>
+						<label for="Summary" class="float-label">说明</label>
+					</div>
+					<div class="form-group">
+						<textarea spellcheck="true" class="form-control mui-table-view-cell" name="Resource" type="text" size="18" required=""></textarea>
+						<span class="form-highlight"></span>
+						<span class="form-bar"></span>
+						<label for="Resource" class="float-label">资源</label>
+					</div>
+					<div class="form-group">
+						<textarea style="border:none" spellcheck="true" :dataid="Id" onfocus="this.blur();" onclick="assigner(this,JSON.parse(localStorage.TOKEN_USER).Id)" class="form-control mui-table-view-cell" name="assigner" type="text" size="18" required=""></textarea>
+						<span class="form-highlight"></span>
+						<span class="form-bar"></span>
+						<label for="assigner" class="float-label">分配人</label>
+					</div>
+				</div>
+			</div>
+
+			<div id="newItem" class="mui-card-content" style="display: none;">
+				<div class="contentBox">
+					<div class="form-group">
+						<textarea class="form-control mui-table-view-cell " spellcheck=false name="Content" type="text" size="18" required=""></textarea>
+						<span class="form-highlight"></span>
+						<span class="form-bar"></span>
+						<label for="Content" class="float-label">工作细目</label>
+					</div>
+					<div class="form-group">
+						<textarea class="form-control mui-table-view-cell" spellcheck="true" name="Summary" type="text" size="18" required=""></textarea>
+						<span class="form-highlight"></span>
+						<span class="form-bar"></span>
+						<label for="Summary" class="float-label">说明</label>
+					</div>
+					<div class="form-group">
+						<textarea spellcheck="true" class="form-control mui-table-view-cell" name="Resource" type="text" size="18" required=""></textarea>
+						<span class="form-highlight"></span>
+						<span class="form-bar"></span>
+						<label for="Resource" class="float-label">资源</label>
+					</div>
+					<div class="form-group">
+						<textarea style="border:none" spellcheck="true" :dataid="Id" onfocus="this.blur();" onclick="assigner(this,JSON.parse(localStorage.TOKEN_USER).Id)" class="form-control mui-table-view-cell" name="assigner" type="text" size="18" required=""></textarea>
+						<span class="form-highlight"></span>
+						<span class="form-bar"></span>
+						<label for="assigner" class="float-label">分配人</label>
+					</div>
+				</div>
+			</div>
+		</div>
+	</body>
+	<script type="text/javascript" src="../js/app.js" ></script>
+	<script src="../js/mui.min.js"></script>
+	<script type="text/javascript" src="../js/vue.min.js"></script>
+	<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+	<script type="text/javascript" src="../js/mui.picker.min.js"></script>
+	<script type="text/javascript">
+		mui.init({
+			beforeback: function() {
+				//获得列表界面的webview
+				var list = plus.webview.getWebviewById("weekPlan");
+				//触发列表界面的自定义事件（renovate）,从而进行数据刷新
+				mui.fire(list, 'renovate');
+				//返回true，继续页面关闭逻辑
+				return true;
+			}
+		});
+
+		mui.plusReady(function() {
+			plus.webview.currentWebview().setStyle({
+				titleNView: {
+					titleText: '写周报',
+
+				}
+			});
+			//关闭等待框
+			plus.nativeUI.closeWaiting();
+			//显示当前页面
+			mui.currentWebview.show("slide-in-right", 300);
+		});
+		var flag = true;
+		function submit() {
+			if(flag) {
+				submit1();
+			} else {
+				mui.alert("本周周报已添加")
+			}
+		}
+		//人员下拉
+		function assigner(obj, id) {
+			var picker = new mui.PopPicker();
+			var arr = [];
+			// 调用ajax  
+			$.ajax({
+				type: "post",
+				url: appServiceApiUrl+"/API/WeekPlan.ashx?type=BindDetail",
+				data: {
+					"group": JSON.parse(localStorage.TOKEN_GROUP).Id,
+					"userId": JSON.parse(localStorage.TOKEN_USER).Id,
+				},
+				dataType: "json",
+				success: function(data) {
+					for(var i in data) {
+						arr.push({
+							value: data[i].Id,
+							text: data[i].Cname
+						});
+					}
+					picker.setData(arr);
+					picker.pickers[0].setSelectedValue(id, 100);
+				},
+				error: function() {
+					mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+				}
+			})
+			picker.show(function(selectItems) {
+				$(obj).val(selectItems[0].text)
+				$(obj).attr("dataid", selectItems[0].value)
+			})
+
+		}
+		//当前时间
+		var now = new Date();
+		//now.getDay()返回本周的第几天；now.getDate()本月天数
+		var day = now.getDay() || 7;
+
+		var vm = new Vue({
+			el: '.mui-content',
+			data: {
+				startWeek: '',
+				endWeek: '',
+				weekDay: [],
+				Id: JSON.parse(localStorage.TOKEN_USER).Id,
+			},
+			methods: {
+				getdate: function(t) {
+					var day = new Date(Date.parse(t));
+					var today = new Array("星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六");
+					return today[day.getDay()];
+				},
+				getnum: function(t) {
+					var day = new Date(Date.parse(t));
+					return day.getDay();
+				},
+				upWeek: function(date) {
+					var day = date.getDay() || 7;
+					//alert(date);
+					//上周开始
+					vm.startWeek = new Date(date.getFullYear(), date.getMonth(), date.getDate() + (1 - day) - 7);
+					//上周结束
+					vm.endWeek = new Date(date.getFullYear(), date.getMonth(), date.getDate() + (1 - day) - 7 + 6);
+					this.weekDay = getweekDay(vm.startWeek);
+					//清除内容
+					Clear();
+					getdaily(vm.startWeek, vm.endWeek);
+				},
+				downWeek: function(date) {
+					//alert(date);
+					var day = date.getDay() || 7;
+					//下周开始
+					vm.startWeek = new Date(date.getFullYear(), date.getMonth(), date.getDate() + (1 - day) + 7);
+					//下周结束
+					vm.endWeek = new Date(date.getFullYear(), date.getMonth(), date.getDate() + (1 - day) + 7 + 6);
+					this.weekDay = getweekDay(vm.startWeek);
+					//清除内容
+					Clear();
+					getdaily(vm.startWeek, vm.endWeek);
+				},
+				addItem: function(days) {
+					var addItem = $("#addItem").html();
+					$(addItem).find("div.closeBox").css("display", "none")
+					var Item = $("#" + days).find(".contentBox").eq(-1).after(addItem);
+					autohight();
+				},
+			},
+			mounted: function() {
+
+				//本周开始
+				this.startWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1 - day);
+				//本周结束
+				this.endWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1 - day + 6);
+				//挂载初始化页面
+				this.weekDay = getweekDay(this.startWeek);
+				getdaily(this.startWeek, this.endWeek);
+
+			}
+		});
+
+		//删除条目
+		mui("#content").on('tap', '.closeBox', function() {
+			//根据当前点击的节点删除父级
+			//this.closest('.contentBox').remove();
+			this.parentNode.parentNode.removeChild(this.parentNode);
+		});
+
+		//清除内容
+		function Clear() {
+			//清除新增条目
+			$(".mui-card-content").children("div:first-child").siblings().remove();
+			//清除input值
+			$("textarea[type='text']").val("");
+		}
+
+		//格式化日期
+		function timeFormat(date) {
+			//alert(date)
+			if(date != null) {
+				var date = new Date(Date.parse(date));
+				var y = date.getFullYear();
+				var m = date.getMonth() + 1;
+				var d = date.getDate();
+				m = m > 9 ? m : '0' + m;
+				d = d > 9 ? d : '0' + d;
+				return y + '-' + m + '-' + d;
+			}
+		}
+		//渲染本周每天日期
+		//mui.trigger(getweekDay(vm.startWeek));
+		//本周结束
+		vm.endWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7 - day);
+		//得到每周每天相对应的日期
+		function getweekDay(startWeek) {
+			//alert(startWeek);
+			startWeek = new Date(Date.parse(startWeek));
+			//alert(startWeek);
+			var a = new Array(7);
+			for(var i = 0; i < a.length; i++) {
+				var day = new Date(startWeek.getFullYear(), startWeek.getMonth(), startWeek.getDate() + i);
+				//alert(day);
+				a[i] = timeFormat(day);
+			}
+			return a;
+		}
+		var num = 0;
+
+		function getdaily(startWeek, endWeek) {
+
+			//清除disable
+			$('.contentBox textarea').removeAttr("disabled");
+			//清除样式
+			$('.contentBox label').removeClass("labeltile");
+			//先判断该区间是否写了报
+			//再输出写了的日报
+			//在提交周报
+
+			$.ajax({
+				type: "post",
+				url: appServiceApiUrl+'/API/WeekPlan.ashx?type=hasweekly',
+				data: {
+					"userId": JSON.parse(localStorage.TOKEN_USER).Id,
+					"beginData": timeFormat(startWeek),
+					"endDate": timeFormat(endWeek)
+				},
+				dataType: "json",
+				success: function(data) {
+					if(data.msg != undefined) {
+						$('.submit').hide();
+						flag = false;
+						mui.alert(data.msg);
+						for(var i = 0; i < data.data.length; i++) {
+							$('#' + data.data[i].RecordTime).find(".contentBox").eq(-1).find("textarea[name=Content]").val(data.data[i].Content);
+							$('#' + data.data[i].RecordTime).find(".contentBox").eq(-1).find("textarea[name=Summary]").val(data.data[i].Summary);
+							$('#' + data.data[i].RecordTime).find(".contentBox").eq(-1).find("textarea[name=Resource]").val(data.data[i].Resource);
+							$('#' + data.data[i].RecordTime).find(".contentBox").eq(-1).find("textarea[name=assigner]").val(data.data[i].ToCname);
+							$('#' + data.data[i].RecordTime).find(".contentBox").eq(-1).find("textarea").attr("disabled", "");
+							$('#' + data.data[i].RecordTime).find(".contentBox").eq(-1).find("label").addClass("labeltile");
+							$('#' + data.data[i].RecordTime).find(".contentBox").eq(-1).attr("Progress", data.data[i].Progress);
+							if((i + 1) < data.data.length) {
+								//判断是否需要增加一块
+								if(data.data[i].RecordTime == data.data[i + 1].RecordTime) {
+									var addItem = $("#newItem").html();
+
+									$("#" + data.data[i].RecordTime).find(".contentBox").eq(-1).after(addItem);
+									autohight()
+								}
+							}
+							if(data.data[i].IsPlan == "2") {
+								$('#' + data.data[i].RecordTime).find(".contentBox").addClass("fenpei");
+							}
+							num++;
+						}
+					} else {
+						$('.submit').show();
+						for(var i = 0; i < data.length; i++) {
+							$('#' + data[i].RecordTime).find(".contentBox").eq(-1).find("textarea[name=Content]").val(data[i].Content);
+							$('#' + data[i].RecordTime).find(".contentBox").eq(-1).find("textarea[name=Summary]").val(data[i].Summary);
+							$('#' + data[i].RecordTime).find(".contentBox").eq(-1).find("textarea[name=Resource]").val(data[i].Resource);
+							$('#' + data[i].RecordTime).find(".contentBox").eq(-1).find("textarea[name=assigner]").val(data[i].ToCname);
+							$('#' + data[i].RecordTime).find(".contentBox").eq(-1).find("textarea").attr("disabled", "");
+							$('#' + data[i].RecordTime).find(".contentBox").eq(-1).find("label").addClass("labeltile");
+							$('#' + data[i].RecordTime).find(".contentBox").eq(-1).attr("Progress", data[i].Progress);
+							if((i + 1) < data.length) {
+								//判断是否需要增加一块
+								if(data[i].RecordTime == data[i + 1].RecordTime) {
+									var addItem = $("#newItem").html();
+
+									$("#" + data[i].RecordTime).find(".contentBox").eq(-1).after(addItem);
+									autohight()
+								}
+							}
+							if(data[i].IsPlan == "2") {
+								$('#' + data[i].RecordTime).find(".contentBox").addClass("fenpei");
+							}
+							num++;
+						}
+						flag = true;
+					}
+				},
+				error: function() {}
+			})
+
+		}
+		var datas = {
+			"BeginDate": "",
+			"EndDate": "",
+			"Status": "",
+			"List": "",
+			"UserId": ""
+		}
+		$(document).ready(function() {
+			autohight();
+		});
+
+		function submit1() {
+			document.activeElement.blur();
+			var num =0;
+			var list = new Array();
+			$('#content div.contentBox').each(function(i) {
+				if($(this).hasClass("fenpei")) {
+					num++;
+				} else {
+					var Content = $(this).find("textarea[name=Content]").val();
+					//填写了工作内容
+					if(Content && Content.trim().length > 0) {
+						var item = {
+							"WeekNum": $(this).parent().attr("weeknum"),
+							"Content": Content,
+							"Summary": $(this).find("textarea[name=Summary]").val(),
+							"Resource": $(this).find("textarea[name=Resource]").val(),
+							"ToUserId": $(this).find("textarea[name=assigner]").attr("dataid"),
+							"Progress": $(this).attr("progress")!= undefined?$(this).attr("progress"):0
+						}
+						list.push(item);
+						num++;
+					}
+				}
+
+			})
+			if(num == 0) {
+				mui.toast("请填写工作内容!");
+				return false;
+			}
+			var isActive = document.getElementById("copy").classList.contains("mui-active");
+			datas.BeginDate = timeFormat(vm.startWeek);
+			datas.EndDate = timeFormat(vm.endWeek);
+			datas.Status = isActive;
+			datas.List = JSON.stringify(list);
+			datas.UserId = vm.Id;
+			//保存信息
+			$.ajax({
+				url: appServiceApiUrl+"/API/WeekPlan.ashx?type=saveinfo",
+				type: "post",
+				async: false,
+				cache: false,
+				data: datas,
+				dataType: "json",
+				success: function(data) {
+					if(data.msg == "0") {
+						mui.toast("保存成功");
+						//关闭当前窗口
+						setTimeout(function() {
+							mui.back();
+						}, 150)
+					} else {
+						mui.toast(data.msg);
+					}
+				},
+				error: function(e) {
+
+				}
+			});
+		}
+		//高度自适应
+		function autohight() {
+			$.fn.autoHeight = function() {
+				function autoHeight(elem) {
+					elem.style.height = 'auto';
+					elem.scrollTop = 0; //防抖动
+					elem.style.height = elem.scrollHeight + 'px';
+				}
+				this.each(function() {
+					autoHeight(this);
+					$(this).on('keyup', function() {
+						autoHeight(this);
+					});
+				});
+			}
+			$('textarea').autoHeight();
+		}
+	</script>
+
+</html>

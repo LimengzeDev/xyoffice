@@ -1,0 +1,189 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>推荐</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link href="../css/iconfont.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/contact.css" />
+
+		<style>
+			.flower { color: #999; font-size: 22px; text-align: right; color: #ff4d4d; }
+			.leftflower{position: absolute;padding-left:10px; z-index: 999;color:#919191;width: 100%;padding-top: 0px; height: 29px;line-height: 29px;}
+			#refreshContainer{
+				padding-top: 29px;
+				background:#EFEFF4;
+			}
+			.flowerstyle
+			{
+				color: #ff4d4d;
+				font-size: 18px;
+			}
+			#divpopover {
+				width: 0px;
+				height: 0px;
+				background: red;
+				position: fixed;
+				bottom: -10px;
+				left: 50%;
+			}
+			/*移除底部或顶部三角,需要在删除此代码*/
+			.mui-popover .mui-popover-arrow:after {
+				width: 0px;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<div class="leftflower">
+				<label style="float: left;font-size: 13px;">今日剩余：</label>
+				<div class="leftflowercount">
+					<em class="icon iconfont icon-ganxie flowerstyle" v-for="n in parseInt(flowercount)"></em>
+				</div>
+			</div>
+			<div class="mui-scroll-wrapper" id="refreshContainer">
+				<div class="mui-scroll">
+					<div class="panel-group">
+						<ul class="mui-table-view">
+							<li class="panel-title mui-table-view-cell" v-for="user in users">
+								<a :id="user.Id" class="panel-title panel-heading mui-row">
+									<span class="avatar mui-col-sm-3 mui-col-xs-3 " v-on:tap="addtag(user.Id,user.Cname)" v-if="user.Tximg.trim()==''"
+									 v-text="user.Cname.substr(name.length - 2)"></span>
+									<span class="avatar mui-col-sm-3 mui-col-xs-3 " v-on:tap="addtag(user.Id,user.Cname)" v-else><img :src="appSiteUrl+user.Tximg.trim()+'?'+(new Date()).getTime()"
+										 alt="" /></span>
+									<span class="name mui-col-sm-3 mui-col-xs-3" v-text="user.Cname"></span>
+									<span class="post mui-col-sm-3 mui-col-xs-3">今日花数：{{user.Count}}</span>
+									<span class="flower mui-col-sm-3 mui-col-xs-3 icon iconfont icon-ganxie" @tap="sendflower(user)"></span>
+								</a>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+		<script type="text/javascript" src="../js/app.js"></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/jquery-1.8.3.min.js"></script>
+		<!-- <script type="text/javascript" src="../js/jquery-ui.min.js"></script> -->
+		<!--		<script type="text/javascript" src="../js/jquery.tag-editor.js" ></script>-->
+		<script type="text/javascript">
+			mui.init({
+				pullRefresh: {
+					container: '#refreshContainer',
+					down: {
+						//					auto: true, //可选,默认false.首次加载自动下拉刷新一次
+						style: 'circle',
+						callback: refreshData //必选，刷新函数，根据具体业务来编写，比如通过ajax从服务器获取新数据；
+					}
+				}
+			});
+
+			mui.plusReady(function() {
+
+			});
+			var info = document.getElementById("info");
+			//vue开始
+			var vm = new Vue({
+				el: '.mui-content',
+				data: {
+					users: [],
+					flowercount: 3,
+					sendcount: '',
+					histags: ''
+				},
+				methods: {
+					sendflower: function(user) {
+						if (JSON.parse(localStorage.TOKEN_USER).Id == user.Id) {
+							mui.toast("不能给自己送花，亲!");
+							return false;
+						}
+
+						if (!JSON.parse(localStorage.TOKEN_USER).IsRanking) {
+							mui.toast("你没有送花的权限!");
+							return false;
+						}
+						//ajax 获取后台数据开始
+						$.getJSON(appServiceApiUrl + "/API/contact.ashx", {
+								"action": "SendFlower",
+								"touser": user.Id,
+								"UserId": JSON.parse(localStorage.TOKEN_USER).Id
+							},
+							function(json) {
+								mui.toast(json.msg);
+								if (json.code != "false") {
+									$("#" + user.Id).find("span.post").html("今日花数：" + (parseInt($("#" + user.Id).find("span.post").html().split(
+										'：')[1]) + 1) + "");
+									refreshData();
+									$('.flowerstyle').eq(-(parseInt(vm.sendcount) + 1)).css('color', 'gray');
+								}
+							});
+					},
+					addtag: function(userId, userCname) {
+						// 创建窗口
+						var floatw = plus.webview.create('tab-sub-recommend-tag.html', 'float', {
+							width: '90%',
+							height: '320px',
+							margin: 'auto',
+							background: 'rgba(0,0,0,0.7)',
+							scrollIndicator: 'none', //窗口不显示滚动条
+							scalable: false, //窗口不可缩放
+							popGesture: 'none', //窗口无侧滑返回功能
+						}, {
+							UserId: userId,
+							UserCname: userCname
+						});
+						floatw.addEventListener('loaded', function() {
+							floatw.show('fade-in', 300);
+							floatw = null;
+						}, false);
+					}
+
+				},
+				mounted: function() {
+					if (localStorage.TOKEN_USER != null) {
+						//ajax 获取后台数据开始
+						$.getJSON(appServiceApiUrl + "/API/contact.ashx", {
+								action: "GetRecommend",
+								UserId: JSON.parse(localStorage.TOKEN_USER).Id
+							},
+							function(json) {
+								vm.users = json.users;
+								vm.flowercount = json.count;
+								vm.sendcount = json.sendcount;
+								for (var i = 1; i <= parseInt(json.sendcount); i++) {
+									$('.flowerstyle').eq(-i).css('color', 'gray');
+								}
+							});
+					}
+				}
+			});
+
+			function refreshData() {
+				if (localStorage.TOKEN_USER != null) {
+					//ajax 获取后台数据开始
+					$.getJSON(appServiceApiUrl + "/API/contact.ashx", {
+							"action": "GetRecommend",
+							"UserId": JSON.parse(localStorage.TOKEN_USER).Id
+						},
+						function(json) {
+							vm.users = json.users;
+							vm.flowercount = json.count;
+							vm.sendcount = json.sendcount;
+							console.log(json.sendcount);
+							for (var i = 1; i <= parseInt(json.sendcount); i++) {
+								$('.flowerstyle').eq(-i).css('color', 'gray');
+							}
+							mui('#refreshContainer').pullRefresh().endPulldownToRefresh();
+							mui('#refreshContainer').pullRefresh().refresh(true);
+						});
+				}
+			}
+		</script>
+	</body>
+
+</html>

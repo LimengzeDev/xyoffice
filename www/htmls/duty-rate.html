@@ -1,0 +1,304 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>值日评价</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link href="../css/iconfont.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../js/star-rating-svg/css/star-rating-svg.css" />
+		<script type="text/javascript" src="../js/jquery-1.11.3.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/layer/layer.js"></script>
+	</head>
+	<style type="text/css">
+		.mui-inline {
+			vertical-align: bottom;
+			font-size: 14px;
+			color: #8f8f94;
+		}
+
+		.mui-table-view.mui-grid-view .mui-table-view-cell .mui-media-object {
+			border-radius: 50%;
+			width: 60%;
+			max-width: 100px;
+		}
+
+		.mui-icon-star {
+			color: #B5B5B5;
+			font-size: 22px;
+		}
+
+		.mui-icon-star-filled {
+			color: #FFB400;
+			font-size: 22px;
+		}
+
+		input[name="inputreaon"] {
+			position: absolute;
+			top: -2px;
+			left: 3px;
+			font-size: 14px;
+		}
+
+		.submit {
+			width: 90%;
+			padding: 10px;
+			margin: 5px auto;
+			margin-left: 5%;
+		}
+
+		.foot {
+			height: 50px;
+			position: fixed;
+			bottom: 2px;
+			width: 100%;
+		}
+	</style>
+
+	<body>
+		<div class="mui-content">
+			<div class="mui-content-padded">
+				<div class="mui-inline">上次值日生</div>
+				<ul class="mui-table-view mui-grid-view ">
+					<li class="mui-table-view-cell mui-media" v-for="user in dutyusers">
+						<img class="mui-media-object avatar" :src="user.Tximg==''?'../imgs/photo_default.png':appSiteUrl+user.Tximg"
+						 onerror="src='../imgs/photo_default.png'" alt="" rel="" />
+						<div>
+							<p class="mui-ellipsis" v-text="user.Cname"></p>
+						</div>
+					</li>
+				</ul>
+			</div>
+			<div class="mui-content-padded">
+				<div class="mui-inline">值日评分</div>
+				<div class="icons mui-inline" style="margin-left: 6px;">
+					<div id="precision-demo" data-score="" class="target-demo" style="line-height: 14px;"></div>
+				</div>
+				<div class="mui-inline">
+					<div id="precision-hint" class="now-Score hint" v-text="dutyscore"></div>
+				</div>
+				<div class="mui-inline" v-text="dutycount"></div>
+			</div><br />
+			<div id="dutyevaluate" style="display: none;" class=" mui-content-padded">
+				<div class="mui-inline">评分原因</div>
+				<form class="mui-input-group">
+					<div class="mui-input-row mui-checkbox">
+						<label for="">未关门窗</label>
+						<input name="checkbox1" value="未关门窗" type="checkbox" v-model="reason">
+					</div>
+					<div class="mui-input-row mui-checkbox">
+						<label for="">未拉电闸</label>
+						<input name="checkbox1" value="未拉电闸" type="checkbox" v-model="reason">
+					</div>
+					<div class="mui-input-row mui-checkbox ">
+						<label for="">未打扫卫生</label>
+						<input name="checkbox1" value="未打扫卫生" type="checkbox" v-model="reason">
+					</div>
+					<div class="mui-input-row mui-checkbox ">
+						<label for=""><input name="inputreaon" type="text" maxlength="20" value="" placeholder="请输入其它原因" v-model="otherreason" /></label>
+						<input name="otherreason" value="" type="checkbox" v-on:click="CheckItem()">
+				</form>
+			</div>
+		</div>
+		<div class="mui-content-padded">
+			<span class="tipmsg" style="color:red;float:left;"></span>
+		</div>
+		<div class="mui-col-sm-10 mui-col-xs-10 foot">
+			<button type="button" id="btnsubmit" class="mui-col-sm-10 mui-btn mui-btn-primary submit" onclick="submit()">提 交</button>
+		</div>
+	</body>
+	<script type="text/javascript" src="../js/app.js"></script>
+	<script type="text/javascript" src="../js/star-rating-svg/jquery.star-rating-svg.js"></script>
+	<script type="text/javascript" src="../js/star-rating-svg/jquery.raty.min.js"></script>
+	<script src="../js/mui.min.js"></script>
+	<script type="text/javascript">
+		mui.init();
+		$.getUrlParam = function(name) {
+			var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+			var r = window.location.search.substr(1).match(reg);
+			if (r != null && r != undefined) return unescape(r[2]);
+			return null;
+		};
+		var _server = appServiceApiUrl + "/API/auditmsg.ashx";
+		var _data = {
+			"action": "getdutyusers"
+		};
+		var vm = new Vue({
+			el: '.mui-content',
+			data: {
+				dutyusers: '',
+				dutyscore: '',
+				dutycount: '',
+				reason: [],
+				otherreason: '其它',
+				socre: '',
+
+			},
+			mounted: function() {
+				$.ajax({
+					url: _server,
+					type: "get",
+					cache: false,
+					data: _data,
+					//					async:false,
+					dataType: "json",
+					success: function(data) {
+						if (data) {
+							vm.dutyusers = data.users;
+							vm.dutycount = "(" + data.count + ")人";
+							vm.dutyscore = data.score;
+							$('.tipmsg').html("请于" + data.time + "之前完成打分，少于5人则打分不成立，低于" + data.dutylimtscore + "分则为不及格今日继续值日")
+						}
+					}
+				})
+			},
+			methods: {
+				CheckItem: function() {
+					if ($("input[name='otherreason']").prop("checked")) {
+						vm.otherreason = "";
+						$("input[name='otherreason']").onfocus();
+					} else {
+						vm.otherreason = "其它";
+					}
+
+				}
+			}
+		})
+
+		var iscan = getiscan();
+		if (!iscan) {
+			var avgscore = '';
+			$.ajax({
+				url: _server,
+				type: "get",
+				cache: false,
+				data: _data,
+				async: false,
+				dataType: "json",
+				success: function(data) {
+					if (data) {
+						avgscore = data.score;
+					}
+				}
+			})
+			$('#precision-demo').raty({
+				path: '../js/star-rating-svg/css/img',
+				cancelOff: 'cancel-off-big.png',
+				cancelOn: 'cancel-on-big.png',
+				size: 24,
+				starHalf: 'star-half-big.png',
+				starOff: 'star-off-big.png',
+				starOn: 'star-on-big.png',
+				target: '#precision-hint',
+				precision: true,
+				targetKeep: true,
+
+			})
+			$('#precision-demo').raty('score', avgscore);
+			$('.foot').hide();
+		} else {
+
+			$('#precision-demo').raty({
+				path: '../js/star-rating-svg/css/img',
+				cancelOff: 'cancel-off-big.png',
+				cancelOn: 'cancel-on-big.png',
+				size: 24,
+				starHalf: 'star-half-big.png',
+				starOff: 'star-off-big.png',
+				starOn: 'star-on-big.png',
+				target: '#precision-hint',
+				targetKeep: true,
+				precision: true,
+				score: function() {
+
+					return $(this).attr('data-score');
+
+				},
+				click: function(score, evt) {
+					//打分
+					var _reason = '';
+					var ff = true;
+					if (score < 6) //不及格
+					{
+						$('#dutyevaluate').show();
+					} else {
+						$('#dutyevaluate').hide();
+					}
+					vm.socre = score;
+				}
+			});
+		}
+
+		function submit() { //打分
+			var _reason = '';
+			var ff = true;
+
+			if ($("input[name='otherreason']").prop("checked")) {
+				if (vm.otherreason != "") {
+					if (vm.reason.toString() != "") {
+						_reason += vm.reason.toString() + "，";
+					}
+					_reason += vm.otherreason;
+				} else {
+					mui.toast("请输入其它原因");
+					ff = false;
+					return ff;
+				}
+			} else {
+				_reason = vm.reason.toString()
+			}
+			if (_reason != "" || parseFloat(vm.socre).toFixed(1) >= 6) {
+				$.ajax({
+					url: appServiceApiUrl + "/API/auditmsg.ashx?action=ratescore&reason=" + _reason + "&score=" + parseFloat(vm.socre)
+						.toFixed(1),
+					type: "post",
+					cache: false,
+					data: {
+						userid: JSON.parse(localStorage.TOKEN_USER).Id
+					},
+					dataType: "json",
+					success: function(data) {
+						if (data.code == "true") {
+
+							mui.toast(data.msg);
+							//关闭当前窗口
+							setTimeout(function() {
+								mui.back();
+							}, 150)
+						} else {
+							mui.toast(data.msg);
+						}
+					}
+				})
+			} else if (true) {
+				mui.toast("请选择评价原因")
+			}
+		}
+
+		function getiscan() {
+			var cab = "";
+			$.ajax({
+				url: appServiceApiUrl + "/API/auditmsg.ashx?action=iscanrate",
+				type: "post",
+				data: {
+					userid: JSON.parse(localStorage.TOKEN_USER).Id
+				},
+				async: false,
+				dataType: "json",
+				success: function(data) {
+					if (data.code == "false") {
+						cab = false;
+					} else {
+						cab = true;
+					}
+				}
+			})
+			return cab;
+		}
+	</script>
+
+</html>

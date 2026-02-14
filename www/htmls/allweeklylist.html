@@ -1,0 +1,349 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>所有周报</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link href="../css/iconfont.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/weekPlan.css" />
+	</head>
+	<style>
+		.mui-table-view-cell.mui-active {
+			background-color: #FFFFFF;
+		}
+		
+		.weekPlan_box {
+			padding-left: 8%;
+			padding-top: 10px;
+			padding-bottom: 10px;
+			margin: 10px auto;
+			border: 1px solid #EEEEEE;
+			border-left: none;
+			border-right: none;
+		}
+		
+		.shanchu {
+			font-size: 23px;
+			color: red;
+		}
+		
+		.title {
+			font-size: 16px;
+			font-weight: normal;
+		}
+		
+		.mui-table-view-cell {
+			padding: 15px;
+			border: 8px solid #eeeeee;
+		}
+		
+		.mui-table-view-cell:after {
+			height: 0;
+		}
+		
+		.tubiao {
+			font-size: 18px;
+		}
+		.footer {
+				height: 50px;
+				position: fixed;
+				top: 2px;
+				z-index: 999;
+				text-align: center;
+				display: none;
+			}
+	</style>
+
+	<body>
+		<div id="weekplanList">
+			<div class="mui-content">
+				<!--下拉刷新容器-->
+				<div id="pullrefresh" class="mui-content mui-scroll-wrapper">
+					<div class="mui-scroll">
+						<!--数据列表-->
+						<ul class="mui-table-view mui-table-view-striped mui-table-view-condensed">
+							<li v-for="weekPlan in weekPlanList" class="mui-table-view-cell">
+								<div class="mui-row">
+									<div class="mui-col-xs-9">
+										<span class="iconfont icon-my tubiao"></span>
+										<span v-text="weekPlan.CreateName"></span>
+									</div>
+									<div class="mui-col-xs-3 mui-text-right">
+									</div>
+								</div>
+								<div class="mui-row weekPlan_box" @tap="weekPlandetail(weekPlan)">
+									<a>
+										<h4 class="mui-ellipsis title">{{weekPlan.Title}}</h4></a>
+								</div>
+								<div class="mui-row">
+									<div class="mui-col-xs-9">
+										<span class="iconfont icon-success " v-if="weekPlan.PlanSubmit"></span>
+										<span class="iconfont icon-error" v-else></span>
+										<span>计划</span>
+									</div>
+									<div class="mui-col-xs-3 mui-text-right">
+										<span class="iconfont icon-success " style="font-size: 20px;" v-if="weekPlan.TotalSubmit"> </span>
+										<span class="iconfont icon-error " style="font-size: 20px;" v-else></span>
+										<span>总结</span>
+									</div>
+								</div>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="mui-col-sm-12 mui-col-xs-12 footer">
+				<p> 暂无数据</p>
+			</div>
+		</div>
+		</div>
+	</body>
+	<script type="text/javascript" src="../js/app.js" ></script>
+	<script src="../js/mui.min.js"></script>
+	<script type="text/javascript" src="../js/vue.min.js"></script>
+	<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+
+	<script>
+		mui.init({
+			pullRefresh: {
+				container: '#pullrefresh',
+				down: { //下拉刷新
+					style: 'circle',
+					auto:true,
+					callback: pulldownRefresh1
+				},
+				up: { //上拉加载
+					//auto:true,//可选,默认false.自动上拉加载一次
+					contentrefresh: '正在加载...',
+					contentnomore: '没有更多数据了', //可选，请求完毕若没有更多数据时显示的提醒内容；
+					callback: pullupRefresh
+				}
+			}
+		});
+
+		var vm = new Vue({
+			el: '#weekplanList',
+			data: {
+				weekPlanList: []
+			},
+			methods: {
+
+			}, //methods
+			mounted: function() {
+				pulldownRefresh();
+			}
+		}); //vue结束
+
+		//预加载周报详情
+		var titleNView1 = { //详情页原生导航配置
+			backgroundColor: '#16A2FF', //导航栏背景色
+			titleText: '', //导航栏标题
+			titleColor: '#FFFFFF', //文字颜色
+			//				type: 'transparent', //透明渐变样式
+			autoBackButton: true, //自动绘制返回箭头
+			splitLine: { //底部分割线
+				color: '#cccccc'
+			},
+
+		}
+		mui.plusReady(function() {
+			plus.webview.currentWebview().setStyle({
+				titleNView: {
+					titleText: '所有周报',
+
+				}
+			});
+			webview_detail = mui.preload({
+				url: "weekPlan_detail.html",
+				id: "weekPlan_detail", //默认使用当前页面的url作为id
+				styles: {
+					"titleNView": titleNView1,
+				},
+				show: {
+					autoShow: false,
+				}
+			})
+			plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+		});
+
+		function pulldownRefresh1() {
+			setTimeout(function() {
+				count = 1; //刷新并显示第一页
+				data = {
+					//...,
+					page: count
+				};
+				type = 1; //代表下拉刷新
+				toList(data, type); //具体取数据的方法
+			}, 100);
+		}
+var where = "";
+		function pulldownRefresh() {
+			setTimeout(function() {
+				var url = appServiceApiUrl+'/API/WeekPlan.ashx?type=allweekPlanList';
+				mui.ajax(url, {
+					data: {
+						"page": 1,
+					    "where":where
+					},
+					dataType: 'json',
+					type: 'POST',
+					timeout: 10000,
+					success: function(result) {
+						vm.weekPlanList = result.dt;
+					},
+					error: function(result) {
+						mui.toast('网络异常,请稍候再试');
+					}
+				})
+			}, 100);
+		}
+		var count = 1;
+
+		function pullupRefresh() {
+			setTimeout(function() {
+				count++; //翻下一页
+				data = {
+					//...,
+					page: count
+				};
+				type = 2; //代表上拉加载
+
+				toList(data, type); //具体取数据的方法
+			}, 100);
+		}
+
+		function toList(data, type) {
+//			plus.nativeUI.showWaiting("等待中....", {
+//				padlock: true
+//			}); //数据出来前显示等待加载框
+			var url = appServiceApiUrl+'/API/WeekPlan.ashx?type=allweekPlanList';
+			mui.ajax(url, {
+				data: {
+					"page": data.page,
+					"where":where
+				},
+				dataType: 'json',
+				type: 'POST',
+				timeout: 10000,
+				success: function(result) {
+					for(var i in result.dt) {
+						//							var arr = new Array();
+						//							for(var item in result.dt[i]) {
+						//								arr[item] = result.dt[i][item];
+						//							}
+						if(type == 1) { //上拉刷新
+							/*下面这句很关键！*/
+							mui('#pullrefresh').pullRefresh().refresh(true); //有重新触发上拉加载的需求（比如当前类别已无更多数据，但切换到另外一个类别后，应支持继续上拉加载）
+							vm.weekPlanList = result.dt;
+							plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+							mui.currentWebview.show(); //显示当前页面           
+						}
+						if(type == 2) { //下拉加载
+							vm.weekPlanList.push(result.dt[i]);
+							plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+							mui.currentWebview.show(); //显示当前页面
+						}
+					}
+
+					mui('#pullrefresh').pullRefresh().endPulldownToRefresh(); //结束下拉刷新
+					/*结束上拉加载，并根据情况切换“下拉显示更多数据”，以及“没有更多数据了”。执行endPullupToRefresh()方法，结束转雪花进度条的“正在加载...”过程,若还有更多数据，则传入false; 否则传入true，之后滚动条滚动到底时*/
+
+					if(result.totalPages > data.page) {
+						mui('#pullrefresh').pullRefresh().endPullupToRefresh(false);
+					} else {
+						mui('#pullrefresh').pullRefresh().endPullupToRefresh(true);
+					}
+					plus.nativeUI.closeWaiting();
+					mui.currentWebview.show(); //显示当前页面
+					if(result.dt.length == 0) {
+							$('.footer').show()
+						}
+					if(result.totalPages == 1 && count == 1) {
+//						alert(data.errormessage);
+						plus.nativeUI.closeWaiting();
+						mui.currentWebview.show(); //显示当前页面
+					}
+				},
+				error: function(xhr, type, errerThrown) {
+					mui.toast('网络异常,请稍候再试');
+					plus.nativeUI.closeWaiting();
+					mui('#pullrefresh').pullRefresh().endPullupToRefresh(true);
+				}
+			});
+		};
+		//自定义打开周报详情事件
+		function weekPlandetail(weekPlan) {
+			//打开周报详情
+			webview_detail = plus.webview.getWebviewById("weekPlan_detail");
+
+			mui.fire(webview_detail, 'weekPlan_detail', {
+				beginDate: weekPlan.BeginDate,
+				endDate: weekPlan.EndDate,
+				Summary: weekPlan.Summary,
+				Reason: weekPlan.Reason,
+				TotalSubmit: weekPlan.TotalSubmit,
+				Id: weekPlan.Id,
+				CreateUserId:weekPlan.CreateUserId
+			});
+
+			//打开动作
+			setTimeout(function() {
+				webview_detail.show("slide-in-right", 300);
+			}, 300);
+		} //打开详情页结束
+		
+		
+		window.addEventListener('serach', function(event) {
+				mui.openWindow({
+					url: "allweekly-search.html",
+					id: "allweekly-search", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": { //详情页原生导航配置
+							backgroundColor: '#16A2FF', //导航栏背景色
+							titleText: '筛选', //导航栏标题
+							titleColor: '#FFFFFF', //文字颜色
+							//				type: 'transparent', //透明渐变样式
+							autoBackButton: true, //自动绘制返回箭头
+							splitLine: { //底部分割线
+								color: '#cccccc'
+							},
+							buttons: [{
+								text: '搜索',
+								float: 'right',
+								fontSize: '16px',
+								onclick: function() {
+									var qurecords = plus.webview.getWebviewById('allweekly-search');
+
+									mui.fire(qurecords, 'check');
+
+								}
+							}],
+						}
+					},
+				})
+				plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+			})
+			window.addEventListener("setwhere", function(e) {
+				where = JSON.parse(e.detail.where);
+//				console.log(where)
+				vm.weekPlanList = [];
+				toList({
+					page: 1
+				}, 1);
+				$('.footer').hide();
+				plus.nativeUI.closeWaiting();
+			});
+
+
+
+		//监听返回刷新
+		window.addEventListener('renovate', function(e) { //执行刷新
+			location.reload();
+		});
+	</script>
+
+</html>

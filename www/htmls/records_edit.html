@@ -1,0 +1,825 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/mui.picker.min.css" />
+		<link rel="stylesheet" href="../css/iconfont.css" />
+		<style>
+			.submit {
+				width: 90%;
+				padding: 10px;
+				margin: 5px auto;
+				margin-left: 5%;
+			}
+			
+			.foot {
+				height: 50px;
+				position: fixed;
+				bottom: 2px;
+				width: 100%;
+			}
+			
+			.mui-content {
+				padding-bottom: 50px;
+			}
+			.upload {
+				margin-bottom: 50px;
+			}
+			
+			.upload1 {
+				padding: 4px 10px;
+				height: 20px;
+				line-height: 20px;
+				position: relative;
+				border: 1px solid #999;
+				text-decoration: none;
+				color: #666;
+			}
+			
+			.change {
+				position: absolute;
+				overflow: hidden;
+				right: 0;
+				top: 13px;
+				opacity: 0;
+			}
+			
+			.imgdel {
+				/*position: absolute;
+				top: 1px;*/
+				background-color: #000000;
+				color: #FFFFFF;
+				/*border: 1px solid #000000;*/
+				line-height: 16px;
+				border-radius: 50%;
+			}
+			
+			.response-img {
+				max-width: 100%;
+			}
+			
+			.title {
+				padding: 10px 15px;
+				color: #000;
+				margin-bottom: 0;
+				background-color: #efeff4;
+			}
+			
+			.mui-input-group .mui-input-row:after {
+				height: 0;
+			}
+			
+			.mui-input-row {
+				border-bottom: 1px solid #eeeeee;
+				border-top: 1px solid #eeeeee;
+			}
+			
+			.mui-card-content-inner {
+				line-height: 15px;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<form id="form1" class="mui-input-group" enctype="multipart/form-data" method="post">
+				<p class="title">标题</p>
+				<div class="mui-input-row">
+					<input id='title' type="text" class="mui-input-clear mui-input" autofocus="autofocus" :value=list.Title>
+				</div>
+				<p class="mui-ellipsis" style="padding-left: 15px;">{{list.CreateName}}&nbsp;&nbsp; {{list.CreateTime}}</p>
+				<p class="title">所属项目</p>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="project" :projectId=list.ProjectId @tap="project(list.ProjectId,list.ProjectName)">
+						<span v-text="list.ProjectName"></span>
+					</div>
+				</div>
+				<p class="title">问题类型</p>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="type" :typeId=list.Type @tap="type(list.Type,list.Typetext)">
+						<span v-text="list.Typetext"></span>
+					</div>
+				</div>
+				<p class="title">优先级</p>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="level" :levelId=list.Level @tap="level(list.Level,list.Leveltext)">
+						<span v-text="list.leveltext"></span>
+					</div>
+				</div>
+				<p class="title">期望完成时间</p>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="HopeTime" @tap="Time(list.HopeTime,'HopeTime')">
+						<span v-text="list.HopeTime"></span>
+					</div>
+				</div>
+				<p class="title">预计完成时间</p>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="PlanTime" @tap="Time(list.PlanTime,'PlanTime')">
+						<span v-text="list.PlanTime"></span>
+					</div>
+				</div>
+				<p class="title">实际完成时间</p>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="ActualTime" @tap="Time(list.ActualTime,'ActualTime')">
+						<span v-text="list.ActualTime"></span>
+					</div>
+				</div>
+				<p class="title">问题描述</p>
+				<div class="mui-card-content">
+					<div class="mui-card-content-inner">
+						<div v-html="list.Content" contentEditable="true" id="qcontent" class="hiscontent" style="padding-top: 10px;-webkit-user-select:text;" >
+						</div>
+					</div>
+				</div>
+				<div>
+					<ul class="mui-table-view">
+						<li class="mui-table-view-cell">
+							<input type='file' id="qcontentfile" name="qcontentfile" runat="server" class="upload1 change" multiple />
+							<span>附件:</span><span class="iconfont icon-fujian mui-pull-right"></span>
+
+						</li>
+						<li class="mui-table-view-cell" id="qcontentImg">
+						</li>
+					</ul>
+				</div>
+				<p class="title">状态</p>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="Status" :StatusId=list.Status @tap="Status(list.Status,list.Statustext)">
+						<span v-text="list.Statustext"></span>
+					</div>
+				</div>
+				<p class="title">当前处理人</p>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="Current" :GroupId=list.GroupId :CurrentId=list.CurrentUserId @tap="Current(list.CurrentName)">
+						<span v-text="list.CurrentName"></span>
+					</div>
+				</div>
+				<ul class="mui-table-view">
+					<li class="mui-table-view-cell">
+						密送：
+						<div id="copy" class="mui-switch mui-switch-mini">
+							<div class="mui-switch-handle"></div>
+						</div>
+					</li>
+				</ul>
+				<p class="title">完成描述</p>
+				<div class="mui-card-content">
+					<div class="mui-card-content-inner">
+
+						<div v-html="list.Describe" contentEditable="true" id="qDescribe" style="padding-top: 10px;-webkit-user-select:text;" >
+						</div>
+						<!--<textarea id="qDescribe"></textarea>-->
+					</div>
+				</div>
+				<div class="upload">
+					<ul class="mui-table-view">
+						<li class="mui-table-view-cell">
+							<input type='file' id="qDescribefile" name="qDescribefile" runat="server" class="upload1 change" multiple />
+							<span>附件:</span><span class="iconfont icon-fujian mui-pull-right"></span>
+						</li>
+						<li class="mui-table-view-cell" id="qDescribeImg">
+						</li>
+					</ul>
+				</div>
+			</form>
+			<div class="mui-col-sm-10 mui-col-xs-10 foot">
+			<button type="button" id="btnsubmit" class="mui-col-sm-10 mui-btn mui-btn-primary submit" onclick="submit()">提  交</button>
+		</div>
+		</div>
+		<input type="hidden" id="hidval-qcontentfile" />
+		<input type="hidden" id="hidval-qDescribefile" />
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript" src="../js/mui.picker.min.js"></script>
+		<script type="text/javascript">
+			mui.init({
+				beforeback: function() {
+					//获得列表界面的webview
+					var list = plus.webview.getWebviewById("qu-records_list");
+					//触发列表界面的自定义事件（renovate）,从而进行数据刷新
+					mui.fire(list, 'renovate');
+					//返回true，继续页面关闭逻辑
+					return true;
+
+				}
+			})
+
+//			function replace(obj) {
+//				obj.innerHTML = obj.innerHTML.replace(/<[^>]*>/g, "");
+//
+//				obj.focus(); //解决ff不获取焦点无法定位问题
+//				var range = window.getSelection(); //创建range
+//				range.selectAllChildren(obj); //range 选择obj下所有子内容
+//				range.collapseToEnd(); //光标移至最后
+//
+//			}
+
+			//项目下拉
+			function project(id, name) {
+				document.activeElement.blur();
+
+				if(vm.list.Id == null || edit == 'True') {
+					var picker = new mui.PopPicker();
+					var arr = [];
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/quRecords.ashx?type=BindProject",
+						data: {},
+						dataType: "json",
+						success: function(data) {
+							for(var i in data) {
+								arr.push({
+									value: data[i].Id,
+									text: data[i].ProjectName
+								});
+							}
+							picker.setData(arr);
+							picker.pickers[0].setSelectedValue(id, 100);
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+					picker.show(function(selectItems) {
+						$('#project span').html(selectItems[0].text)
+						$('#project').attr("projectId", selectItems[0].value)
+					})
+				}
+			}
+
+			//类型下拉
+			function type(id, name) {
+				document.activeElement.blur();
+				if(vm.list.Id == null || edit == 'True') {
+					var typepicker = new mui.PopPicker();
+					var arr = [];
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/quRecords.ashx?type=BindType",
+						data: {},
+						dataType: "json",
+						success: function(data) {
+							for(var i in data) {
+								arr.push({
+									value: data[i].id,
+									text: data[i].text
+								});
+							}
+							typepicker.setData(arr);
+							typepicker.pickers[0].setSelectedValue(id, 100);
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+					typepicker.show(function(selectItems) {
+						$('#type span').html(selectItems[0].text)
+						$('#type').attr("typeId", selectItems[0].value)
+					})
+				}
+
+			}
+			//优先级下拉
+			function level(id, name) {
+				document.activeElement.blur();
+				if(vm.list.Id == null || edit == 'True') {
+					var Levelpicker = new mui.PopPicker();
+					var arr = [];
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/quRecords.ashx?type=BindLevel",
+						data: {},
+						dataType: "json",
+						success: function(data) {
+							for(var i in data) {
+								arr.push({
+									value: data[i].id,
+									text: data[i].text
+								});
+							}
+							Levelpicker.setData(arr);
+							Levelpicker.pickers[0].setSelectedValue(id, 100);
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+					Levelpicker.show(function(selectItems) {
+						$('#level span').html(selectItems[0].text)
+						$('#level').attr("levelId", selectItems[0].value)
+					})
+				}
+
+			}
+			//期望时间
+			function Time(time, node) {
+				document.activeElement.blur();
+				if(node != 'HopeTime') {
+					var dtPicker = new mui.DtPicker({
+						type: "date", //设置日历初始视图模式 
+						beginDate: new Date(), //设置开始日期 
+						labels: ['年', '月', '日'], //设置默认标签区域提示语 
+					});
+					dtPicker.show(function(e) {
+
+						$("#" + node).find("span").html(e.toString());
+					})
+				} else if(vm.list.Id == null || edit == 'True') {
+					var dtPicker = new mui.DtPicker({
+						type: "date", //设置日历初始视图模式 
+						beginDate: new Date(), //设置开始日期 
+						labels: ['年', '月', '日'], //设置默认标签区域提示语 
+					});
+					dtPicker.show(function(e) {
+
+						$("#" + node).find("span").html(e.toString());
+					})
+				}
+
+			}
+			//状态选项
+			function Status(id, name) {
+				document.activeElement.blur();
+				if(vm.list.Id == null || edit == 'True' || myfix != 'True') {
+					var Statuspicker = new mui.PopPicker();
+					var arr = [];
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/quRecords.ashx?type=BindStatus",
+						data: {},
+						dataType: "json",
+						success: function(data) {
+							for(var i in data) {
+								arr.push({
+									value: data[i].id,
+									text: data[i].text
+								});
+							}
+							Statuspicker.setData(arr);
+							Statuspicker.pickers[0].setSelectedValue(id, 100);
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+					Statuspicker.show(function(selectItems) {
+						$('#Status span').html(selectItems[0].text)
+						$('#Status').attr("StatusId", selectItems[0].value)
+					})
+				}
+			}
+
+			//当前处理人
+			function Current(id) {
+				document.activeElement.blur();
+				if(vm.list.Id == null || edit == 'True' || myfix == 'True') {
+					var Currentpicker = new mui.PopPicker({
+						layer: 2
+					});
+					var arr = [];
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/quRecords.ashx?type=Selectgroupuser",
+						data: {},
+						dataType: "json",
+						success: function(data) {
+							for(var i in data) {
+								arr.push({
+									value: data[i].id,
+									text: data[i].text,
+									children: data[i].children
+								});
+							}
+							Currentpicker.setData(arr);
+							Currentpicker.pickers[0].setSelectedValue(id, 100);
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+					Currentpicker.show(function(selectItems) {
+
+						$('#Current span').html(selectItems[0].text + "-" + selectItems[1].text)
+						$('#Current').attr("CurrentId", selectItems[1].id)
+						$('#Current').attr("GroupId", selectItems[0].value)
+						//					console.log(selectItems[1].id);
+					})
+				}
+			}
+
+			function getDefaultData() {
+				return {
+					list: '',
+				}
+			}
+			var vm = new Vue({
+				el: '.mui-content',
+				data: getDefaultData(),
+				methods: {
+					resetData: function() { //重置数据
+						Object.assign(this.$data, getDefaultData());
+					}
+				}
+			});
+
+			var id = '';
+			var edit = '';
+			var myfix = '';
+			//监听自定义事件，获取详情
+			document.addEventListener('records_edit', function(event) {
+				id = event.detail.list.Id;
+				if(!id) {
+					return;
+				}
+
+				//前页传入的数据，直接渲染，无需等待ajax请求详情后
+				vm.list = event.detail.list
+
+				if(vm.list.CurrentUserId != JSON.parse(localStorage.TOKEN_USER).Id && vm.list.CreateUserId != JSON.parse(localStorage.TOKEN_USER).Id) {
+					$('#title').attr("disabled", "disabled")
+					$('#qcontent').attr("contenteditable", false);
+					$('#qDescribe').attr("contenteditable", false);
+				}
+				if(vm.list.edit == "True") {
+					edit = 'True';
+				}
+				if(vm.list.myfix == "True") {
+					myfix = 'True';
+					$('#title').attr("disabled", "disabled")
+					$('#qcontent').attr("contenteditable", false);
+					$('#qcontentfile').attr("disabled", "disabled")
+
+				}
+			});
+
+			//窗口隐藏时，重置页面数据
+			mui.plusReady(function() {
+				var self = plus.webview.currentWebview();
+				self.addEventListener("close", function(e) {
+					window.scrollTo(0, 0);
+					vm.resetData();
+				}, false);
+
+			})
+//			window.addEventListener('add', function(event) {
+//				submit();
+//			})
+			//提交
+			function submit() {
+				document.activeElement.blur();
+				var isActive = document.getElementById("copy").classList.contains("mui-active");
+				if(Validation()) {
+					var qContent = '';
+					var qDescribe = '';
+					if($('#qcontentImg').html() != "") {
+						uploadff('qcontentfile');
+						qContent = $('#qcontent').html()
+						for(var i = 0, arr; arr = $('#hidval-qcontentfile').val().split(',')[i]; i++) {
+							if(".png.jpg.jpeg.gif".indexOf(arr.substring(arr.lastIndexOf(".") + 1).toLowerCase()) > -1)
+							{
+								qContent += "<p><img class='mui-media-object testImg mui-ellipsis2' style='width: 60px;' src='http://192.168.1.8:8083" + arr + "' title='" + arr.substring(arr.lastIndexOf("/") + 1) + "' /></p>";
+							}
+							else
+							{
+								qContent += "<p><a class='mui-media-object testImg mui-ellipsis2' style='width: 60px;' href='http://192.168.1.8:8083" + arr + "' >" + arr.substring(arr.lastIndexOf("/") + 1) + "</a></p>";
+							}
+							
+						}
+
+					} else {
+						qContent = $('#qcontent').html();
+					}
+					if($('#qDescribeImg').html() != "") {
+						uploadff('qDescribefile');
+						qDescribe = $('#qDescribe').html()
+						for(var i = 0, arr1; arr1 = $('#hidval-qcontentfile').val().split(',')[i]; i++) {
+							if(".png.jpg.jpeg.gif".indexOf(arr.substring(arr.lastIndexOf(".") + 1).toLowerCase()) > -1)
+							{
+								qDescribe += "<p><img class='mui-media-object testImg mui-ellipsis2' style='width: 60px;' src='http://192.168.1.8:8083" + arr1 + "' title='" + arr1.substring(arr1.lastIndexOf("/") + 1) + "' /></p>";
+							}
+							else
+							{
+								qDescribe += "<p><a class='mui-media-object testImg mui-ellipsis2' style='width: 60px;' href='http://192.168.1.8:8083" + arr1 + "' >" + arr.substring(arr1.lastIndexOf("/") + 1) + "</a></p>";
+							}
+							
+						}
+					} else {
+						qDescribe = $('#qDescribe').html();
+					}
+					//					console.log($('#hidval-qcontentfile').val());
+					//					console.log($('#hidval-qDescribefile').val());
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/quRecords.ashx?type=saverecord",
+						data: {
+							"Id": id,
+							"Status": $('#Status').attr("StatusId"),
+							"ProjectId": $('#project').attr("projectId"),
+							"quType": $('#type').attr("typeId"),
+							"Level": $('#level').attr("levelId"),
+							"HopeTime": $('#HopeTime span').html(),
+							"PlanTime": $('#PlanTime span').html(),
+							"ActualTime": $('#ActualTime span').html(),
+							"Title": $('#title').val(),
+							"Content": qContent,
+							"GroupId": $('#Current').attr("GroupId"),
+							"CurrentUserId": $('#Current').attr("CurrentId"),
+							"Describe": qDescribe,
+							"BlindCopy": isActive,
+							"userId": JSON.parse(localStorage.TOKEN_USER).Id,
+						},
+						dataType: "json",
+						async: false,
+						success: function(data) {
+							mui.toast(data.msg);
+							if(data.msg == "保存成功") {
+								//关闭当前窗口
+								setTimeout(function() {
+									mui.back();
+									$('#qDescribeImg').html("");
+									$('#qcontentImg').html("");
+								}, 150)
+							}
+
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+				}
+			}
+			//验证
+			function Validation() {
+				if($('#project').attr("projectId") == undefined || $('#project').attr("projectId") == 0) {
+					mui.toast("请选择项目");
+					return false;
+				}
+				if($('#type').attr("typeId") == undefined || $('#type').attr("typeId") == 0) {
+					mui.toast("请选择类型");
+					return false;
+				}
+
+				if($('#level').attr("levelId") == undefined || $('#level').attr("levelId") == 0) {
+					mui.toast("请选择优先级");
+					return false;
+				}
+				if($('#Status').attr("StatusId") == undefined || $('#Status').attr("StatusId") == 0) {
+					mui.toast("请选择问题状态");
+					return false;
+				}
+				if($('#HopeTime span').html() == "") {
+					mui.toast("请输入期望时间");
+					return false;
+				}
+				if($('#title').val() == "") {
+					mui.toast("请输入标题");
+					return false;
+				}
+				if($('#qcontent').html() == "" && $('#qcontentImg').html() == "") {
+					mui.toast("请输入问题描述");
+					return false;
+				}
+				return true;
+			}
+			//上传图片
+			function upload_photo(id) {
+				//问题描述上传
+				console.log(edit);
+				console.log(myfix);
+				if(id == 'qcontentImg') {
+					if(vm.list.Id == null || edit == 'True') {
+						if(mui.os.plus) {
+							var buttonTit = [{
+								title: "拍照"
+							}, {
+								title: "从手机相册选择"
+							}];
+
+							plus.nativeUI.actionSheet({
+								title: "上传图片",
+								cancel: "取消",
+								buttons: buttonTit
+							}, function(b) { /*actionSheet 按钮点击事件*/
+								switch(b.index) {
+									case 0:
+										break;
+									case 1:
+										getImage(id); /*拍照*/
+										break;
+									case 2:
+										galleryImg(id); /*打开相册*/
+										break;
+									default:
+										break;
+								}
+							})
+						}
+					}
+				} else {
+					if(vm.list.Id == null || myfix == 'True') {
+						if(mui.os.plus) {
+							var buttonTit = [{
+								title: "拍照"
+							}, {
+								title: "从手机相册选择"
+							}];
+
+							plus.nativeUI.actionSheet({
+								title: "上传文件",
+								cancel: "取消",
+								buttons: buttonTit
+							}, function(b) { /*actionSheet 按钮点击事件*/
+								switch(b.index) {
+									case 0:
+										break;
+									case 1:
+										getImage(id); /*拍照*/
+										break;
+									case 2:
+										galleryImg(id); /*打开相册*/
+										break;
+									default:
+										break;
+								}
+							})
+						}
+					}
+				}
+
+			}
+
+			// 拍照获取图片  
+			function getImage(id) {
+				var c = plus.camera.getCamera();
+				c.captureImage(function(e) {
+					plus.io.resolveLocalFileSystemURL(e, function(entry) {
+						var imgSrc = entry.toLocalURL() + "?version=" + new Date().getTime(); //拿到图片路径  
+
+						setHtml(imgSrc, id);
+					}, function(e) {
+						console.log("读取拍照文件错误：" + e.message);
+					});
+				}, function(s) {
+					console.log("error" + s);
+				}, {
+					filename: "_doc/camera/"
+				})
+			}
+			// 实例化一个表单数据对象
+			var formData = new FormData();
+
+			function uploadff(id) {
+
+				$.ajax({
+					url: appServiceApiUrl+"/API/quRecords.ashx?type=upload_file&UserName=" + JSON.parse(localStorage.TOKEN_USER).UserName,
+					data: formData,
+					type: "post",
+					contentType: false,
+					cache: false,
+					currentType: false,
+					processData: false,
+					dataType: 'text',
+					async: false,
+					success: function(data) {
+						$('#hidval-' + id).val(data);
+					},
+					error: function(e) {
+						mui.alert("上传失败:" + e.Message);
+					}
+				})
+
+				//	var task = plus.uploader.createUpload("http://192.168.1.8:8082/API/quRecords.ashx?type=upload_file", {
+				//						method: "GET"
+				//					}, function(t, status) {
+				//						if(status == 200) {
+				//							console.log("上传成功:");
+				//							file_name = t.responseText;
+				//							$('#hidval').val(file_name);
+				//						} else {
+				//							console.log("上传失败:");
+				//						}
+				//					});
+				//					//添加其他参数  
+				//					task.addData("UserName", JSON.parse(localStorage.TOKEN_USER).UserName);
+				//
+				//					task.addFile(oFiles.src, {
+				//						key: formData
+				//					});
+				//					//					task.addEventListener("statechanged", onStateChanged, false);
+				//					task.start();
+			}
+
+			document.getElementById("qcontentfile").onchange = function() {
+				for(var i = 0; i < this.files.length; i++) {
+					setHtml(this.files[i].name, 'qcontentImg');
+
+				}
+				// 获得上传文件DOM对象
+				var oFiles = this.files;
+
+				// 遍历图片文件列表，插入到表单数据中
+				for(var i = 0, file; file = oFiles[i]; i++) {
+					// 文件名称，文件对象
+					formData.append(file.name, file);
+				}
+
+			};
+			document.getElementById("qDescribefile").onchange = function() {
+				for(var i = 0; i < this.files.length; i++) {
+					setHtml(this.files[i].name, 'qDescribeImg');
+				}
+				// 获得上传文件DOM对象
+				var oFiles = this.files;
+				// 遍历图片文件列表，插入到表单数据中
+				for(var i = 0, file; file = oFiles[i]; i++) {
+					// 文件名称，文件对象
+					formData.append(file.name, file);
+				}
+
+			};
+			//			// 从相册中选择图片   
+			//			function galleryImg(id) {
+			//				// 从相册中选择图片  
+			//				plus.gallery.pick(function(e) {
+			//					for(var i in e.files) {
+			//						var fileSrc = e.files[i]
+			//						setHtml(fileSrc, id);
+			//					}
+			//				}, function(e) {
+			//					console.log("取消选择图片");
+			//				}, {
+			//					filter: "image",
+			//					multiple: true,
+			//					maximum: 5,
+			//					system: false,
+			//					onmaxed: function() {
+			//						plus.nativeUI.alert('最多只能选择5张图片');
+			//					}
+			//				});
+			//			}
+			//			// 上传的方法  
+			//			function upload() {
+			//				var file_name = '';
+			//				var imgsArr = mui(".testImg");
+			//
+			//				mui.each(imgsArr, function(index, item) {
+			//					//      console.log(index)  
+			//					//      console.log(item.src)  
+			//					createUp(item)
+			//				})
+			//
+			//				function createUp(files) {
+			//
+			//					var task = plus.uploader.createUpload("http://192.168.1.8:8082/API/quRecords.ashx?type=upload_file", {
+			//						method: "GET"
+			//					}, function(t, status) {
+			//						if(status == 200) {
+			//							console.log("上传成功:");
+			//							file_name = t.responseText;
+			//							$('#hidval').val(file_name);
+			//						} else {
+			//							console.log("上传失败:");
+			//						}
+			//					});
+			//					//添加其他参数  
+			//					task.addData("UserName", JSON.parse(localStorage.TOKEN_USER).UserName);
+			//
+			//					task.addFile(files.src, {
+			//						key: files.src
+			//					});
+			//					//					task.addEventListener("statechanged", onStateChanged, false);
+			//					task.start();
+			//				}
+			//
+			//			}
+
+			function setHtml(name, id) {
+				if(id == 'qcontentImg') {
+					var id1 = 'qcontentfile'
+				} else {
+					var id1 = 'qDescribefile'
+				}
+				$('#' + id).append("<li><a href='#' class='mui-media-object testImg mui-ellipsis2' style='width: 60px;'>" + name + "</a><i class='icon iconfont icon-close imgdel' onclick='imgdel(this,\"" + id1 + "\")'></i></li>")
+			}
+
+			function imgdel(obj, id) {
+				$(obj).parent().remove();
+				//清空选择路径
+				var file = document.getElementById(id);
+				file.value = ''; //虽然file的value不能设为有字符的值，但是可以设置为空值
+			}
+		</script>
+	</body>
+
+</html>

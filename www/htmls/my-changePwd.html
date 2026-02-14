@@ -1,0 +1,162 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link href="../css/validate.css" rel="stylesheet" />
+		<style>
+			.mui-input-group {
+				/*margin: 15px;*/
+				/*border-radius: 3px;*/
+				/*box-shadow: 0 1px 6px #ccc;*/
+			}
+			
+			.mui-input-group:before,
+			.mui-input-group:after {
+				/*height: 0*/
+			}
+			
+			.mui-input-row {
+				/*padding: 10px 10px;*/
+			}
+			
+			.mui-row {
+				width: 100%;
+				padding: 0 10px;
+			}
+			
+			.mui-btn-primary {
+				border: 1px solid #16A2FF;
+				background-color: #16A2FF;
+				/*margin: 15px 10px 0;*/
+				margin: 15px 0;
+			}
+			
+			.mui-btn-primary.mui-active:enabled,
+			.mui-btn-primary:enabled:active {
+				color: #fff;
+				border: 1px solid #55ace6;
+				background-color: #55ace6;
+			}
+		</style>
+	</head>
+	<div class="mui-content">
+		<form id="form1" class="mui-input-group">
+			<div class="mui-input-row">
+				<label>旧密码</label>
+				<input type="password" id="oldpassword" name="oldpassword" class="" placeholder="输入旧密码" data-required="true" data-descriptions="oldpassword">
+			</div>
+			<div class="mui-input-row">
+				<label>新密码</label>
+				<input type="password" id="newpassword" name="newpassword" class="mui-input-password" placeholder="输入新密码" data-required="true" data-descriptions="newpassword">
+			</div>
+			<div class="mui-input-row">
+				<label>确认新密码</label>
+				<input type="password" id="confirmpwd" name="confirmpwd" class="mui-input-password" placeholder="再次输入新密码" data-required="true" data-descriptions="confirmpassword" data-conditional="confirmpwd">
+			</div>
+			<!--<div class="mui-button-row">-->
+			<div class="mui-row">
+				<button type="submit" id="btnsave" name="btnsave" class="mui-btn mui-btn-primary mui-col-sm-12 mui-col-xs-12">确认</button>
+			</div>
+			<!--</div>-->
+		</form>
+	</div>
+
+	<body>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script src="../js/zepto-mvalidate.js"></script>
+		<script type="text/javascript">
+			mui.init();
+			$(function() {
+				$("#form1").mvalidate({
+					type: 1,
+					onKeyup: true,
+					sendForm: true,
+					firstInvalidFocus: false,
+					valid: function(event, options) {
+						//点击提交按钮时,表单通过验证触发函数
+						plus.nativeUI.confirm("确认要修改密码吗？", function(e) {
+							if(e.index == 0) {
+								ChangePwd();
+							}
+						}, {
+							"buttons": ["确认修改", "取消"]
+						});
+						event.preventDefault();
+					},
+					invalid: function(event, status, options) {
+						//点击提交按钮时,表单未通过验证触发函数
+					},
+					eachField: function(event, status, options) {
+						//点击提交按钮时,表单每个输入域触发这个函数 this 执向当前表单输入域，是jquery对象
+					},
+					eachValidField: function(val) {},
+					eachInvalidField: function(event, status, options) {},
+					conditional: {
+						confirmpwd: function() {
+							return $("#newpassword").val() == $("#confirmpwd").val();
+						}
+					},
+					descriptions: {
+						oldpassword: {
+							required: '请输入旧密码'
+						},
+						newpassword: {
+							required: '请输入新密码'
+						},
+						confirmpassword: {
+							required: '请再次输入新密码',
+							conditional: '两次密码不一样'
+						}
+					}
+				});
+			});
+
+			function ChangePwd() {
+				plus.nativeUI.showWaiting("处理中…");
+				// 调用ajax  
+				$.ajax({
+					type: "post",
+					url: appServiceApiUrl+'/API/user.ashx?type=changepwd',
+					data: {
+						"oldpassword": $("#oldpassword").val(),
+						"newpassword": $("#newpassword").val(),
+						"userId": JSON.parse(localStorage.TOKEN_USER).Id
+					},
+					dataType: "json",
+					complete: function() {
+						plus.nativeUI.closeWaiting();
+					},
+					success: function(data) {
+						if(data.code != "ok") {
+							// 如果密码错误，提示一下信息  
+							mui.alert(data.msg, "错误", "关闭");
+							return;
+						}
+						//mui.toast("修改成功");
+						plus.nativeUI.toast("修改成功", {
+							'verticalAlign': 'center'
+						});
+
+						//删除localstorage
+						localStorage.clear();
+						//关闭当前页
+						plus.webview.currentWebview().close();
+						//转到登录页
+						plus.webview.open('../login.html', 'login', {}, 'none', 200);
+
+					},
+					error: function() {
+						mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+					}
+				})
+			}
+		</script>
+	</body>
+
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/iconfont.css" />
+		<style>
+			.mui-bar {
+				padding-top: 20px;
+				height: 60px;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div id="notemanage">
+			<div class="mui-content">
+				<h3 class="mui-text-center" style="padding-top: 20px;" v-text="title">
+				</h3>
+				<div class="kr-article-content">
+					<div class="mui-text-center" v-if="content !=''">
+						<div id="kr-article-author" class="kr-article-author"> </div>
+						<p class="mui-ellipsis" v-text="time"></p>
+					</div>
+
+				</div>
+				<!--文章详细内容-->
+				<div id="kr-article-article" class="mui-card-content-inner" v-html="content"></div>
+			</div>
+		</div>
+		<script type="text/javascript" src="../js/app.js"></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript">
+			$(function() {
+				var _userObj = JSON.parse(localStorage.getItem("TOKEN_USER"));
+				if (_userObj == null) {
+					console.log("未登录！");
+					return;
+				}
+
+				mui.init()
+				$.getUrlParam = function(name) {
+					var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+					var r = window.location.search.substr(1).match(reg);
+					if (r != null && r != undefined) return unescape(r[2]);
+					return null;
+				};
+
+				function getDefaultData() {
+					return {
+						title: '',
+						time: '',
+						content: '',
+						version: '',
+						client: ''
+					}
+				}
+				var vm = new Vue({
+					el: '.mui-content',
+					data: {
+						title: '',
+						time: '',
+						content: '',
+						version: '',
+						client: ''
+					},
+					methods: {
+						resetData: function() { //重置数据
+							Object.assign(this.$data, getDefaultData());
+						}
+					},
+					mounted: function() {
+						console.log($.getUrlParam("id"));
+						$.getJSON(appServiceApiUrl + '/API/update.ashx?action=GetUpdateDetail&id=' + $.getUrlParam("id"), {},
+							function(data) {
+								if (data != "") {
+									vm.title = data.dt.client+' V'+data.dt.version+data.dt.title,
+										vm.time = data.dt.releaseTime,
+										vm.content = data.dt.note,
+										vm.version = data.dt.version;
+									vm.client = data.dt.client;
+
+									if ($.getUrlParam("isRead") == 0) {
+										console.log($.getUrlParam("recivemsgId"));
+										//更改已读状态 
+										$.post(appServiceApiUrl + "/API/update.ashx?action=UpdateMsgStatus", "ids='" + $.getUrlParam(
+											"recivemsgId") + "'&IsRead=1");
+									}
+								}
+							});
+					}
+				});
+
+			});
+		</script>
+	</body>
+
+</html>

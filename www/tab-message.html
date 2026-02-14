@@ -1,0 +1,249 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>消息</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link href="css/mui.min.css" rel="stylesheet" />
+		<link href="css/iconfont.css" rel="stylesheet" />
+		<style>
+			* {
+				-webkit-user-select: none;
+				-ms-touch-select: none;
+				/*
+				-ms-touch-action: none;
+				*/
+				/* touch-action: none;*/
+				/*禁止触发默认的手势操作*/
+			}
+			
+			.mui-content {
+				/*-webkit-overflow-scrolling: touch;
+				 margin-bottom: 50px;*/
+			}
+			
+			#pullrefresh {}
+			
+			.mui-table-view-cell:after {
+				left: 0;
+				background-color: #eaeaea;
+			}
+			
+			.mui-content>.mui-table-view:first-child {
+				margin-top: 0;
+			}
+			
+			.mui-slider-handle:after {
+				content: "";
+				clear: both;
+			}
+			
+			.mui-table-view-cell {
+				width: 100%;
+				height: 64px;
+				line-height: 48px;
+				padding: 8px 10px;
+			}
+			
+			.mui-table-left {
+				font-size: 48px;
+				height: 48px;
+				flex: 0 0 48px;
+			}
+			
+			.mui-table-cell {
+				margin-left: 10px;
+				margin-right: 2px;
+				width: 100%;
+			}
+			
+			.mui-table-cell:after {
+				content: "";
+				clear: both;
+			}
+			
+			.mui-table-cell .msg {
+				height: 24px;
+				line-height: 24px;
+			}
+			
+			.mui-table-cell .msg.name {
+				font-size: 16px;
+			}
+			
+			.mui-table-cell .msg.info {
+				color: #aaa;
+				font-size: 14px;
+				word-space: nowrap;
+				word-break: nowrap;
+				/*文本强制不换行；*/
+				text-overflow: ellipsis;
+				/*文本溢出显示省略号；*/
+				overflow: hidden;
+				/*溢出的部分隐藏；*/
+			}
+			
+			.mui-table-right {
+				text-align: right;
+				min-width: 70px;
+				flex: 0 0 70px;
+				height: 48px;
+			}
+			
+			.mui-table-right:after {
+				content: "";
+				clear: both;
+			}
+			
+			.mui-table-right span {
+				float: right;
+				text-align: right;
+			}
+			
+			.mui-table-right .time {
+				display: block;
+				width: 100%;
+				height: 24px;
+				line-height: 24px;
+				font-size: 12px;
+				color: #aaa;
+			}
+			
+			.mui-table-right .badge {
+				font-size: 11px;
+				border-radius: 50%;
+				padding: 3px 5.5px;
+			}
+			/* 置顶背景色 */
+			
+			.topbackground,
+			.mui-slider-handle.topbackground {
+				background-color: #EDFAFF;
+			}
+			.mui-loading {padding: 15px;}
+			.mui-loading *{padding: 0;margin: 0;}
+			.mui-loading ul li{list-style: none; padding: 0;margin: 0; margin-bottom: 10px;}
+			.mui-loading .bg{background-color: #aaa;}
+			.mui-loading .mui-table-cell div{margin-top:10px ; margin-left: 5px;}
+		</style>
+		<script>
+			//字符串转换为时间戳
+			function getDateTimeStamp(dateStr) {
+				//return Date.parse(dateStr.replace(/-/gi, "/"));
+				var _dateStr = eval('new Date(' + dateStr.replace(/\d+(?=-[^-]+$)/,
+					function(a) {
+						return parseInt(a, 10) - 1;
+					}).match(/\d+/g) + ')');
+				return _dateStr;
+			}
+			//将传入的时间戳与当前时间戳进行比较，转换成几秒前、几分钟前、几小时前、几天前的形式。
+			function getDateDiff(dateStr) {
+				if (dateStr == null || dateStr == "")
+					return "";
+				var publishTime = getDateTimeStamp(dateStr) / 1000,
+					d_seconds,
+					d_minutes,
+					d_hours,
+					d_days,
+					timeNow = parseInt(new Date().getTime() / 1000),
+					d,
+
+					date = new Date(publishTime * 1000),
+					Y = date.getFullYear(),
+					M = date.getMonth() + 1,
+					D = date.getDate(),
+					H = date.getHours(),
+					m = date.getMinutes(),
+					s = date.getSeconds();
+				//小于10的在前面补0
+				if (M < 10) {
+					M = '0' + M;
+				}
+				if (D < 10) {
+					D = '0' + D;
+				}
+				if (H < 10) {
+					H = '0' + H;
+				}
+				if (m < 10) {
+					m = '0' + m;
+				}
+				if (s < 10) {
+					s = '0' + s;
+				}
+
+				d = timeNow - publishTime;
+				d_days = parseInt(d / 86400);
+				d_hours = parseInt(d / 3600);
+				d_minutes = parseInt(d / 60);
+				d_seconds = parseInt(d);
+
+				if (d_days > 0 && d_days <= 3) {
+					return d_days + '天前';
+				} else if (d_days <= 0 && d_hours > 0) {
+					return d_hours + '小时前';
+				} else if (d_hours <= 0 && d_minutes > 0) {
+					return d_minutes + '分钟前';
+				} else if (d_seconds < 60) {
+					if (d_seconds <= 2) {
+						return '刚刚';
+					} else {
+						return d_seconds + '秒前';
+					}
+				} else if (d_days > 3 && d_days < 30) {
+					return M + '月' + D + '日';
+				} else if (d_days >= 30) {
+					return Y + '-' + M + '-' + D;
+				}
+			}
+		</script>
+	</head>
+
+	<body>
+		<div class="mui-loading">
+			<!-- <img src="imgs/loading.gif" />加载中…… -->
+		</div>
+		<div class="mui-content" id="pullrefresh" style="display: none;">
+			<div style="top: 70px; left:50%; margin-left: -100px; position: absolute;z-index: 0;">
+				<div style="width: 200px; text-align: center;color: #A6A6A6;  font-size: 13px;">&copy;南昌学云科技</div>
+			</div>
+			<div class="mui-scroll-wrapper">
+				<div class="mui-scroll">
+					<ul class="mui-table-view">
+						<li :id="cate.id" class="mui-table-view-cell" :class="cate.istop?'topbackground':''" v-for="cate in msgcates">
+							<div class="mui-slider-right mui-disabled">
+								<a class="mui-btn mui-btn-grey" @tap="top(cate.id)" v-text="cate.istop?'取消置顶':'置顶'"></a>
+								<a class="mui-btn mui-btn-red" @tap="del(cate.id)">删除</a>
+							</div>
+							<div class="mui-slider-handle" :class="cate.istop?'topbackground':''" :href="cate.pageUrl" :data-wid="'page'+cate.id"
+							 :data-title="cate.name" style="display: flex;">
+								<div :class="'mui-table-left iconfont '+cate.icon" :style="{'color':cate.color}"></div>
+								<div class="  mui-table-cell ">
+									<div v-if="cate.msg_content!=null" class="msg name" v-text="cate.name"></div>
+									<span v-else class="msg name" v-text="cate.name"></span>
+									<!--<div v-if="cate.msg_content!=null" class="msg info" v-html="subStr(JSON.parse(cate.msg_content).content,18)"></div>-->
+									<div v-if="cate.msg_content!=null" class="msg info" v-text="subStr(cate.msg_title,18)"></div>
+								</div>
+								<div class="mui-table-right">
+									<span class="time" v-text="getDateDiff(cate.send_time)"></span>
+									<span v-if="cate.num>0" class="badge mui-badge mui-badge-danger" v-html="cate.num"></span>
+								</div>
+							</div>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+		<script src="js/app.js" type="text/javascript"></script>
+		<script src="html5plus://ready"></script>
+		<script src="js/mui.min.js" type="text/javascript"></script>
+		<!-- 引入它的作用是使支持babel，你可以使用ES6写法 -->
+		<script src="js/browser.min.js" type="text/javascript"></script>
+		<script src="js/zepto-1.2.js" type="text/javascript"></script>
+		<script src="js/vue.min.js" type="text/javascript"></script>
+		<script src="js/tab-message.js" type="text/babel" charset="utf-8"></script>
+	</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>裁剪头像</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<!--<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">-->
+		<!--<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.2/css/bootstrap.min.css">-->
+		<link href="../css/cropper.min.css" rel="stylesheet" />
+		<style type="text/css">
+			body {
+				background-color: #000000;
+			}
+			
+			#cropper {
+				background-color: #000000;
+				height: 93%;
+				width: 100%;
+				position: absolute;
+				z-index: 2;
+			}
+			
+			.divbut {
+				width: 100%;
+				text-align: center;
+				position: fixed;
+				z-index: 3;
+				bottom: 0px;
+				background-color: #000000;
+				height: 7.5%;
+				line-height: 50px;
+			}
+			
+			.divbut>div:first-child {
+				float: left;
+				width: 20%;
+			}
+			
+			.divbut>div:last-child {
+				float: right;
+				width: 20%;
+			}
+			
+			.divbut p {
+				padding: 5px 10px;
+			}
+			
+			img#im {
+				height: 100%;
+				width: 100%;
+			}
+			
+			.mui-icon {
+				font-size: 16px;
+			}
+			
+			.mui-icon-closeempty:before {
+				content: "取消";
+			}
+			
+			.mui-icon-checkmarkempty:before {
+				content: "确认";
+			}
+			
+			.loading {
+				color: #8f8f94;
+				position: absolute;
+				top: 40%;
+				left: 50%;
+				text-align: center;
+				width: 120px;
+				margin-left: -60px;
+				z-index: 1;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="loading">加载中……</div>
+
+		<div id="cropper" class="img-container mui-hidden">
+			<img id="im" src="" alt="Picture">
+		</div>
+
+		<div class="divbut">
+			<div>
+				<p id="quxiao" class="mui-icon mui-icon-closeempty"></p>
+			</div>
+			<div>
+				<p id="xuanqu" class="mui-icon mui-icon-checkmarkempty"></p>
+			</div>
+		</div>
+		<img src="" alt="" class="mui-hidden" id="im_exif" />
+
+		<script type="text/javascript" src="../js/jquery-1.11.3.min.js"></script>
+		<script type="text/javascript" src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/cropper.min.js"></script>
+
+		<script>
+			mui.plusReady(function() {
+				var cropper;
+				var image = document.getElementById("im");
+				var _view = plus.webview.currentWebview();
+				//var img = document.getElementById("im_exif");
+				image.src = _view.path;
+				image.addEventListener("load", function() {
+					$("#cropper").removeClass("mui-hidden"); //显示裁剪区域
+					cropperImg();
+				});
+
+				function cropperImg() {
+					var options = {
+						aspectRatio: 1 / 1,
+						dragMode: 'move',
+						minCropBoxWidth: 220,
+						minCropBoxHeight: 220,
+						viewMode: 1,
+						background: false
+					};
+					cropper = new Cropper(image, options);
+				}
+
+				// 取消
+				document.getElementById("quxiao").addEventListener("tap", function() {
+					mui.back(); //取消就直接返回
+				});
+				//确认
+				document.getElementById("xuanqu").addEventListener("tap", function() {
+					var cropped;
+					var result;
+					var data;
+
+					if(!cropper) {
+						return;
+					}
+
+					data = {
+						method: "getCroppedCanvas",
+						option: {
+							"fillColor": "#000",
+							"height": "300",
+							"width": "300"
+						}
+					};
+
+					cropped = cropper.cropped;
+					result = cropper[data.method](data.option);
+					if(result) {
+						var urldata=result.toDataURL("image/jpeg",0.8);
+						//console.log(urldata);
+						//触发上一个页面刷新图片事件
+						var preView = plus.webview.getWebviewById('tab-mine.html');
+						mui.fire(preView, 'updateHeadImg', {
+							'img': urldata
+						});
+						mui.back();
+					}
+				});
+
+			})
+		</script>
+	</body>
+
+</html>

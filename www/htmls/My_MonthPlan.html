@@ -1,0 +1,547 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link href="../css/iconfont.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/weekPlan.css" />
+	</head>
+	<style>
+
+		#pullrefresh ul li {
+			font-size: 16px;
+			list-style: none;
+			min-height: 3.0rem;
+			color: black;
+			padding: 0 10px;
+		}
+		
+		.headerStyle {
+			height: 3.0rem;
+			margin: 10px;
+			width: 100%;
+		}
+		.nameStyle {
+			height: 3.0rem;
+			width: 3.0rem;
+			text-align: center;
+			line-height: 3.0rem;
+			border-radius: 100%;
+			background: #288EFE;
+			color: white;
+			float: left;
+		}
+		
+		.foot-icon {
+			float: left;
+			width: 20%;
+			margin: 0px 5px;
+		}
+		#monthSelect {
+				width: 100%;
+				background-color:#92B8B1;
+				font-size: 14px;
+				padding: 6px 0 6px 30px;
+				color: white;
+				position: fixed;
+				z-index: 999;
+			}
+			.footer {
+				height: 50px;
+				position: fixed;
+				top: 50%;
+				z-index: 999;
+				text-align: center;
+				display: none;
+			}
+			#topPopover {
+				position: fixed;
+				top: 16px;
+				right: 6px;
+			}
+			#topPopover .mui-popover-arrow {
+				left: auto;
+				right: 90px;
+			}
+			.avatar {
+				width: 30px;
+				height: 30px;
+				line-height: 30px;
+				max-width: 30px;
+				/*margin: 10px 15px 10px 0;*/
+				/*margin: 2px 8px 2px 0;*/
+				margin-right: 8px;
+				border-radius: 50%;
+				display: inline-block;
+				background-color: #3296FA;
+				color: #fff;
+				font-size: 16px;
+				border: none;
+				vertical-align: middle;
+				text-align: center;
+			}
+			
+			.avatar img {
+				border: none;
+				border-radius: 50%;
+				width: 30px;
+				height: 30px;
+			}
+	</style>
+
+	<body>
+		<div class="mui-content mui-content-padded" style="margin:0px;">
+			<div class="mui-row" id="monthSelect" style="display: none;">
+				<div class="stitle mui-col-sm-11 mui-col-xs-11">
+					查询状态
+				</div>
+				<div class="mui-col-sm-1 mui-col-xs-1" style="font-size: 20px; line-height: 18px;" @tap="DelSelect">
+					×
+				</div>
+			</div>
+			<!--下拉刷新容器-->
+			<div id="pullrefresh" class="mui-content mui-scroll-wrapper">
+				<div class="mui-scroll">
+					<!--数据列表-->
+					<div v-for="mPlanList in monthplanList" class="mui-card">
+						<!--页眉，放置标题-->
+						<div class="mui-row mui-card-header" style="border-bottom: 1px solid #EEEEEE;font-size: 14px;line-height: 30px;">
+									<div class="mui-col-xs-3">
+										<span class="avatar iconfont "  v-if="mPlanList.Tximg.trim() ==''" v-text="item.CreateName.substr(name.length - 2)"></span>
+										<span class="avatar " v-else><img :src="appSiteUrl+mPlanList.Tximg.trim()+'?'+(new Date()).getTime()" alt="" /></span>
+										<span v-text="mPlanList.CreateName"></span>
+									</div>
+									<div class="mui-col-xs-6 mui-text-center">
+										<span style="" v-text="formatTitle(mPlanList.title)"></span>
+									</div>
+									<div class="mui-col-xs-3 mui-text-right" >
+										<div v-if="btnindex==0" @tap="delmonthPlan(mPlanList.Id)">
+											<i class="iconfont icon-shanchu shanchu"></i>
+											<span>删除</span>
+										</div>
+
+									</div>
+						</div>
+						<div class="mui-card-content" @tap="monthPdetail(mPlanList)">
+							<div class="mui-card-content-inner weekPlan_box">
+								<span  v-html="mPlanList.Content" >
+								</span>
+							</div>
+						</div>
+						<!--</div>-->
+						<!--页脚，放置补充信息或支持的操作-->
+						<div class="mui-card-footer">
+							<div>
+								<span class="iconfont icon-success " v-if="mPlanList.PlanSubmit"></span>
+								<span class="iconfont icon-error" v-else="mPlanList.PlanSubmit"></span>
+								<span>计划</span>
+							</div>
+							<span v-html="mPlanList.PlanPostTime"></span>
+							<div>
+								<span class="iconfont icon-success" v-if="mPlanList.TotalSubmit"> </span>
+								<span class="iconfont icon-error" v-else="mPlanList.TotalSubmit"></span>
+								<span>总结</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+				<!--右上角弹出菜单-->
+		<div id="topPopover" class="mui-popover">
+			<div class="mui-popover-arrow"></div>
+			<div class="mui-scroll-wrapper">
+				<div class="mui-scroll">
+					<ul class="mui-table-view mui-table-view-radio">
+						<li class="mui-table-view-cell " v-for="(btn,index) in btnValue" :value="index">
+							<a class="mui-navigate-right" v-text="btn" ></a>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+		</div>
+		<div class="mui-col-sm-12 mui-col-xs-12 footer">
+				<p> 暂无数据</p>
+			</div>
+		</div>
+	</body>
+	<script type="text/javascript" src="../js/app.js" ></script>
+	<script src="../js/mui.min.js"></script>
+	<script type="text/javascript" src="../js/vue.min.js"></script>
+	<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+	<script type="text/javascript">
+		var where = null;
+		mui.init({
+			pullRefresh: {
+				container: '#pullrefresh',
+				down: { //下拉刷新
+					auto: true, //可选,默认false.自动下拉刷新一次
+					style: 'circle',
+					callback: pulldownRefresh
+				},
+				up: { //上拉加载
+					//auto: true, //可选,默认false.自动上拉加载一次
+					contentrefresh: '正在加载...',
+					contentnomore: '没有更多数据了', //可选，请求完毕若没有更多数据时显示的提醒内容；
+					callback: pullupRefresh
+				}
+			}
+		})
+		var wtype ="monthPlanList";
+		mui.plusReady(function() {
+			//查看
+			webview_detail = mui.preload({
+				url: "My_MonthPlan_view.html",
+				id: "My_MonthPlan_view", //默认使用当前页面的url作为id
+				styles: {
+					"titleNView": titleNView,
+				}
+			});
+			plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+		});
+		var vm = new Vue({
+			el: '.mui-content',
+			data: {
+				monthplanList: [],
+				getcount: "",
+				btnValue:['我的月报'],
+				btnindex:0
+			},
+			methods: {
+				delmonthPlan: function(monthPlanId) {
+					var btnArray = ['取消', '确认'];
+					//确认是否删除开始
+					mui.confirm('是否确认删除？', '删除 ', btnArray, function(e) {
+						if(e.index == 1) {
+							$.ajax({
+								type: "post",
+								//192.168.1.65:89  192.168.1.8:8082
+								url: appServiceApiUrl+'/API/Monthplan.ashx?type=delmonthPlan',
+								data: {
+									"monthPlanId": monthPlanId,
+									"UserId": JSON.parse(localStorage.TOKEN_USER).Id
+								},
+								dataType: "json",
+								success: function(data) {
+									mui.toast("删除成功");
+									pulldownRefresh()
+								},
+								error: function() {
+									mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+								}
+							})
+						}
+					})
+				},
+				//关闭查询状态
+				DelSelect: function() {
+					plus.nativeUI.showWaiting('加载中');
+					where='';
+					wtype ="monthPlanList";
+					vm.btnindex = 0;
+					pulldownRefresh();
+					mui.toast("退出查询模式");
+					mui("#pullrefresh").pullRefresh().setStopped(false);
+					document.getElementById("monthSelect").style.display = "none";
+					document.getElementById("pullrefresh").style.top = "0px";
+					$('#pullrefresh').css("padding-top","0")
+					plus.nativeUI.closeWaiting();
+				}
+			},
+			mounted: function() {
+				if(localStorage.TOKEN_AUTH.indexOf("0313") !=-1)
+				{
+					this.btnValue.push("部门月报");
+				}
+				if(localStorage.TOKEN_AUTH.indexOf("0314") !=-1)
+				{
+					this.btnValue.push("所有月报");
+				}
+			}
+		})
+		
+		//标题格式
+		function formatTitle(date) {
+			var datetitle;
+			if(date != null) {
+				var a = date.split('-');
+				datetitle = a[0] + "年 " + a[1] + "月的月报";
+			}
+			return datetitle;
+		};
+		
+		//上拉加载，下拉刷新开始
+		function pulldownRefresh() {
+			mui.getJSON(appServiceApiUrl+'/API/Monthplan.ashx', {
+					type: wtype,
+					where: where,
+					count: 6, //可见数据
+					start: 0,
+					userId: JSON.parse(localStorage.TOKEN_USER).Id,
+					groupId: JSON.parse(localStorage.TOKEN_USER).GroupId,
+				},
+				function(monthData) {
+					vm.monthplanList.splice(0, vm.monthplanList.length);
+					vm.monthplanList = vm.monthplanList.concat(monthData.dt_monthPlanList);
+					//重置上拉加载，有重新触发上拉加载的需求（比如当前类别已无更多数据，但切换到另外一个类别后，应支持继续上拉加载）
+					mui('#pullrefresh').pullRefresh().endPulldownToRefresh();
+					mui('#pullrefresh').pullRefresh().refresh(true);
+					if(vm.monthplanList.length < 6) {
+						mui('#pullrefresh').pullRefresh().endPullupToRefresh(true);
+						//						mui('#pullrefresh').pullRefresh().endPulldown();
+					}
+				});
+		}
+
+		function pullupRefresh() {
+			mui.getJSON(appServiceApiUrl+'/API/Monthplan.ashx', {
+					type: wtype,
+					where: where,
+					count: 6, //可见数据
+					start: vm.monthplanList.length,
+					userId: JSON.parse(localStorage.TOKEN_USER).Id,
+					groupId: JSON.parse(localStorage.TOKEN_USER).GroupId,
+				},
+				function(monthData) {
+					vm.monthplanList = vm.monthplanList.concat(monthData.dt_monthPlanList);
+					mui('#pullrefresh').pullRefresh().endPullupToRefresh(vm.monthplanList.length >= monthData.count);
+				});
+		}
+		var titleNView = { //详情页原生导航配置
+			backgroundColor: '#16A2FF', //导航栏背景色
+			titleText: '', //导航栏标题
+			titleColor: '#FFFFFF', //文字颜色
+			//type: 'transparent', //透明渐变样式
+			autoBackButton: true, //自动绘制返回箭头
+			splitLine: { //底部分割线
+				color: '#cccccc'
+			},
+
+		}
+		//添加总结
+		var titleNView1 = {
+			backgroundColor: '#16A2FF', //导航栏背景色
+			titleText: '', //导航栏标题
+			titleColor: '#FFFFFF', //文字颜色
+			//type: 'transparent', //透明渐变样式
+			autoBackButton: true, //自动绘制返回箭头
+			splitLine: { //底部分割线
+				color: '#cccccc'
+			},
+		}
+		//添加计划
+		var titleNView2 = {
+			backgroundColor: '#16A2FF', //导航栏背景色
+			titleText: '', //导航栏标题
+			titleColor: '#FFFFFF', //文字颜色
+			//type: 'transparent', //透明渐变样式
+			autoBackButton: true, //自动绘制返回箭头
+
+			splitLine: { //底部分割线
+				color: '#cccccc'
+			},
+		}
+		//月报详情
+		function monthPdetail(mPlanList) {
+			//详情
+			//自定义方法传参数
+			if(mPlanList.PlanSubmit == true && mPlanList.TotalSubmit == true) {
+				mui.fire(webview_detail, 'monthPlan_detail', {
+					mPlanList: mPlanList
+				})
+				webview_detail = plus.webview.getWebviewById("My_MonthPlan_view");
+				//打开窗口方式
+				setTimeout(function() {
+					webview_detail.show("slide-in-right", 300);
+				}, 150);
+			}
+			//对于已提交计划的月报进行总结
+			else if(mPlanList.PlanSubmit == true && mPlanList.TotalSubmit == false) {
+				mui.openWindow({
+					url: 'My_Monthplan_addTotal.html',
+					id: 'My_Monthplan_addTotal',
+					styles: {
+						"titleNView": titleNView1
+					},
+					extras: {
+						mPlanList: mPlanList,
+						ismy:mPlanList.CreateUserId == JSON.parse(localStorage.TOKEN_USER).Id,
+					}
+				});
+				plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+
+			}
+			//草稿进行计划
+			else if(mPlanList.PlanSubmit == false && mPlanList.TotalSubmit == false) {
+				mui.openWindow({
+					url: 'My_Monthplan_add.html',
+					id: 'My_Monthplan_add',
+					styles: {
+						"titleNView": titleNView2
+					},
+					waiting: {
+						autoShow: false,
+					},
+					extras: {
+						mPlanListId: mPlanList.Id,
+					}
+				})
+			}
+		}
+		//添加月报
+		//		document.getElementById("addWeekplan").addEventListener('tap', function() {
+		window.addEventListener('addMP', function(event) {
+//			mui.getJSON(appServiceApiUrl+'/API/Monthplan.ashx', {
+//					type: 'getCount',
+//					userId: JSON.parse(localStorage.TOKEN_USER).Id,
+//				},
+//				function(data) {
+//					//连接数据，并渲染
+//					if(data != null) {
+//						mui.toast("本月月报和下月计划已添加")
+//					} else {
+						mui.openWindow({
+							url: 'My_Monthplan_add.html',
+							id: 'My_Monthplan_add',
+							styles: {
+								"titleNView": titleNView2
+							},
+							waiting: {
+								autoShow: false,
+							},
+						})
+//					}
+//				})
+		});
+		var url="";
+		var urlid ="";
+		//搜索
+		window.addEventListener('serach', function(event) {
+			switch (wtype){
+				case "monthPlanList":
+				url='My-month-search.html';
+				urlid ='My-month-search';
+					break;
+				case "deptmonthPlanList":
+				url='deptmonth-search.html';
+				urlid ='deptmonth-search';
+					break;
+				case "allmonthPlanList":
+				url='allmonth-search.html';
+				urlid ='allmonth-search';
+					break;
+				default:
+					break;
+			}
+			mui.openWindow({
+				url: url,
+				id: urlid, //默认使用当前页面的url作为id
+				styles: {
+					"titleNView": { //详情页原生导航配置
+						backgroundColor: '#16A2FF', //导航栏背景色
+						titleText: '筛选', //导航栏标题
+						titleColor: '#FFFFFF', //文字颜色
+						//				type: 'transparent', //透明渐变样式
+						autoBackButton: true, //自动绘制返回箭头
+						splitLine: { //底部分割线
+							color: '#cccccc'
+						},
+						buttons: [{
+							text: '搜索',
+							float: 'right',
+							fontSize: '16px',
+							onclick: function() {
+								var qurecords = plus.webview.getWebviewById(urlid);
+								mui.fire(qurecords, 'check');
+							}
+						}],
+					}
+				},
+				waiting: {
+					autoShow: false,
+				},
+			})
+		})
+		//筛选
+		window.addEventListener('tanchu', function(event) {
+			$('#topPopover li').removeClass('mui-selected');
+				mui('#topPopover').popover('toggle');
+				document.querySelector('.mui-table-view.mui-table-view-radio').addEventListener('selected', function(e) {
+					var weeklySelect = document.getElementById("monthSelect");
+					switch($(e.detail.el).val()) {
+						case 0:
+							$('.stitle').html("我的月报");
+							wtype = "monthPlanList";
+							vm.btnindex = 0;
+							pulldownRefresh();
+							break;
+						case 1:
+							$('.stitle').html("部门月报");
+							wtype = "deptmonthPlanList";
+							vm.btnindex = 1;
+							pulldownRefresh();
+							break;
+						case 2:
+							$('.stitle').html("所有月报");
+							wtype = "allmonthPlanList";
+							vm.btnindex = 2;
+							pulldownRefresh();
+							break;
+						default:
+							break;
+					}
+					mui('#topPopover').popover('hide');
+					weeklySelect.style.display = "block";
+					$('#pullrefresh').css("padding-top", "35px")
+				})
+
+//			mui.confirm("筛选月报", '', vm.btnValue,
+//				function(e) {
+//					var weeklySelect = document.getElementById("monthSelect");
+//					switch(e.index) {
+//						case 0:
+//							$('.stitle').html("我的月报");
+//							wtype = "monthPlanList";
+//							vm.btnindex = 0;
+//							pulldownRefresh();
+//							break;
+//						case 1:
+//							$('.stitle').html("部门月报");
+//							wtype = "deptmonthPlanList";
+//							vm.btnindex = 1;
+//							pulldownRefresh();
+//							break;
+//						case 2:
+//							$('.stitle').html("所有月报");
+//							wtype = "allmonthPlanList";
+//							vm.btnindex = 2;
+//							pulldownRefresh();
+//							break;
+//						default:
+//							break;
+//					}
+//					weeklySelect.style.display = "block";
+//					$('#pullrefresh').css("padding-top","35px")
+//				})
+
+		})
+		//接受where
+		window.addEventListener("setwhere", function(e) {
+			where = JSON.parse(e.detail.where);
+			if(where != "") {
+				var weeklySelect = document.getElementById("monthSelect");
+				weeklySelect.style.display = "block";
+				$('#pullrefresh').css("padding-top","35px")
+			}
+			pulldownRefresh();
+		});
+		//子页面返回父页面刷新
+		window.addEventListener('refresh', function(e) {　
+			pulldownRefresh();
+		});
+	</script>
+
+</html>

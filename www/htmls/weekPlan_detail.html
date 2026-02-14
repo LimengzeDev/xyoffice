@@ -1,0 +1,275 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>周报详情页</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link href="../css/iconfont.css" rel="stylesheet" />
+	</head>
+	<style>
+		.submit {
+				width: 90%;
+				padding: 10px;
+				margin: 5px auto;
+				margin-left: 5%;
+			}
+			
+			.foot {
+				height: 50px;
+				position: fixed;
+				bottom: 2px;
+				width: 100%;
+			}
+			
+			.mui-content {
+				padding-bottom: 50px;
+			}
+				.mui-switch:before{
+			content:'草稿'
+		}
+		.mui-switch.mui-active:before
+		{
+			content:'提交'
+		}
+	</style>
+
+	<body>
+		<div class="mui-content">
+
+			<!--<ul class="mui-table-view">
+				<li v-for="weektitle in weekPlandTitle" class="mui-table-view-cell mui-collapse">
+					<a @tap="getDailyWork(weektitle.RecordTime)" class="mui-navigate-right" href="#">
+						<span class="title">{{weektitle.RecordTime.substr(0,10 )}}</span>
+						<span>{{getdate(weektitle.RecordTime)}}</span>
+					</a>
+					<div class="mui-collapse-content">-->
+			<div v-for="weekly in weekinfo" class="mui-card">
+				<!--页眉，放置标题-->
+				<div class="mui-card-header ">
+					{{weekly.weekly}}&nbsp;&nbsp;{{getdate(weekly.weekly)}}
+				</div>
+				<div v-for="dailyDetails in weekly.daily" class="mui-card-content">
+					<div class="mui-card-content-inner">
+						工作细目:
+						<p style='color: green;'>{{dailyDetails.IsPlan}}</p>
+						<p v-html="dailyDetails.Content"></p>
+						说明:
+						<p v-html="dailyDetails.Summary"></p>
+						资源:
+						<p v-html="dailyDetails.Resource"></p>
+						<p v-bind:style="{'color':dailyDetails.Status !='1'?'Green':'red'}">{{getstatus(dailyDetails.Status)}} {{dailyDetails.Progress}}%</p>
+					</div>
+				</div>
+				<!--<ul class="mui-table-view">
+								<li class="mui-table-view-cell">
+									<span class="mui-pull-left">工作细目:</span> <span v-html="dailyDetails.Content" class="mui-col-xs-9 mui-pull-right"></span>
+								</li>
+								<li class="mui-table-view-cell">
+									<span>说明:</span><span v-html="dailyDetails.Summary" class="mui-col-xs-9 mui-pull-right"></span>
+								</li>
+								<li class="mui-table-view-cell">
+									<span>资源:</span> <span class="mui-col-xs-9 mui-pull-right" v-html="dailyDetails.Resource"></span>
+								</li>
+							</ul>-->
+				<!--<div class="mui-card-footer">
+					<span class="complete-status">{{getstatus(dailyDetails.Status)}} {{dailyDetails.Progress}}%</span>
+					<span class="complete-progress">
+					<div class="complete"  :style="'width:'+dailyDetails.Progress+'%'"></div>
+					</span>
+				</div>-->
+			</div>
+			<!--</div>
+				</li>
+			</ul>-->
+
+			<div class="mui-card">
+				<div class="mui-card-header"><span>本周总结：</span></div>
+				<!--内容区-->
+				<div class="mui-card-content">
+					<div id="Summary" v-html="Summary" v-bind:contenteditable="TotalSubmit? false:true" style="background: white;padding:10px; -webkit-user-select:text;"></div>
+				</div>
+			</div>
+			<div class="mui-card">
+				<div class="mui-card-header"><span>问题与建议：</span></div>
+				<div class="mui-card-content">
+					<div id="Reason" v-html="Reason" v-bind:contenteditable="TotalSubmit? false:true" style="background: white;padding:10px; -webkit-user-select:text;"></div>
+				</div>
+			</div>
+			<div class="isadd mui-card" v-if="!TotalSubmit">
+				<div class="mui-card-header"><span>提交/草稿：</span>
+					<div id="copy" class="mui-switch mui-active">
+						<div class="mui-switch-handle"></div>
+					</div>
+				</div>
+			</div>
+			<div class="mui-col-sm-10 mui-col-xs-10 foot">
+			<button type="button" id="btnsubmit" class="mui-col-sm-10 mui-btn mui-btn-primary submit" onclick="submit()">提  交</button>
+		</div>
+		</div>
+
+	</body>
+	<script type="text/javascript" src="../js/app.js" ></script>
+	<script src="../js/mui.min.js"></script>
+	<script type="text/javascript" src="../js/vue.min.js"></script>
+	<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+
+</html>
+<script type="text/javascript">
+	mui.init({
+			beforeback: function() {
+				//获得列表界面的webview
+				var list = plus.webview.getWebviewById("weekPlan");
+				//触发列表界面的自定义事件（renovate）,从而进行数据刷新
+				mui.fire(list, 'renovate');
+				//返回true，继续页面关闭逻辑
+				return true;
+			}
+		})
+	mui.plusReady(function() {
+		plus.webview.currentWebview().setStyle({
+			titleNView: {
+				titleText: '周报详情',
+			}
+		});
+
+		var self = plus.webview.currentWebview();
+		self.addEventListener("close", function(e) {
+			vm.resetData();
+		}, false);
+
+	});
+
+	function getDefaultData() {
+		return {
+			Summary: '',
+			Reason: '',
+			weekinfo: '',
+			TotalSubmit: '',
+
+		}
+	}
+	//vue渲染开始
+	var vm = new Vue({
+		el: '.mui-content',
+		data: getDefaultData(),
+		methods: {
+			getdate: function(t) {
+				var day = new Date(Date.parse(t));
+				var today = new Array("星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六");
+				return today[day.getDay()];
+			},
+			//				isplan: function(isplan) {
+			//					var isplan = isplan;
+			//					if(isplan == 0) {
+			//						isplan = "计划";
+			//					} else {
+			//						isplan = "新增";
+			//					}
+			//					return isplan
+			//				},
+			getstatus: function(status) {
+				var s = status;
+				if(s == 1) {
+					s = "进行中"
+				} else if(s == 2) {
+					s = "暂停"
+				} else {
+					s = "已完成"
+				}
+				return s
+			},
+			resetData: function() { //重置数据
+				Object.assign(this.$data, getDefaultData());
+			}
+		}
+	}); //vue渲染结束
+	var Id = '';
+	//监听自定义事件，获取周报时间总结
+	window.addEventListener('weekPlan_detail', function(event) {
+		//						mui.alert(JSON.stringify(event.detail))
+//		plus.nativeUI.showWaiting("等待中....", {
+//			padlock: true
+//		}); //数据出来前显示等待加载框
+		//获取周报信息
+	if(!event.detail.ismy)
+	{
+	$('.isadd').hide();
+	$('.foot').hide();
+	}
+	
+		$.ajax({
+			type: "post",
+			url: appServiceApiUrl+'/API/WeekPlan.ashx?type=weeekPlanRecordTime',
+			data: {
+				"userId": event.detail.CreateUserId,
+				"beginData": event.detail.beginDate,
+				"endDate": event.detail.endDate
+			},
+			dataType: "json",
+			success: function(data) {
+
+				vm.weekinfo = data,
+					vm.Summary = event.detail.Summary,
+					vm.Reason = event.detail.Reason,
+					vm.TotalSubmit = event.detail.TotalSubmit,
+					Id = event.detail.Id
+
+				plus.nativeUI.closeWaiting();
+				//					console.log(JSON.stringify(vm.weekinfo))
+			},
+			error: function() {
+				setTimeout(function() {
+					mui.back();
+				}, 150)
+				mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+
+			}
+
+		})
+	})
+	function submit() {
+		console.log(vm.TotalSubmit)
+		if(!vm.TotalSubmit) {
+			submit1();
+		} else {
+
+			mui.alert("周总结已添加")
+		}
+	}
+	//提交总结
+	function submit1() {
+		document.activeElement.blur();
+		var list = new Array();
+		var isActive = document.getElementById("copy").classList.contains("mui-active");
+		$.ajax({
+			type: "post",
+			url: appServiceApiUrl+'/API/WeekPlan.ashx?type=update',
+			data: {
+				"userId": JSON.parse(localStorage.TOKEN_USER).Id,
+				"id": Id,
+				"Status": isActive,
+				"List": JSON.stringify(list),
+				"Summary": $('#Summary').html(),
+				"Reason": $('#Reason').html()
+			},
+			async: true,
+			dataType: "json",
+			success: function(data) {
+				if(data.msg != '0') {
+					mui.alert(data.msg);
+					return
+				}
+				mui.toast("保存成功");
+				//关闭当前窗口
+				setTimeout(function() {
+					mui.back();
+				}, 150)
+			},
+			error: function() {
+				mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+			}
+		})
+	}
+</script>

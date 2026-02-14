@@ -1,0 +1,158 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link href="../css/iconfont.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/mui.picker.min.css" />
+	</head>
+
+	<style>
+		.time-view {
+			padding: 15px 15px;
+			border-bottom: 1px solid #f7f4f4;
+		}
+		
+		.view-cell {
+			float: right;
+			font-size: 15px;
+			color: gray;
+		}
+		
+		.isPlanStyle {
+			padding: 10px 15px;
+			background: white;
+			margin-top: 15px;
+		}
+		
+		.isPlanStyle span {
+			line-height: 30px;
+		}
+		
+		#addContent {
+			position: initial;
+		}
+		.mui-switch:before{ content:'草稿' } .mui-switch.mui-active:before { content:'正常' }
+	</style>
+
+	<body>
+		<div class="mui-content">
+			<div id="addContent" class="mui-table-view">
+				<div id="StartTime" class="time-view" @tap="Time('StartTime')">
+					开始时间
+					<div class="view-cell">
+						<span>请选择</span>
+						<i class="iconfont icon-arrowright"></i>
+					</div>
+				</div>
+				<div class="time-view" id="EndTime" @tap="Time('EndTime')">
+					结束时间
+					<div class="view-cell">
+						<span>请选择</span>
+						<i class="iconfont icon-arrowright"></i>
+					</div>
+				</div>
+			</div>
+			<div class="isPlanStyle">
+				<span>正常/草稿（超时）</span>
+				<div id="Status" class="mui-switch mui-active" style="float: right;">
+					<div class="mui-switch-handle"></div>
+				</div>
+			</div>
+		</div>
+
+	</body>
+	<script src="../js/mui.min.js "></script>
+	<script type="text/javascript" src="../js/vue.min.js"></script>
+	<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+	<script type="text/javascript" src="../js/mui.picker.min.js"></script>
+	<script type="text/javascript ">
+		mui.init()
+		var vm = new Vue({
+			el: '.mui-content',
+			data: {
+				where: '',
+				Status: 0,
+			},
+		})
+		//时间
+		function Time(node) {
+			document.activeElement.blur();
+			if(node != 'StartTime') { //结束时间
+				var date = new Date();
+				date = timeFormat($("#StartTime").find("span").html());
+				var dtPicker = new mui.DtPicker({
+					type: "date", //设置日历初始视图模式 
+					beginDate: new Date(date), //设置开始日期 
+					labels: ['年', '月', '日'], //设置默认标签区域提示语 
+				});
+				dtPicker.show(function(e) {
+
+					$("#" + node).find("span").html(e.toString());
+				})
+			} else {
+				var date = new Date();
+				date = timeFormat($("#EndTime").find("span").html());
+				var dtPicker = new mui.DtPicker({ //开始时间
+					type: "date", //设置日历初始视图模式 
+					endDate: new Date(date), //设置开始日期 
+					labels: ['年', '月', '日'],
+				});
+				dtPicker.show(function(e) {
+
+					$("#" + node).find("span").html(e.toString());
+				})
+			}
+		}
+		document.getElementById("Status").addEventListener("toggle", function(event) {
+			if(event.detail.isActive) {
+				vm.Status = 0;
+
+			} else {
+				vm.Status = 1;
+			}
+		})
+		window.addEventListener('check', function(event) {
+			var StartTime = $('#StartTime').find("span").html();
+			var EndTime = $('#EndTime').find("span").html();
+			if(StartTime == '请选择') {
+				StartTime = "";
+			} else {
+				StartTime = timeFormat(StartTime);
+			}
+			if(EndTime == '请选择') {
+				EndTime = "";
+			} else {
+				EndTime = timeFormat(EndTime);
+			}
+			vm.where += "[{\"StartTime\":\"" + StartTime + "\",";
+			vm.where += "\"Status\":\"" + vm.Status + "\",";
+			vm.where += "\"EndTime\":\"" + EndTime + "\"}]";
+			var where = JSON.stringify(vm.where);
+			//获取父页面
+			var main = plus.webview.getWebviewById("daily");
+			//自定义事件,事件名为setwhere
+			mui.fire(main, 'setwhere', {
+				where: where
+			});
+			//关闭子页面
+			mui.back();
+		})
+
+		function timeFormat(date) {
+			if(date != null) {
+				var date = new Date(Date.parse(date));
+				var y = date.getFullYear();
+				var m = date.getMonth() + 1;
+				var d = date.getDate();
+				m = m > 9 ? m : '0' + m;
+				d = d > 9 ? d : '0' + d;
+				return y + '-' + m + '-' + d;
+			}
+		}
+	</script>
+
+</html>

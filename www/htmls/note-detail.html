@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/iconfont.css" />
+		<style>
+			.mui-bar {
+				padding-top: 20px;
+				height: 60px;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div id="notemanage">
+			<div class="mui-content">
+				<h3 class="mui-text-center" style="padding-top: 20px;" v-text="title"></h3>
+				<div class="kr-article-content">
+				<!-- 公告作者、发布时间等信息 -->
+				<div class="mui-text-center" v-if="content !=''">
+					<div id="kr-article-author" class="kr-article-author">南昌学云科技有限公司</div>
+					<p class="mui-ellipsis" v-text="time"></p></div>
+					
+				</div>
+				<!--文章详细内容-->
+				<div id="kr-article-article" class="mui-card-content-inner" v-html="content"></div>
+			</div>
+		</div>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js" ></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js" ></script>
+		<script type="text/javascript">
+			$(function() {
+			var _userObj = JSON.parse(localStorage.getItem("TOKEN_USER"));
+			if(_userObj == null)
+			{
+				//console.log("未登录！");
+				return;
+			}
+			
+			mui.init()
+				$.getUrlParam = function(name) {
+				var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+				var r = window.location.search.substr(1).match(reg);
+				if(r != null && r != undefined) return unescape(r[2]);
+				return null;
+			};
+			function getDefaultData() {
+				return {
+					title: '',
+					time: '',
+					content: ''
+				}
+			}
+			var vm = new Vue({
+				el: '.mui-content',
+				data: getDefaultData(),
+				methods: {
+					resetData: function() {//重置数据
+						Object.assign(this.$data, getDefaultData());
+					}
+				},
+				beforeCreate:function()
+				{
+				$.ajax({
+					type: "post",
+						url: appServiceApiUrl+'/API/user.ashx?type=getnotedetial',
+						data: {
+							"Id":$.getUrlParam("id"),
+						},
+						dataType: "json",
+						success: function(data) {
+							if(data !=null)
+							{
+								vm.title = data[0].NoteTitle,
+								vm.time = data[0].NoteDate,
+								vm.content = data[0].NoteContent
+							}
+						},
+						error:function(){
+							
+						}
+				})
+				}
+			});
+			var id;
+			//监听自定义事件，获取详情
+			document.addEventListener('news_detail', function(event) {
+				
+				 id = event.detail.id;
+				if(!id) {
+					return;
+				}
+				//前页传入的数据，直接渲染，无需等待ajax请求详情后
+				vm.title = event.detail.title;
+				vm.content = event.detail.noteContent;
+				vm.time = event.detail.time;
+				//更改已读未读状态
+				$.ajax({
+					type: "post",
+						url: appServiceApiUrl+'/API/user.ashx?type=setread',
+						data: {
+							"Id":id,
+							"userId": _userObj.Id
+						},
+						dataType: "json",
+						success: function(data) {
+						},
+						error:function(){
+							
+						}
+				})
+			});
+			
+			//更改已读未读状态
+				$.ajax({
+					type: "post",
+						url: appServiceApiUrl+'/API/user.ashx?type=setread',
+						data: {
+							"Id":id == null?($.getUrlParam("id")):id,
+							"userId": _userObj.Id
+						},
+						dataType: "json",
+						success: function(data) {
+						},
+						error:function(){
+							
+						}
+				})
+			//窗口隐藏时，重置页面数据
+			mui.plusReady(function () {
+				var self = plus.webview.currentWebview();
+				self.addEventListener("hide",function (e) {
+					window.scrollTo(0, 0);
+					vm.resetData();
+				},false);
+			})
+			});
+		</script>
+	</body>
+
+</html>

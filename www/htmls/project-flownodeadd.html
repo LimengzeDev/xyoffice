@@ -1,0 +1,303 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/mui.picker.min.css" />
+		<link rel="stylesheet" href="../css/iconfont.css" />
+		<style>
+			.submit {
+				width: 90%;
+				padding: 10px;
+				margin: 5px auto;
+				margin-left: 5%;
+			}
+			
+			.foot {
+				height: 50px;
+				position: fixed;
+				bottom: 2px;
+				width: 100%;
+			}
+			
+			.mui-content {
+				padding-bottom: 50px;
+			}
+			
+			.title {
+				padding: 10px 15px;
+				color: #000;
+				margin-bottom: 0;
+				background-color: #efeff4;
+			}
+			
+			.mui-input-group .mui-input-row:after {
+				height: 0;
+			}
+			
+			.mui-input-row {
+				border-bottom: 1px solid #eeeeee;
+				border-top: 1px solid #eeeeee;
+			}
+			
+			.mui-card-content-inner {
+				line-height: 25px;
+			}
+			
+			.mui-input-row span {
+				font-size: 14px;
+				position: absolute;
+				top: 10px;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<form id="form1" class="mui-input-group" enctype="multipart/form-data" method="post">
+				<div class="mui-row">
+					<p class="title">流程处理人</p>
+					<div class="mui-input-row">
+						<div class="mui-card-content-inner inner" id="Current" :Creator=list.Creator==undefined?'00000000-0000-0000-0000-000000000000':list.Creator @tap="Creator(JSON.parse(localStorage.TOKEN_USER).Id)">
+							<span v-text="list.CreatorName"></span>
+						</div>
+					</div>
+					<p class="title">优先级</p>
+					<div class="mui-input-row">
+						<div class="mui-card-content-inner inner" id="level" :levelId=list.Level==undefined?'0':list.Level @tap="level()">
+							<span>中</span>
+						</div>
+					</div>
+				</div>
+			</form>
+			<div class="mui-card">
+				<div class="mui-card-header">流程细目</div>
+				<div class="mui-card-content">
+					<div class="mui-card-content-inner inner">
+						<span>工作内容</span>
+						<textarea class="form-control mui-table-view-cell" spellcheck="true" name="Content" type="text"></textarea>
+					</div>
+					<div class="mui-card-content-inner inner" id="HopeTime" onclick="Time(this)">
+						<span>期望时间</span>
+						<span class="time" v-text="list.HopeTime"></span>
+					</div>
+				</div>
+				<div class="mui-card-footer">
+					<div class="mui-card-link" style="position: absolute;top: 10px; right: 10px;" @tap="addItem()">
+						<a><span class="icon iconfont icon-add">新增</span></a>
+					</div>
+				</div>
+			</div>
+
+		</div>
+		<div class="mui-col-sm-10 mui-col-xs-10 foot">
+			<button type="button" id="btnsubmit" class="mui-col-sm-10 mui-btn mui-btn-primary submit" onclick="submit()">提  交</button>
+		</div>
+		<div id="newitem" style="display: none;">
+			<div class="mui-card ">
+				<div class="mui-card-header">流程细目</div>
+				<div class="mui-card-content">
+					<div class="mui-card-content-inner inner">
+						<span>工作内容</span>
+						<textarea class="form-control mui-table-view-cell" spellcheck="true" name="Content" type="text"></textarea>
+					</div>
+					<div class="mui-card-content-inner inner" id="HopeTime" onclick="Time(this)">
+						<span>期望时间</span>
+						<span class="time" v-text="list.HopeTime"></span>
+					</div>
+				</div>
+				<div class="mui-card-footer">
+					<div class="mui-card-link" style="position: absolute;top: 10px; right: 10px;" onclick="delItem(this)">
+						<a><span class="icon iconfont icon-add">删除</span></a>
+					</div>
+				</div>
+			</div>
+		</div>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript" src="../js/mui.picker.min.js"></script>
+		<script type="text/javascript">
+			mui.init({			beforeback: function() {
+					//获得列表界面的webview
+					var list = plus.webview.getWebviewById("project-tackinginfo");
+					
+					//触发列表界面的自定义事件（renovate）,从而进行数据刷新
+					mui.fire(list, 'renovate',
+					{
+						id:$.getUrlParam("flowid")
+					});
+					//返回true，继续页面关闭逻辑
+					return true;
+
+				}
+			})
+			$.getUrlParam = function(name) {
+				var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+				var r = window.location.search.substr(1).match(reg);
+				if(r != null && r != undefined) return unescape(r[2]);
+				return null;
+			};
+			//人员下拉
+			function Creator(id) {
+				var picker = new mui.PopPicker();
+				var arr = [];
+				// 调用ajax  
+				$.ajax({
+					type: "post",
+					url: appServiceApiUrl+"/API/quRecords.ashx?type=BindCreateUser",
+					data: {},
+					dataType: "json",
+					success: function(data) {
+						for(var i in data) {
+							arr.push({
+								value: data[i].Id,
+								text: data[i].Cname
+							});
+						}
+						picker.setData(arr);
+						picker.pickers[0].setSelectedValue(id, 100);
+					},
+					error: function() {
+						mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+					}
+				})
+				picker.show(function(selectItems) {
+					$("#Current").find("span").html(selectItems[0].text)
+					$("#Current").attr("Creator", selectItems[0].value)
+				})
+			}
+			//优先级下拉
+			function level() {
+				document.activeElement.blur();
+				var Levelpicker = new mui.PopPicker();
+				var arr = [];
+				// 调用ajax  
+				$.ajax({
+					type: "post",
+					url: appServiceApiUrl+"/API/quRecords.ashx?type=BindLevel",
+					data: {},
+					dataType: "json",
+					success: function(data) {
+						for(var i in data) {
+							arr.push({
+								value: data[i].id,
+								text: data[i].text
+							});
+						}
+						Levelpicker.setData(arr);
+					},
+					error: function() {
+						mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+					}
+				})
+				Levelpicker.show(function(selectItems) {
+					$('#level span').html(selectItems[0].text)
+					$('#level').attr("levelId", selectItems[0].value)
+				})
+			}
+			//期望时间
+			function Time(obj) {
+				document.activeElement.blur();
+				var dtPicker = new mui.DtPicker({
+					type: "date", //设置日历初始视图模式 
+					beginDate: new Date(), //设置开始日期 
+					labels: ['年', '月', '日'], //设置默认标签区域提示语 
+				});
+				dtPicker.show(function(e) {
+					$(obj).find("span.time").html(e.toString());
+				})
+			}
+
+			function getDefaultData() {
+				return {
+					list: '',
+				}
+			}
+			var vm = new Vue({
+				el: '.mui-content',
+				data: getDefaultData(),
+				methods: {
+					resetData: function() { //重置数据
+						Object.assign(this.$data, getDefaultData());
+					},
+					addItem: function() {
+						var newitem = $('#newitem').html();
+						$('.mui-content').find(".mui-card").eq(-1).after(newitem);
+					},
+				}
+			});
+
+			function delItem(obj) {
+				obj.parentNode.parentNode.remove();
+			}
+			var num = 0;
+
+			function submit() {
+				document.activeElement.blur();
+				var self = plus.webview.currentWebview();
+				var flowid = self.flowid; //获得参数
+				console.log(flowid)
+				var list = new Array();
+				$('.mui-content div.mui-card').each(function(i) {
+					var Content = $(this).find("textarea[name=Content]").val();
+					//填写了工作内容
+					if(Content && Content.trim().length > 0) {
+						var item = {
+							"Content": Content,
+							"HopeTime": $(this).find("span.time").text(),
+						}
+						list.push(item);
+						num++;
+					}
+				})
+				if(num == 0) {
+					mui.toast("请填写工作内容!");
+					return false;
+				}
+				if($('#Current').attr("Creator") == '00000000-0000-0000-0000-000000000000') {
+					mui.toast("请选择人员");
+					return false;
+				}
+				if($('#level').attr("levelId") == "0") {
+					mui.toast("请选择优先级");
+					return false;
+				}
+				//保存信息
+				$.ajax({
+					url: appServiceApiUrl+"/API/quflowinfo.ashx?type=addnode",
+					type: "post",
+					async: false,
+					cache: false,
+					data: {
+						"UserId": JSON.parse(localStorage.TOKEN_USER).Id,
+						"CurrentUserId": $('#Current').attr("Creator"),
+						"Level": $('#level').attr("levelId"),
+						"List": JSON.stringify(list),
+						"FlowId": flowid,
+					},
+					dataType: "json",
+					success: function(data) {
+						if(data.msg == "0") {
+							mui.toast("保存成功");
+							//关闭当前窗口
+							setTimeout(function() {
+								mui.back();
+							}, 150)
+						} else {
+							mui.toast(data.msg);
+						}
+					},
+					error: function(e) {
+
+					}
+				});
+			}
+		</script>
+	</body>
+
+</html>

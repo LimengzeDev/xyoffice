@@ -1,0 +1,376 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link href="css/mui.min.css" rel="stylesheet" />
+		<style>
+			body {
+				font-family: "微软雅黑";
+				touch-action: none;
+			}
+			*{
+				touch-action: none;
+			}
+			#close {
+				position: absolute;
+				width: 160px;
+				left: 50%;
+				margin-left: -80px;
+				bottom: 15%;
+				padding: 10px;
+				color: #16A3FF;
+				border-color: #16A3FF;
+			}
+			
+			.item-logo {
+				width: 100%;
+				height: 100%;
+				position: relative;
+			}
+		 .mui-hidden{display: block !important;}
+			.mui-slider .mui-slider-group .mui-slider-item img {
+				width: 70%;
+			}
+			
+			.item-logo img {
+				width: 70%;
+				display: block;
+				text-align: center;
+				color: #000;
+				position: absolute;
+				top: 10%;
+				left: 50%;
+				margin-left: -35%;
+			}
+			
+			.animate {
+				font-family: "微软雅黑";
+				position: absolute;
+				left: 0;
+				bottom: 15%;
+				width: 100%;
+				color: #000;
+				display: -moz-box;
+			}
+			
+			.animate h2 {
+				text-align: center;
+				margin-bottom: 20px;
+			}
+			
+			.animate li {
+				width: 50%;
+				height: 30px;
+				line-height: 30px;
+				list-style: none;
+				font-size: 16px;
+				text-align: right;
+			}
+			
+			.animate li:nth-child(3) {
+				text-align: left;
+				float: right;
+			}
+			
+			.animated {
+				/* -webkit-animation-duration: 1s;
+				-webkit-animation-play-state: paused;
+				-webkit-animation-fill-mode: both; */
+			}
+			
+			/* .guide-show .bounceImg {
+				-webkit-animation-duration: 1s;
+				-webkit-animation-play-state: paused;
+				-webkit-animation-fill-mode: both;
+				-webkit-animation-name: bounceInUp;
+				display: block;
+				-webkit-animation-play-state: running;
+				-webkit-animation-delay: 0.8s;
+			}
+			
+			.guide-show .bounceImg2 {
+				-webkit-animation-duration: 1s;
+				-webkit-animation-play-state: paused;
+				-webkit-animation-fill-mode: both;
+				-webkit-animation-name: bounceInRight;
+				display: block;
+				-webkit-animation-play-state: running;
+				-webkit-animation-delay: 0.3s;
+			}
+			
+			.guide-show .bounceImg3 {
+				-webkit-animation-duration: 1s;
+				-webkit-animation-play-state: paused;
+				-webkit-animation-fill-mode: both;
+				-webkit-animation-name: bounceInDown;
+				display: block;
+				-webkit-animation-play-state: running;
+				-webkit-animation-delay: 0.3s;
+			}
+			
+			.guide-show .bounceBtn {
+				-webkit-animation-duration: 1s;
+				-webkit-animation-play-state: paused;
+				-webkit-animation-fill-mode: both;
+				-webkit-animation-name: bounceInUp;
+				display: block;
+				-webkit-animation-play-state: running;
+				-webkit-animation-delay: 1.5s;
+			} */
+			/* 			
+			.guide-show .bounceInUp {
+				-webkit-animation-name: bounceInUp;
+				-webkit-animation-play-state: running;
+				-webkit-animation-delay: 1.5s;
+				display: block;
+			}
+			
+			.guide-show .bounceInDown {
+				-webkit-animation-name: bounceInDown;
+				-webkit-animation-play-state: running;
+				-webkit-animation-delay: 1.5s;
+				display: block;
+			}
+			
+			.guide-show .bounceInLeft {
+				-webkit-animation-name: bounceInLeft;
+				display: block;
+				-webkit-animation-play-state: running;
+				-webkit-animation-delay: 0.5s;
+			}
+			
+			.guide-show .bounceInRight {
+				-webkit-animation-name: bounceInRight;
+				display: block;
+				-webkit-animation-play-state: running;
+				-webkit-animation-delay: 1s;
+			}
+			
+			@-webkit-keyframes bounceInUp {
+				0%,
+				60%,
+				75%,
+				90%,
+				100% {
+					-webkit-animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+					animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+				}
+				0% {
+					opacity: 0;
+					-webkit-transform: translate3d(0, 3000px, 0);
+					transform: translate3d(0, 3000px, 0);
+				}
+				60% {
+					opacity: 1;
+					-webkit-transform: translate3d(0, -25px, 0);
+					transform: translate3d(0, -25px, 0);
+				}
+				75% {
+					-webkit-transform: translate3d(0, 5px, 0);
+					transform: translate3d(0, 5px, 0);
+				}
+				90% {
+					-webkit-transform: translate3d(0, 3px, 0);
+					transform: translate3d(0, 3px, 0);
+				}
+				100% {
+					-webkit-transform: none;
+					transform: none;
+				}
+			}
+			
+			@-webkit-keyframes bounceInDown {
+				0%,
+				60%,
+				75%,
+				90%,
+				100% {
+					-webkit-animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+					animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+				}
+				0% {
+					opacity: 0;
+					-webkit-transform: translate3d(0, -3000px, 0);
+					transform: translate3d(0, -3000px, 0);
+				}
+				60% {
+					opacity: 1;
+					-webkit-transform: translate3d(0, 25px, 0);
+					transform: translate3d(0, 25px, 0);
+				}
+				75% {
+					-webkit-transform: translate3d(0, -5px, 0);
+					transform: translate3d(0, -5px, 0);
+				}
+				90% {
+					-webkit-transform: translate3d(0, 3px, 0);
+					transform: translate3d(0, 3px, 0);
+				}
+				100% {
+					-webkit-transform: none;
+					transform: none;
+				}
+			}
+			
+			@-webkit-keyframes bounceInLeft {
+				0%,
+				60%,
+				75%,
+				90%,
+				100% {
+					-webkit-animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+					animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+				}
+				0% {
+					opacity: 0;
+					-webkit-transform: translate3d(-3000px, 0, 0);
+					transform: translate3d(-3000px, 0, 0);
+				}
+				60% {
+					opacity: 1;
+					-webkit-transform: translate3d(25px, 0, 0);
+					transform: translate3d(25px, 0, 0);
+				}
+				75% {
+					-webkit-transform: translate3d(-10px, 0, 0);
+					transform: translate3d(-10px, 0, 0);
+				}
+				90% {
+					-webkit-transform: translate3d(5px, 0, 0);
+					transform: translate3d(5px, 0, 0);
+				}
+				100% {
+					-webkit-transform: none;
+					transform: none;
+				}
+			}
+			
+			@-webkit-keyframes bounceInRight {
+				0%,
+				60%,
+				75%,
+				90%,
+				100% {
+					-webkit-animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+					animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+				}
+				0% {
+					opacity: 0;
+					-webkit-transform: translate3d(3000px, 0, 0);
+					transform: translate3d(3000px, 0, 0);
+				}
+				60% {
+					opacity: 1;
+					-webkit-transform: translate3d(-25px, 0, 0);
+					transform: translate3d(-25px, 0, 0);
+				}
+				75% {
+					-webkit-transform: translate3d(10px, 0, 0);
+					transform: translate3d(10px, 0, 0);
+				}
+				90% {
+					-webkit-transform: translate3d(-5px, 0, 0);
+					transform: translate3d(-5px, 0, 0);
+				}
+				100% {
+					-webkit-transform: none;
+					transform: none;
+				}
+			} */
+		</style>
+	</head>
+
+	<body>
+		<div id="slider" class="mui-slider mui-fullscreen" style="background-color: #fff;">
+			<div class="mui-slider-group">
+				<!-- 第一张 -->
+				<div class="mui-slider-item">
+					<div class="item-logo guide-showX" style="background-color: #fff">
+						<img class="bounceImg" src="imgs/1.png" />
+						<div class="animate">
+							<h2 class="animated bounceInDown">移动 <span style="color:#16A3FF">办公</span> 更轻松</h2>
+							<li class="animated bounceInLeft" style="text-align: center;width: 80%;">简化办公使用步骤</li>
+							<li class="animated bounceInRight">新型办公方式</li>
+						</div>
+					</div>
+				</div>
+				<!-- 第二张 -->
+				<div class="mui-slider-item">
+					<div id="tips-2" class="item-logo mui-hidden" style="background-color: #fff;">
+						<img class="bounceImg2" src="imgs/2.png" style="top: 15%;" />
+						<div class="animate" style="bottom: 16%;">
+							<h2 class="animated bounceInUp" style="-webkit-animation-delay: 1.3s;">工作 <span style="color:#16A3FF">汇报</span>
+								更省心</h2>
+							<li class="animated bounceInLeft" style="-webkit-animation-delay: 0s;text-align: center;width: 80%;">计划、总结、阶段性成果</li>
+							<li class="animated bounceInRight" style="-webkit-animation-delay: 0.8s;">一目了然、井然有序</li>
+						</div>
+					</div>
+				</div>
+				<!-- 第三张 -->
+				<div class="mui-slider-item">
+					<div id="tips-3" class="item-logo mui-hidden" style="background-color: #fff;">
+						<img class="bounceImg3" src="imgs/3.png" style="top: 25%;" />
+						<div class="animate" style="-webkit-animation-delay: 1.3s;bottom: auto;top: 8%;">
+							<h2 class="animated bounceInRight" style="-webkit-animation-delay: 0.8s;text-align: center;"><span style="color:#16A3FF">“问题”</span>
+								处理更高效</h2>
+							<li class="animated bounceInLeft" style="-webkit-animation-delay: 0s;text-align: center;width: 100%;">问题、流程、项目跟踪、及时解决</li>
+						</div>
+						<div class="animate  bounceBtn" style="-webkit-animation-delay: 1.5s;">
+							<button id="close" class="mui-btn mui-btn-warning mui-btn-outlined">立即体验</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="mui-slider-indicator">
+				<div class="mui-indicator mui-active"></div>
+				<div class="mui-indicator"></div>
+				<div class="mui-indicator"></div>
+			</div>
+		</div>
+		<script src="js/mui.min.js"></script>
+		<script type="text/javascript">
+			mui.init();
+			mui.back = function() {};
+			mui.plusReady(function() {
+				plus.navigator.setFullscreen(true);
+				if (mui.os.ios) {
+					plus.navigator.setFullscreen(true);
+				}
+				plus.navigator.closeSplashscreen();
+
+				//立即体验按钮点击事件
+				document.getElementById("close").addEventListener('tap', function(event) {
+					plus.storage.setItem("lauchFlag", "true");
+					plus.navigator.setFullscreen(false);
+					plus.webview.show("login", "", "", function() {
+						plus.webview.currentWebview().close();
+					});
+					// 				plus.webview.getWebviewById("login").show();
+					// 				setTimeout(function(){
+					// 				plus.webview.currentWebview().close();
+					// 				},500);
+
+				}, false);
+				//图片切换时，触发动画(动画会导致页面一个等待过程，体验不好)
+				// 			document.querySelector('.mui-slider').addEventListener('slide', function(event) {
+				// 				//注意slideNumber是从0开始的；
+				// 				var index = event.detail.slideNumber + 1;
+				// 				if(index == 2 || index == 3) {
+				// 					var item = document.getElementById("tips-" + index);
+				// 					if(item.classList.contains("mui-hidden")) {
+				// 						item.classList.remove("mui-hidden");
+				// 						item.classList.add("guide-show");
+				// 					}
+				// 				}
+				// 			});
+
+			});
+		</script>
+	</body>
+
+</html>

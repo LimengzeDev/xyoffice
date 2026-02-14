@@ -1,0 +1,290 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+    <link href="../css/mui.min.css" rel="stylesheet"/>
+    <style type="text/css">
+			.mui-table-view {
+				/*margin: 20px 15px 0;*/
+				/*box-shadow: 0 1px 6px #ccc;*/
+			}
+
+			.mui-content>.mui-table-view:first-child {
+				margin: 0;
+			}
+
+			.mui-table-view:before,
+			.mui-table-view:after {
+				/*height: 0*/
+			}
+
+			.mui-table-view-cell {
+				border-radius: 3px;
+			}
+
+			ul.logout {
+				margin-top: 15px;
+			}
+
+			.mui-table-view-cell a.logout {
+				text-align: center;
+				color: red;
+				/*background-color: #DD524D;*/
+			}
+
+			.mui-table-view-cell a.logout:not(.mui-btn).mui-active {
+				/*background-color: #CF2D28;*/
+			}
+
+			.mui-pull-right {
+				font-style: normal;
+				color: #999999;
+				margin-right: 25px;
+				font-size: 15px;
+			}
+
+			.version-update {
+				display: none;
+				margin-left: 5px;
+				width: 8px;
+				height: 8px;
+				background-color: red;
+				border-radius: 50%;
+			}
+
+			.progressbarTips {
+				text-align: center;
+			}
+
+    </style>
+</head>
+
+<body>
+<div class="mui-content">
+    <ul class="mui-table-view">
+        <li class="mui-table-view-cell">
+            <a class="mui-navigate-right iconfont icon-jifen"
+               href="http://www.jxncxy.com/index.html" data-wid="jxncxy">公司官网</a>
+        </li>
+        <li class="mui-table-view-cell" id="feedback">
+            <a class="mui-navigate-right iconfont icon-label" href="feedback.html"
+               data-wid="feedback">建议反馈</a>
+        </li>
+        <li class="mui-table-view-cell" id="update">
+            <a class="mui-navigate-right iconfont icon-setting" href="" data-wid="update">检查更新
+                <i class="mui-pull-right update">
+                    <span class="version"></span>
+                    <span class="version-update"></span>
+                </i>
+            </a>
+        </li>
+    </ul>
+    <ul class="mui-table-view logout">
+        <li class="mui-table-view-cell">
+            <a id="logout" class="logout">退出登录</a>
+        </li>
+    </ul>
+    <div id="progressbar" style="height: 10px;"></div>
+    <div id="progressbarTips" class="progressbarTips"></div>
+</div>
+<script type="text/javascript" src="../js/app.js"></script>
+<script src="../js/mui.min.js"></script>
+<script src="../js/zepto-1.2.js"></script>
+<script type="text/javascript">
+			mui.init({
+				swipeBack: true
+			});
+
+			var _clientVer; //app版本号
+			mui.plusReady(function() {
+				if (localStorage.getItem("TOKEN_CANUPDATE") == "1") {
+					$(".version-update").css("display", "inline-block");
+				}
+				//app版本号
+				_clientVer = plus.runtime.version;
+				$(".version").html("V" + _clientVer);
+			})
+
+			//	点击事件
+			mui('#feedback').on('tap', 'a', function() {
+				var href = this.getAttribute('href');
+
+				//非plus环境，直接走href跳转
+				if (!mui.os.plus) {
+					location.href = href;
+					return;
+				}
+
+				var id = this.getAttribute("data-wid");
+				if (!id) {
+					id = href;
+				}
+
+				if (href && ~href.indexOf('.html')) {
+
+					//打开窗口的相关参数
+					var options = {
+						styles: {
+							popGesture: "close",
+							bouncez: "vertical"
+						},
+						extras: {}
+					};
+
+					options.styles.titleNView = {
+						autoBackButton: true,
+						backgroundColor: '#16A2FF',
+						titleText: this.innerHTML.trim(),
+						titleColor: '#fff',
+						buttons: [{
+							text: '发送',
+							float: 'right',
+							fontSize: '16px',
+							onclick: function() {
+								var records_edit = plus.webview.getWebviewById(id);
+								mui.fire(records_edit, 'add');
+
+							}
+						}]
+					};
+
+					//有原生标题的情况下，就不需要waiting框了
+					options.waiting = {
+						autoShow: false
+					}
+
+					//打开新窗口
+					mui.openWindow(href, id, options);
+				}
+			});
+
+			//检查更新
+			mui('#update').on('tap', 'a', function() {
+				plus.nativeUI.showWaiting("检查更新……");
+				var _server = appServiceApiUrl + "/API/update.ashx"; //获取升级描述文件服务器地址
+				var _client = "Android";
+				if (mui.os.ios)
+					_client = "IOS";
+
+				var _data = {
+					"action": "check",
+					"appid": plus.runtime.appid,
+					"version": _clientVer,
+					"client": _client
+				};
+
+				console.log(JSON.stringify(_data));
+				$.getJSON(_server, _data, function(data) {
+					//console.log(JSON.stringify(data));
+					if (data.code) {
+						//更新内容html格式在alter中要转换,空格和换行
+						plus.ui.confirm(data.note.replace(/<br\/>/g, "\r\n").replace(/&nbsp;/g, " "), function(e) {
+							if (e.index == 0) {
+								if (_client == "Android") {
+									openFloat(data.url);
+								} else if (_client == "IOS") {
+									//上新APPStore下载地址
+									plus.runtime.openURL("");
+								}
+							}
+						}, "发现新版本：" + data.version, ["立即更新", "下次再说"]);
+					} else {
+						mui.toast(data.msg);
+					}
+					plus.nativeUI.closeWaiting();
+				});
+
+			});
+
+
+			// 创建悬浮窗口
+			var floatw = null;
+
+			function openFloat(url) {
+				if (floatw) {
+					return;
+				} // 避免打开多个 
+				floatw = plus.webview.create('../update-progressbar.html', 'float', {
+					width: '85%',
+					height: '235px',
+					margin: 'auto',
+					background: 'rgba(0,0,0,0.7)',
+					scrollIndicator: 'none', //窗口不显示滚动条
+					scalable: false, //窗口不可缩放
+					popGesture: 'none', //窗口无侧滑返回功能
+				}, {
+					url: url
+				});
+				floatw.addEventListener('loaded', function() {
+					floatw.show('fade-in', 300);
+					floatw = null;
+				}, false);
+			}
+
+
+			//退出
+			document.getElementById("logout").addEventListener('tap', function() {
+				plus.nativeUI.confirm("确认要退出吗？", function(e) {
+					if (e.index == 0) {
+						plus.nativeUI.showWaiting("正在处理…");
+						// 调用ajax
+						$.ajax({
+							type: "post",
+							url: appServiceApiUrl + '/API/login.ashx?action=logout',
+							data: {
+								"UserId": JSON.parse(localStorage.TOKEN_USER).Id
+							},
+							async: true,
+							dataType: "json",
+							beforeSend: function() {
+
+							},
+							complete: function() {
+								plus.nativeUI.closeWaiting();
+							},
+							success: function(data) {
+								if (data.code == "ok") {
+									//todo:清除消息服务中用户的clientId
+									//删除localstorage
+									localStorage.clear();
+									//清除消息脚标
+									plus.push.clear();
+									//关闭当前页
+									plus.webview.currentWebview().close();
+									//转到登录页
+									plus.webview.open('../login.html', 'login', {}, 'none', 200);
+								} else {
+									mui.toast(data.msg);
+								}
+
+							},
+							error: function() {
+								mui.alert("网络连接失败，请重新尝试一下", "错误", "确定", null);
+							}
+						})
+					}
+				}, {
+					"buttons": ["退出", "取消"]
+				});
+			})
+
+			//处理点击事件，需要打开系统浏览器
+			mui('body').on('tap', 'a', function(e) {
+				var href = this.getAttribute('href');
+				if (href) {
+					if (window.plus) {
+						plus.runtime.openURL(href);
+					} else {
+						location.href = href;
+					}
+				}
+			});
+
+</script>
+</body>
+
+</html>

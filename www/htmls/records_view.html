@@ -1,0 +1,207 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<style>
+			.top {
+				border-bottom: 1px solid #CCCCCC;
+			}
+			
+			.inner {
+				border: 1px solid #CCCCCC;
+			}
+			
+			.wenti img {
+				width: 50% !important;
+			}
+			.mui-content p{
+				margin-bottom: 0;
+				
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content" style="background-color: #F7F7F7;">
+			<div class="mui-card-content">
+				<div class="mui-card-content-inner">
+					{{list.Title}}
+					<p class="mui-ellipsis">{{list.CreateName}}&nbsp;&nbsp; {{list.CreateTime}}</p>
+				</div>
+			</div>
+			<div class="mui-card">
+				<div class="mui-card-footer">
+					所属项目：
+					<p v-text="list.ProjectName"></p>
+				</div>
+			</div>
+			<div class="mui-card">
+				<div class="mui-card-footer">
+					 问题类型：
+					<p v-text="list.Typetext"></p>
+					优先级：
+					<p v-text="list.leveltext"></p>
+				</div>
+			</div>
+			<div class="mui-card">
+				<div class="mui-card-footer">
+					 期望完成时间：
+					<p v-text="list.HopeTime"></p>
+				</div>
+				<div class="mui-card-footer">
+					预计完成时间：
+					<p v-text="list.PlanTime"></p>
+				</div>
+				<div class="mui-card-footer">
+					实际完成时间:
+					<p v-text="list.ActualTime"></p>
+				</div>
+			</div>
+			<div class="mui-card">
+				<div class="mui-card-footer">
+					 <div style="min-width: 70px;">问题描述：</div>
+					<div v-html="list.Content" class="wenti" style="padding-top: 10px;">
+					</div>
+				</div>
+			</div>
+			<div class="mui-card">
+				<div class="mui-card-footer">
+					 问题状态：
+					<p v-text="list.Statustext"></p>
+					当前处理人：
+					<p v-text="list.CurrentName"></p>
+				</div>
+			</div>
+			<div class="mui-card">
+				<div class="mui-card-footer">
+					 完成描述：
+					<div v-html="list.Describe" class="wenti" style="padding-top: 10px;">
+					</div>
+				</div>
+			</div>
+
+			<!--<div class="mui-card-content">
+				<div class="mui-card-content-inner inner">
+					{{list.ProjectName}} <br />{{list.Typetext}}&nbsp;&nbsp; 优先级：{{list.leveltext}}&nbsp;&nbsp;
+				</div>
+			</div>
+			<div class="mui-card-content">
+				<div class="mui-card-content-inner top">
+					期望完成时间：{{formatDate(list.HopeTime)}}<br /> 预计完成时间：{{formatDate(list.PlanTime)}}
+					<br /> 实际完成时间：{{formatDate(list.ActualTime)}}
+				</div>
+			</div>-->
+			<!--<div class="mui-card-content">
+				<div class="mui-card-content-inner">
+					问题描述：
+
+					<div v-html="list.Content" class="wenti" style="padding-top: 10px;">
+					</div>
+				</div>
+			</div>
+			<div class="mui-card-content">
+				<div class="mui-card-content-inner inner">
+					问题状态：{{list.Statustext}} <br /> 当前处理人：{{list.CurrentName}}&nbsp;&nbsp;
+				</div>
+			</div>-->
+			<!--<div class="mui-card-content">
+				<div class="mui-card-content-inner">
+					完成描述：
+
+					<div v-html="list.Describe" class="wenti" style="padding-top: 10px;">
+					</div>
+				</div>
+			</div>-->
+		</div>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript">
+			mui.init()
+$.getUrlParam = function (name) {
+                        var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+                        var r = window.location.search.substr(1).match(reg);
+                        if (r != null && r != undefined) return unescape(r[2]);
+                        return null;
+                    };
+              
+			function getDefaultData() {
+				return {
+					list: '',
+					id: $.getUrlParam("Id"),
+				}
+			}
+			
+			var vm = new Vue({
+				el: '.mui-content',
+				data: getDefaultData(),
+				methods: {
+					resetData: function() { //重置数据
+						Object.assign(this.$data, getDefaultData());
+					},
+					getlist:function(){
+						$.ajax({
+                                type: 'get',
+                                url: appServiceApiUrl+'/api/quRecords.ashx?type=GetquRecordInfo',
+                                data: {
+                                    id: vm.id
+                                },
+                                dataType: 'json',
+                                success: function (result) {
+                                    if (result.dt != null) {
+                                        vm.list = result.dt[0];
+                                    }
+                                }
+                            })
+					}
+				},
+				beforeCreate:function(){
+					 this.$nextTick(function () {
+                            this.getlist();
+                        })
+				}
+			});
+
+			//监听自定义事件，获取详情
+			document.addEventListener('records_view', function(event) {
+				var id = event.detail.list.Id;
+				if(!id) {
+					return;
+				}
+				//前页传入的数据，直接渲染，无需等待ajax请求详情后
+				vm.list = event.detail.list
+				console.log(JSON.stringify(vm.list));
+			});
+
+			//窗口隐藏时，重置页面数据
+			mui.plusReady(function() {
+				var self = plus.webview.currentWebview();
+				self.addEventListener("hide", function(e) {
+					window.scrollTo(0, 0);
+					vm.resetData();
+				}, false);
+			})
+			
+			//更改已读状态
+					$.ajax({
+					type: 'post',
+					url: appServiceApiUrl+'/api/auditmsg.ashx?action=readmsg',
+					data: {
+						"UserId": JSON.parse(localStorage.TOKEN_USER).Id,
+						"recivemsgId":$.getUrlParam("recivemsgId"),
+					},
+					dataType: 'json',
+					success: function(result) {
+						
+					},
+					error:function(){}
+					})
+		</script>
+	</body>
+
+</html>

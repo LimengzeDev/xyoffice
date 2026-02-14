@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link href="../css/iconfont.css" />
+		<style>
+			.mui-bar {
+				background-color: #FFFFFF;
+			}
+			
+			.mui-table-view label {
+				width: 40%;
+			}
+			
+			.mui-content dd {
+				margin-left: 0px;
+				padding-left: 15px;
+				height: 34px;
+				line-height: 34px;
+				border-bottom: 1px solid #f4f5f9;
+			}
+			
+			.mui-row label {
+				font-weight: normal;
+				color: #888;
+				width: 25%;
+				margin-bottom: 0;
+				display: inline-block;
+			}
+			
+			.list-data {
+				margin-top: 10px;
+				border: none;
+				background-color: white;
+			}
+			
+			.list-data dl {
+				margin: 0;
+				border-bottom: 10px solid #EFEFF4;
+			}
+			
+			.qutitle {
+				width: 75%;
+			}
+			
+			.footer {
+				height: 50px;
+				position: fixed;
+				top: 2px;
+				z-index: 999;
+				text-align: center;
+				display: none;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div>
+			<div class="mui-content">
+				<!--下拉刷新容器-->
+				<div id="pullrefresh" class="mui-content mui-scroll-wrapper">
+					<div class="mui-scroll">
+						<!--数据列表-->
+						<div class="mui-row list-data" id="qurecord">
+							<dl v-for="list in companylist">
+								<dd>
+									<a class="view" @tap="view(list)">
+										<span class="qutitle mui-block mui-ellipsis" v-html="list.Title"></span>
+									</a>
+									<a class="mui-icon mui-pull-right mui-icon-compose" style="padding-right: 10px;font-size: 30px;" @tap="edit(list)">
+									</a>
+								</dd>
+								<div  @tap="view(list)">
+								<dd>
+									<label>状态</label>
+									<span class="qustatus" v-text="list.Statustext"></span>
+								</dd>
+								<dd>
+									<label>优先级</label>
+									<span class="qulevel" v-text="list.leveltext"></span>
+								</dd>
+								<dd>
+									<label>提交人</label>
+									<span class="qucreator" v-text="list.CreateName"></span>
+								</dd>
+								<dd>
+									<label>提交时间</label>
+									<span class="qucreatTime" v-text="list.CreateTime"></span>
+								</dd>
+								<dd>
+									<label>完成时间</label>
+									<span class="qucompleteTime" v-text="list.ActualTime"></span>
+								</dd>
+								<dd>
+									<label>当前处理人</label>
+									<span class="qulastuser" v-text="list.CurrentName"></span>
+								</dd>
+</div>
+							</dl>
+						</div>
+
+					</div>
+				</div>
+
+			</div>
+			<div class="mui-col-sm-12 mui-col-xs-12 footer">
+				<p> 暂无数据</p>
+			</div>
+		</div>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript">
+			mui.init({
+				pullRefresh: {
+					container: '#pullrefresh',
+					down: { //下拉刷新
+						style: 'circle',
+						auto:true,
+						callback: pulldownRefresh1
+					},
+					up: { //上拉加载
+						//auto:true,//可选,默认false.自动上拉加载一次
+						contentrefresh: '正在加载...',
+						contentnomore: '没有更多数据了', //可选，请求完毕若没有更多数据时显示的提醒内容；
+						callback: pullupRefresh
+					}
+				}
+			})
+			var titleNView = { //详情页原生导航配置
+				backgroundColor: '#16A2FF', //导航栏背景色
+				titleText: '问题详情', //导航栏标题
+				titleColor: '#FFFFFF', //文字颜色
+				//				type: 'transparent', //透明渐变样式
+				autoBackButton: true, //自动绘制返回箭头
+				splitLine: { //底部分割线
+					color: '#cccccc'
+				}
+			}
+			var titleNView1 = { //详情页原生导航配置
+				backgroundColor: '#16A2FF', //导航栏背景色
+				titleText: '编辑详情', //导航栏标题
+				titleColor: '#FFFFFF', //文字颜色
+				//				type: 'transparent', //透明渐变样式
+				autoBackButton: true, //自动绘制返回箭头
+				splitLine: { //底部分割线
+					color: '#cccccc'
+				},
+			}
+			mui.plusReady(function() {
+				webview_detail = mui.preload({
+					url: "records_view.html",
+					id: "records_view", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": titleNView
+					},
+				});
+				webview_myfix = mui.openWindow({
+					url: "myrecords_fix.html",
+					id: "myrecords_fix", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": titleNView1
+					},
+					show: {
+						autoShow: false,
+					}
+				});
+				plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+			})
+			var vmq = new Vue({ //此处采用vue.js
+				el: '#pullrefresh',
+				data: {
+					companylist: '',
+				},
+				methods: {
+					view: function(list) {
+						//触发子窗口变更详情
+						mui.fire(webview_detail, 'records_view', {
+							list: list,
+
+						});
+						//更改详情页原生导航条信息
+						//				 titleNView.titleText=list.Title;
+
+						setTimeout(function() {
+							webview_detail.show("slide-in-right", 300);
+						}, 150);
+					},
+					edit: function(list) {
+						//触发子窗口变更详情
+						//判断是否可以编辑
+						//						console.log(JSON.stringify(list));
+						if(list.edit == "True" || list.myfix == "True") {
+							mui.fire(webview_myfix, 'myrecords_fix', {
+								list: list,
+
+							});
+							setTimeout(function() {
+								webview_myfix.show("slide-in-right", 300);
+							}, 150);
+						} else {
+							mui.toast("问题已处理完成！")
+						}
+					},
+					
+				},
+				mounted: function() {
+					pulldownRefresh();
+				}
+			});
+
+			var where="";
+
+			function pulldownRefresh1() {
+				setTimeout(function() {
+					count = 1; //刷新并显示第一页
+					data = {
+						//...,
+						page: count
+					};
+					type = 1; //代表下拉刷新
+					toList(data, type); //具体取数据的方法
+				}, 100);
+			}
+
+			function pulldownRefresh() {
+					var url = appServiceApiUrl+'/API/quRecords.ashx?type=GetquRecordByMe';
+					mui.ajax(url, {
+						data: {
+							"page": 1,
+							"where": where,
+							"userId": JSON.parse(localStorage.TOKEN_USER).Id,
+						},
+						dataType: 'json',
+						type: 'POST',
+						timeout: 10000,
+						success: function(result) {
+							vmq.companylist = result.dt;
+						},
+						error: function(result) {
+							mui.toast('网络异常,请稍候再试');
+						}
+					})
+			}
+			var count = 1;
+
+			function pullupRefresh() {
+				setTimeout(function() {
+					count++; //翻下一页
+					data = {
+						//...,
+						page: count
+					};
+					type = 2; //代表上拉加载
+
+					toList(data, type); //具体取数据的方法
+				}, 100);
+			}
+
+			function toList(data, type) {
+//				plus.nativeUI.showWaiting("等待中....", {
+//					padlock: true
+//				}); //数据出来前显示等待加载框
+				var url = appServiceApiUrl+'/API/quRecords.ashx?type=GetquRecordByMe';
+				mui.ajax(url, {
+					data: {
+						"page": data.page,
+						"where": where,
+						"userId": JSON.parse(localStorage.TOKEN_USER).Id,
+					},
+					dataType: 'json',
+					type: 'POST',
+					timeout: 10000,
+					success: function(result) {
+						for(var i in result.dt) {
+							//							var arr = new Array();
+							//							for(var item in result.dt[i]) {
+							//								arr[item] = result.dt[i][item];
+							//							}
+							if(type == 1) { //上拉刷新
+								/*下面这句很关键！*/
+								mui('#pullrefresh').pullRefresh().refresh(true); //有重新触发上拉加载的需求（比如当前类别已无更多数据，但切换到另外一个类别后，应支持继续上拉加载）
+								vmq.companylist = result.dt;
+								plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+								mui.currentWebview.show(); //显示当前页面           
+							}
+							if(type == 2) { //下拉加载
+								vmq.companylist.push(result.dt[i]);
+								plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+								mui.currentWebview.show(); //显示当前页面
+							}
+						}
+
+						mui('#pullrefresh').pullRefresh().endPulldownToRefresh(); //结束下拉刷新
+						/*结束上拉加载，并根据情况切换“下拉显示更多数据”，以及“没有更多数据了”。执行endPullupToRefresh()方法，结束转雪花进度条的“正在加载...”过程,若还有更多数据，则传入false; 否则传入true，之后滚动条滚动到底时*/
+
+						if(result.totalPages > data.page) {
+							mui('#pullrefresh').pullRefresh().endPullupToRefresh(false);
+						} else {
+							mui('#pullrefresh').pullRefresh().endPullupToRefresh(true);
+						}
+						if(result.dt.length == 0){ $('.footer').show() }
+						plus.nativeUI.closeWaiting();
+						mui.currentWebview.show(); //显示当前页面
+						if(result.totalPages == 1 && count == 1) {
+//							alert(data.errormessage);
+							plus.nativeUI.closeWaiting();
+							mui.currentWebview.show(); //显示当前页面
+						}
+					},
+					error: function(xhr, type, errerThrown) {
+						mui.toast('网络异常,请稍候再试');
+						plus.nativeUI.closeWaiting();
+						mui('#pullrefresh').pullRefresh().endPullupToRefresh(true);
+					}
+				});
+			};
+
+			window.addEventListener('myadd', function(event) {
+				mui.openWindow({
+					url: "myrecords_fix.html",
+					id: "myrecords_fix", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": titleNView1
+					},
+				})
+
+			})
+			window.addEventListener('serach', function(event) {
+				mui.openWindow({
+					url: "myqurecords-serach.html",
+					id: "myqurecords-serach", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": { //详情页原生导航配置
+				backgroundColor: '#16A2FF', //导航栏背景色
+				titleText: '筛选', //导航栏标题
+				titleColor: '#FFFFFF', //文字颜色
+				//				type: 'transparent', //透明渐变样式
+				autoBackButton: true, //自动绘制返回箭头
+				splitLine: { //底部分割线
+					color: '#cccccc'
+				},
+				buttons: [{
+					text: '搜索',
+					float: 'right',
+					fontSize: '16px',
+					onclick: function() {
+						var qurecords = plus.webview.getWebviewById('myqurecords-serach');
+
+						mui.fire(qurecords, 'check');
+
+					}
+				}],
+			}
+					},
+				})
+
+			})
+			  window.addEventListener("setwhere", function(e) {
+               where = JSON.parse(e.detail.where);
+               vmq.companylist ='';
+              toList({page: 1}, 1);
+               $('.footer').hide(); 
+              plus.nativeUI.closeWaiting();
+            });
+			//监听返回刷新
+			window.addEventListener('renovate', function(e) { //执行刷新
+				location.reload();
+			});
+		</script>
+	</body>
+
+</html>

@@ -1,0 +1,889 @@
+<!doctype html>
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link href="../css/iconfont.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/mui.picker.min.css" />
+	</head>
+	<style>
+		.mui-scroll {
+				padding-bottom: 66px;
+			}
+		.textare {
+			display: block;
+			height: 10px;
+			width: 100%;
+			border: none !important;
+			border-radius: 0 !important;
+			font-size: 15px;
+			font-family: inherit;
+			font-weight: 300;
+			padding: 0;
+			padding-left: 15px;
+			background-color: transparent;
+			box-shadow: none;
+			margin: 0 !important;
+			padding: 0 !important;
+			margin-top: 10px !important;
+			overflow: hidden;
+		}
+		
+		.workItem {
+			padding: 10px 15px;
+			background: white;
+		}
+		
+		.Summary {
+			margin-top: 5px;
+		}
+		
+		.addStyle {
+			color: #288EFE;
+			text-align: center;
+			margin-bottom: 10px;
+		}
+		
+		.icon-add {
+			font-size: large;
+		}
+		
+		.hins {
+			font-size: 14px;
+			padding: 12px 20px 5px 20px;
+			background: #EFEFF4;
+			border-bottom: none;
+			margin-bottom: 0px;
+		}
+		
+		.hins span:first-child {
+			color: green;
+		}
+		
+		.hins span:last-child {
+			float: right;
+			color: #288EFE;
+		}
+		
+		.time-view,
+		.type-view {
+			padding: 10px 15px;
+			border-bottom: 1px solid #DADADD;
+		}
+		
+		.view-cell {
+			float: right;
+			font-size: 15px;
+			color: gray;
+		}
+		
+		.addmP {
+			padding: 8px;
+			background: #288EFE;
+			margin-top: 5px;
+			color: white;
+			position: fixed;
+			bottom: 0;
+			width: 100%;
+			text-align: center;
+		}
+		
+		#qcontentImgs img {
+			width: 70px;
+			height: 100px;
+		}
+		
+		#qcontentImgs div {
+			margin-left: 10px;
+			float: left;
+			position: relative;
+		}
+		/*.qcontentImgs {
+			margin-top: 20px;
+			height: auto;
+			min-height: 0px;
+			overflow: auto;
+		}*/
+		
+		.del {
+			position: absolute;
+			top: 1px;
+			right: 1px;
+		}
+		
+		.add_item {
+			position: relative;
+			background-color: #fff;
+		}
+		
+		.isPlanStyle {
+			padding: 6px 15px 16px 15px;
+			background: white;
+		}
+		/*附件*/
+		
+		.upload1 {
+			position: absolute;
+			right: 0;
+			top: 0;
+			opacity: 0;
+		}
+		
+		#qcontentImgs {
+			overflow: hidden;
+			/*margin: 16px 0;*/
+		}
+		
+		.fileStyle {
+			padding: 8px 16px;
+		}
+		.submit {
+				padding: 10px;
+				height: 50px;
+				border-radius:unset;
+			}
+			
+			.foot {
+				height: 50px;
+				position: fixed;
+				bottom: 0px;
+				width: 100%;
+				z-index: 999;
+			}
+			.mui-content {
+				padding-bottom: 50px;
+			}
+			.realtime {
+				background-color: #FFFFFF;
+				font-size: 16px;
+				color: #797979;
+				padding: 5px 0;
+				line-height: 40px;
+				margin:7px 0;
+			}
+			
+			.mui-switch:before{
+			content:'草稿'
+			}
+			.mui-switch.mui-active:before
+			{
+				content:'提交'
+			}
+	</style>
+
+	<body>
+		<div class="mui-content">
+			<div class="mui-scroll-wrapper">
+				<div class="mui-scroll">
+			<div id="addContent">
+				<!--<div id="hins" class="hins">
+					<span>{{hins}}</span>
+					<span>默认保存为草稿</span>
+				</div>-->
+				<div class="mui-row">
+						<div class="mui-col-sm-12 mui-col-xs-12 realtime">
+							<div class="realtime-left mui-text-center">月份：
+								<i class="mui-col-sm-2 mui-col-xs-2 mui-icon iconfont icon-arrowleft" v-on:tap="beforemonth()"></i>
+								<span class="mui-text-right dailydate" v-on:tap="time()" v-text="Time()"></span>
+								<i class="mui-col-sm-2 mui-col-xs-2 mui-icon iconfont icon-arrowright" v-if="overtoday ==0"  v-on:tap="aftermonth()"></i>
+							</div>
+						</div>
+				</div>
+				<div v-show="monthPItem !=''" v-for="mpItem in monthPItem" class="mui-table-view">
+					<div class="hins">
+						<span>新增</span>
+						<span class="delItem">删除</span>
+					</div>
+					<div class="type-view">
+						类型
+						<div class="view-cell" name="Level" v-html="getLevel(mpItem.Level)">
+							<!--请选择 <i class="iconfont icon-arrowright"></i>-->
+						</div>
+					</div>
+					<div class="time-view StartTime">
+						预计开始时间
+						<div class="view-cell" name="StartTime" v-html="timeFormat(mpItem.StartTime)">
+							<!--请选择 <i class="iconfont icon-arrowright"></i>-->
+						</div>
+					</div>
+					<div class="time-view EndTime">
+						预计结束时间
+						<div class="view-cell" name="EndTime" v-html="timeFormat(mpItem.EndTime)">
+							<!--请选择 <i class="iconfont icon-arrowright"></i>-->
+						</div>
+					</div>
+					<div class="workItem Summary">
+						<span>工作细目</span>
+						<textarea class="textare" name="Content" rows="" cols="" v-html="mpItem.Content"></textarea>
+					</div>
+					<div class="workItem Summary">
+						<span>资源申请</span>
+						<textarea class="textare" rows="" cols="" name="Resource" v-html="mpItem.Resource"></textarea>
+					</div>
+					<div class="workItem Summary">
+						<span>备注</span>
+						<textarea class="textare" rows="" cols="" name="Summary" v-html="mpItem.Summary"></textarea>
+					</div>
+				</div>
+				<div v-show="monthPItem ==''" class="mui-table-view">
+					<div class="type-view">
+						类型
+						<div class="view-cell" name="Level">
+							重点
+							<!--请选择 <i class="iconfont icon-arrowright"></i>-->
+						</div>
+					</div>
+					<div class="time-view StartTime">
+						预计开始时间
+						<div class="view-cell" name="StartTime">
+							<!--请选择 <i class="iconfont icon-arrowright"></i>-->
+						</div>
+					</div>
+					<div class="time-view EndTime">
+						预计结束时间
+						<div class="view-cell" name="EndTime">
+							<!--请选择 <i class="iconfont icon-arrowright"></i>-->
+						</div>
+					</div>
+					<div class="workItem Summary">
+						<span>工作细目</span>
+						<textarea class="textare" name="Content" rows="" cols=""></textarea>
+					</div>
+					<div class="workItem Summary">
+						<span>资源申请</span>
+						<textarea class="textare" rows="" cols="" name="Resource"></textarea>
+					</div>
+					<div class="workItem Summary">
+						<span>备注</span>
+						<textarea class="textare" rows="" cols="" name="Summary"></textarea>
+					</div>
+				</div>
+			</div>
+			<!--<div @click="addItem()" class="workItem Summary addStyle">
+				<i class="iconfont icon-add"></i>&nbsp;<span>增加细目</span>
+			</div>-->
+			<div class="isPlanStyle">
+				<span>草稿/提交：</span>
+				<div id="copy" class="mui-switch mui-active " style="float: right;">
+					<div class="mui-switch-handle"></div>
+				</div>
+			</div>
+			<div>
+				<ul class="mui-table-view">
+					<li class="mui-table-view-cell">
+						<input type='file' id="fileId" name="fileId" runat="server" class="upload1 change" multiple />
+						<span>附件:</span><span class="iconfont icon-fujian mui-pull-right"></span>
+					</li>
+					<li class="mui-table-view-cell" id="qcontentImgs">
+					</li>
+				</ul>
+			</div>
+			</div>
+			</div>
+			<div class="mui-row foot">
+			<button type="button" id="btnsubmit" class=" mui-col-xs-6 mui-col-sm-6 mui-btn mui-btn-yellow submit" style="border-right: 0.5px solid;" @click="addItem()">新增细目</button>
+			<button type="button" class="mui-col-xs-6 mui-col-sm-6 mui-btn mui-btn-primary submit" style="border-left: 0.5px solid;" onclick="submit()">提  交</button>
+		</div>
+
+			<!--添加元素-->
+			<div id="addItem" style="display: none; margin-top: 2px;">
+				<div class="mui-table-view">
+					<div class="hins">
+						<span>新增</span>
+						<span class="delItem">删除</span>
+					</div>
+					<div class="add_item">
+						<div class="type-view">
+							类型
+							<div class="view-cell" name="Level">
+								重点
+								<!--请选择 <i class="iconfont icon-arrowright"></i>-->
+							</div>
+						</div>
+						<div class="time-view StartTime">
+							预计开始时间
+							<div class="view-cell" name="StartTime">
+								<!--请选择 <i class="iconfont icon-arrowright"></i>-->
+							</div>
+						</div>
+						<div class="time-view EndTime">
+							预计结束时间
+							<div class="view-cell" name="EndTime">
+								<!--请选择 <i class="iconfont icon-arrowright"></i>-->
+							</div>
+						</div>
+						<div class="workItem">
+							<span>工作细目</span>
+							<textarea class="textare" rows="" cols="" name="Content"></textarea>
+						</div>
+						<div class="workItem Summary">
+							<span>资源申请</span>
+							<textarea class="textare" rows="" cols="" name="Resource"></textarea>
+						</div>
+						<div class="workItem Summary">
+							<span>备注</span>
+							<textarea class="textare" rows="" cols="" name="Summary"></textarea>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<input type="hidden" id="hidval-fileId" />
+		
+	</body>
+	<script type="text/javascript" src="../js/app.js" ></script>
+	<script src="../js/mui.min.js"></script>
+	<script type="text/javascript" src="../js/vue.min.js"></script>
+	<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+	<script type="text/javascript" src="../js/mui.picker.min.js"></script>
+	<script type="text/javascript">
+		var date = new Date();
+		mui.init({
+			beforeback: function() {
+				///获得列表界面的webview
+				var list = plus.webview.getWebviewById("My_MonthPlan");
+				//触发列表界面的自定义事件（refresh）,从而进行数据刷新
+				mui.fire(list, 'refresh');
+				//返回true，继续页面关闭逻辑
+				return true;
+			}
+		});
+		//		var flag = true;
+		mui.plusReady(function() {
+			//alert(vm.startMonth);
+			$.getJSON(appServiceApiUrl+"/API/Monthplan.ashx?type=monthDraft", {
+					"UserId": vm.UserId,
+					"BeginDate": timeFormat(vm.startMonth),
+					"EndDate": timeFormat(vm.endMonth),
+				},
+				function(data) {
+					//alert(data);
+					if(data != null) {
+						if(data.msg == "0" || data.msg == "1") { //没草稿
+							if(data.msg == "1") {
+								var currentMonth = date.getMonth();
+								var nextMonth = ++currentMonth;
+//								vm.startMonth = new Date(date.getFullYear(), currentMonth, 1);
+//								vm.endMonth = getEndMonth(vm.startMonth);
+								vm.startMonth = getStartMonth(new Date());
+								vm.endMonth = getEndMonth(new Date());
+							}
+							vm.hins = timeFormat(vm.endMonth).substring(0, 7) + "月计划";
+//							console.log(vm.startMonth);
+//							console.log(vm.startMonth);
+						} else { //有草稿
+							vm.monthPItem = data.DraftItem;
+							//alert(vm.monthPFile.length);
+							var flieId = "";
+							var fileName = "";
+							var filepath = "";
+							var Attachment = "";
+							//显示图片
+							for(var i = 0; i < data.monthPfile.length; i++) {
+								Attachment = data.monthPfile[i].Attachment;
+								flieId = data.monthPfile[i].Id;
+								fileName = Attachment.substring(Attachment.lastIndexOf('/') + 1, Attachment.length);
+								filepath = fileName.substring(fileName.lastIndexOf('.') + 1, fileName.length);
+								if(filepath == 'jpg' || filepath == 'gif' || filepath == 'png' || filepath == 'jpeg') {
+									$('#qcontentImgs').append("<div class='imgBOx'><i id='" + flieId + "' class='icon iconfont icon-close del' onclick='del(this)'></i><img src='http://192.168.1.8:8083" + Attachment + "' /></div>");
+								} else {
+									$('#qcontentImgs').append("<div><a href='http://192.168.1.8:8083" + Attachment + "' style='width: 60px;'>" + fileName + "</a><i id='" + flieId + "' class='icon iconfont icon-close' onclick='del(this)'></div>")
+								}
+								//								console.log(data.monthPfile[i].Attachment)
+							}
+							vm.startMonth = data.BeginDate;
+							vm.endMonth = data.EndDate;
+							vm.hins = data.drafTtitle.substring(0, 7) + "月草稿";
+						}
+					} else {
+						vm.monthPItem = "";
+					}
+
+				})
+			plus.webview.currentWebview().setStyle({
+				titleNView: {
+					titleText: '添加计划'
+				}
+			});
+			areaFormat();
+//			window.addEventListener('saveMP', function(event) {
+//				addPlan();
+//			})
+		});
+		var vm = new Vue({
+			el: ".mui-content",
+			data: {
+				monthPItem: [],
+				startMonth: "",
+				endMonth: "",
+				UserId: JSON.parse(localStorage.TOKEN_USER).Id,
+				Status: 1, //0为草稿，1为提交；
+				hins: "", //提示
+				overtoday:0
+			},
+			methods: {
+				//系统时间
+				Time: function() {
+						var year = new Date().getFullYear();
+						var month = PlusZero(parseInt(new Date().getMonth()) + 1);
+//						var day = PlusZero(new Date().getDate());
+//						var hours = PlusZero(new Date().getHours());
+//						var minutes = PlusZero(new Date().getMinutes());
+//						var seconds = PlusZero(new Date().getSeconds());
+						return year + '-' + month  ;
+					vm.startMonth = getStartMonth(new Date());
+					vm.endMonth = getEndMonth(new Date());
+				},
+				time:function(){
+					document.activeElement.blur();
+					date = new Date($(".realtime-left").find("span").html().split('-')[0],$(".realtime-left").find("span").html().split('-')[1]-1); 
+					
+				var dtPicker = new mui.DtPicker({
+					type: "month", //设置日历初始视图模式 
+					endDate: new Date(), //设置结束日期 
+					labels: ['年', '月'], //设置默认标签区域提示语 
+				});
+				dtPicker.show(function(e) {
+					$(".realtime-left").find("span.dailydate").html(monthFormat(e.toString()));
+					var cc = getIntervalMonth(new Date(e.toString()),new Date());
+					if(cc <=0)
+					{
+						vm.overtoday = 0;
+					}
+					vm.startMonth = getStartMonth(new Date(e.toString()));
+					vm.endMonth = getEndMonth(new Date(e.toString()));
+				})
+				},
+				beforemonth:function()
+				{
+					date = new Date($('span.dailydate').html());
+//					console.log(new Date(date-24*60*60*1000))
+					$('span.dailydate').html(monthFormat(new Date(date-30*24*60*60*1000)));
+					var cc = getIntervalMonth(new Date(date-30*24*60*60*1000),new Date());
+					if(cc <=0)
+					{
+						vm.overtoday = 0;
+					}
+					vm.startMonth = getStartMonth(new Date($('span.dailydate').html()));
+					vm.endMonth = getEndMonth(new Date($('span.dailydate').html()));
+				},
+				aftermonth:function(){
+					date = new Date($('span.dailydate').html());
+//					console.log(new Date(+date+24*60*60*1000));
+					$('span.dailydate').html(monthFormat(new Date(+date+31*24*60*60*1000)));
+				 	var cc = getIntervalMonth(new Date(+date+31*24*60*60*1000),new Date());
+					if(cc >0)
+					{
+						vm.overtoday = 1;
+					}
+					vm.startMonth = getStartMonth(new Date($('span.dailydate').html()));
+					vm.endMonth = getEndMonth(new Date($('span.dailydate').html()));
+				},
+				getLevel: function(type) {
+					var Level = "";
+					switch(type) {
+						case "1":
+							Level = "重点";
+							break;
+						case "2":
+							Level = "例行";
+							break;
+						case "3":
+							Level = "新增";
+							break;
+						case "4":
+							Level = "其他";
+							break;
+					}
+					return Level;
+				},
+			},
+			updated: function() {
+				//初始化textarea
+				areaFormat();
+			}
+		});
+		//初始化textarea
+		function areaFormat() {
+			var vartext = document.getElementsByClassName("textare");
+			for(var i = 0; i < vartext.length; i++) {
+				autoTextarea(vartext[i]);
+			}
+		}
+		//处理一位数的时间加0
+			function PlusZero(value) {
+				if(value < 10) {
+					return "0" + value;
+				} else {
+					return value;
+				}
+			}
+		//格式化日期
+		function timeFormat(date) {
+			if(date != '1900-01-01' && date !=null) {
+				var date = new Date(Date.parse(date));
+				var y = date.getFullYear();
+				var m = date.getMonth() + 1;
+				var d = date.getDate();
+				m = m > 9 ? m : '0' + m;
+				d = d > 9 ? d : '0' + d;
+				return y + '-' + m + '-' + d;
+			}
+		}
+		//格式化日期
+		function monthFormat(date) {
+			if(date != null) {
+				var date = new Date(Date.parse(date));
+				var y = date.getFullYear();
+				var m = date.getMonth() + 1;
+				m = m > 9 ? m : '0' + m;
+				return y + '-' + m ;
+			}
+		}
+		//添加条目
+		function addItem() {
+			var addItem = $("#addItem").html();
+			var Item = $("#addContent").append(addItem);
+			areaFormat();
+			var scroll = mui('.mui-scroll-wrapper').scroll();
+			scroll.reLayout();
+			scroll.scrollToBottom(100);
+		}
+		//删除条目
+		mui("#addContent").on('tap', '.delItem', function() {
+			//根据当前点击的节点指定节点
+			var removeBox = this.parentNode.parentNode;
+			var btnArray = ['取消', '确认'];
+			//确认是否删除开始
+			mui.confirm('你确定要此条目吗？', '删除 ', btnArray, function(e) {
+				if(e.index == 1) {
+					removeBox.remove();
+					var scroll = mui('.mui-scroll-wrapper').scroll();
+					scroll.reLayout();
+					scroll.scrollToBottom(100);
+				}
+			});
+			
+		});
+		//选择时间（开始时间不能大于结束时间）
+		//开始时间
+		var end = new Date("");
+		var begin = new Date(1990, 0, 1);
+		mui("#addContent").on('tap', '.StartTime', function() {
+			document.activeElement.blur();
+			//console.log(this.parentNode.children[2].children[0])
+			var endDate = this.nextSibling.nextSibling.children[0].innerHTML;
+			if(endDate != '') {
+				end = timeFormat(endDate);
+			}
+			var dtPicker = new mui.DtPicker({
+				type: "date", //设置日历初始视图模式 
+				beginDate: new Date(1990, 0, 1), //设置开始日期 
+				endDate: new Date(end),
+				labels: ['年', '月', '日'], //设置默认标签区域提示语 
+			});
+			var timespan = this.children[0];
+			dtPicker.show(function(e) {
+				timespan.innerHTML = e.toString();
+			})
+		});
+		//结束时间
+		mui("#addContent").on('tap', '.EndTime', function() {
+			document.activeElement.blur();
+			var beginDate = this.previousSibling.previousSibling.children[0].innerHTML;
+			if(beginDate != '') {
+				begin = timeFormat(beginDate);
+			}
+			var dtPicker = new mui.DtPicker({
+				type: "date", //设置日历初始视图模式 
+				beginDate: new Date(begin), //设置开始日期 
+				labels: ['年', '月', '日'], //设置默认标签区域提示语 
+			});
+			var timespan = this.children[0];
+			dtPicker.show(function(e) {
+				timespan.innerHTML = e.toString();
+			})
+		});
+
+		//选择类型
+		mui("#addContent").on('tap', '.type-view', function() {
+			document.activeElement.blur();
+			var picker = new mui.PopPicker();
+			picker.setData([{
+				text: '重点'
+			}, {
+				text: '例行'
+			}, {
+				text: '新增'
+			}, {
+				text: '其他'
+			}]);
+			var typespan = this.children[0];
+			picker.show(function(e) {
+				typespan.innerHTML = e[0].text;
+			})
+		});
+		vm.startMonth = getStartMonth(date);
+		vm.endMonth = getEndMonth(date);
+
+		//获取当月初
+		function getStartMonth(date) {
+			date.setDate(1);
+			return date;
+		}
+		//获取当月末
+		function getEndMonth(date) {
+			var currentMonth = date.getMonth();
+			var nextMonth = ++currentMonth;
+			var nextMonthFirstDay = new Date(date.getFullYear(), nextMonth, 1);
+			//alert(nextMonthFirstDay);
+			var oneDay = 1000 * 60 * 60 * 24;
+			//alert(oneDay);
+			return new Date(nextMonthFirstDay - oneDay);
+		}
+		//选择保存草稿\提交
+		document.getElementById("copy").addEventListener("toggle", function(event) {
+			if(event.detail.isActive) {
+				vm.Status = 1;
+
+			} else {
+				vm.Status = 0;
+			}
+			
+		})
+		//删除图片
+		function del(obj) {
+			//根据当前点击的节点指定节点
+			var removeBox = $(obj).parent();
+			var fileId = obj.id;
+			var btnArray = ['取消', '确认'];
+			//确认是否删除开始
+			mui.confirm('你确认要删除该附件么？', '删除 ', btnArray, function(e) {
+				if(e.index == 1) {
+					removeBox.remove();
+					$.getJSON(appServiceApiUrl+"/API/Monthplan.ashx?type=delFile", {
+							"fileId": fileId
+						},
+						function(msg) {})
+				}
+			});
+		};
+
+		//添加计划
+		function submit() {
+			document.activeElement.blur();
+			uploadff('fileId');
+			//alert("进入");
+			var num = 0;
+			var stime = 0;
+			var etime = 0;
+			var Validation = true;
+			var list = new Array();
+			var filelist = new Array();
+			$('#addContent div.mui-table-view').each(function(i) {
+				var Content = $(this).find("textarea[name=Content]").val();
+				var StartTime = $(this).find("div[name=StartTime]").html();
+				var EndTime = $(this).find("div[name=EndTime]").html();
+				var Reason = $(this).find("textarea[name=Reason]").val();
+				var Summary = $(this).find("textarea[name=Summary]").val();
+				var Resource = $(this).find("textarea[name=Resource]").val();
+				var Level = $(this).find("div[name=Level]").html();
+				if(StartTime.trim() == "") {
+					stime++;
+				}
+				if(EndTime.trim() == "") {
+					etime++;
+				}
+				//填写了工作内容
+				if(Content && Content.trim().length > 0) {
+					var Id = "";
+					var item = {
+						"Id": Id,
+						"Content": Content,
+						"StartTime": StartTime,
+						"EndTime": EndTime,
+						"Reason": Reason,
+						"Summary": Summary,
+						"Resource": Resource,
+						"Level": Level,
+					}
+					list.push(item);
+				} else {
+					num++;
+				}
+			})
+			if(num > 1) {
+				mui.toast("请输入工作内容!");
+				Validation = false;
+			} else if(stime > 1) {
+				mui.toast("请选择开始时间!");
+				Validation = false;
+			} else if(etime > 1) {
+				mui.toast("请选择结束时间!");
+				Validation = false;
+			}
+			var datas = {
+				"Id": plus.webview.currentWebview().mPlanListId,
+				"UserId": vm.UserId,
+				"BeginDate": timeFormat(vm.startMonth),
+				"EndDate": timeFormat(vm.endMonth),
+				"List": JSON.stringify(list),
+				"FileName": $('#hidval-fileId').val(),
+				"Status": vm.Status
+			}
+			if(Validation) {
+				//保存信息
+				$.ajax({
+					url: appServiceApiUrl+"/API/Monthplan.ashx?type=addMonthPlan",
+					type: "post",
+					async: false,
+					cache: false,
+					data: datas,
+					dataType: "json",
+					success: function(data) {
+						if(data.msg == "0") {
+							mui.toast("保存成功");
+							//关闭当前窗口
+							setTimeout(function() {
+								mui.back();
+							}, 150)
+						} else {
+							mui.toast(data.msg);
+						}
+					},
+					error: function(e) {
+						mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+					}
+				});
+			}
+
+		}
+		var formData = new FormData();
+
+		function uploadff(id) {
+
+			$.ajax({
+				url: appServiceApiUrl+"/API/Monthplan.ashx?type=upload_file&userId=" + vm.UserId,
+				data: formData,
+				type: "post",
+				contentType: false,
+				cache: false,
+				currentType: false,
+				processData: false,
+				dataType: 'json',
+				async: false,
+				success: function(data) {
+					$('#hidval-' + id).val(data.dailyWorks);
+					//alert(data.dailyWorks);
+				},
+				error: function(e) {
+					mui.alert("上传失败:" + e.Message);
+				}
+			});
+		}
+
+		document.getElementById("fileId").onchange = function() {
+			for(var i = 0; i < this.files.length; i++) {
+				setHtml(this.files[i].name);
+			}
+			// 获得上传文件DOM对象
+			var oFiles = this.files;
+
+			// 遍历图片文件列表，插入到表单数据中
+			for(var i = 0, file; file = oFiles[i]; i++) {
+				// 文件名称，文件对象
+				formData.append(file.name, file);
+			}
+
+		};
+
+		function setHtml(name) {
+			$('#qcontentImgs').append("<li><a href='#' class='mui-media-object testImg mui-ellipsis2' style='width: 60px;'>" + name + "</a><i class='icon iconfont icon-close' onclick='imgdel(this)'></i></li>")
+		}
+
+		function imgdel(obj) {
+			$(obj).parent().remove();
+			//清空选择路径
+			var file = document.getElementById('fileId');
+			file.value = ''; //虽然file的value不能设为有字符的值，但是可以设置为空值
+		}
+
+		/**
+		 * 文本框根据输入内容自适应高度
+		 * @param                {HTMLElement}        输入框元素
+		 * @param                {Number}                设置光标与输入框保持的距离(默认0)
+		 * @param                {Number}                设置最大高度(可选)
+		 */
+		var autoTextarea = function(elem, extra, maxHeight) {
+			extra = extra || 0;
+			var isFirefox = !!document.getBoxObjectFor || 'mozInnerScreenX' in window,
+				isOpera = !!window.opera && !!window.opera.toString().indexOf('Opera'),
+				addEvent = function(type, callback) {
+					elem.addEventListener ?
+						elem.addEventListener(type, callback, false) :
+						elem.attachEvent('on' + type, callback);
+				},
+				getStyle = elem.currentStyle ? function(name) {
+					var val = elem.currentStyle[name];
+
+					if(name === 'height' && val.search(/px/i) !== 1) {
+						var rect = elem.getBoundingClientRect();
+						return rect.bottom - rect.top -
+							parseFloat(getStyle('paddingTop')) -
+							parseFloat(getStyle('paddingBottom')) + 'px';
+					};
+
+					return val;
+				} : function(name) {
+					return getComputedStyle(elem, null)[name];
+				},
+				minHeight = parseFloat(getStyle('height'));
+
+			elem.style.resize = 'none';
+
+			var change = function() {
+				var scrollTop, height,
+					padding = 0,
+					style = elem.style;
+
+				if(elem._length === elem.value.length) return;
+				elem._length = elem.value.length;
+
+				if(!isFirefox && !isOpera) {
+					padding = parseInt(getStyle('paddingTop')) + parseInt(getStyle('paddingBottom'));
+				};
+				scrollTop = document.body.scrollTop || document.documentElement.scrollTop;
+
+				elem.style.height = minHeight + 'px';
+				if(elem.scrollHeight > minHeight) {
+					if(maxHeight && elem.scrollHeight > maxHeight) {
+						height = maxHeight - padding;
+						style.overflowY = 'auto';
+					} else {
+						height = elem.scrollHeight - padding;
+						style.overflowY = 'hidden';
+					};
+					style.height = height + extra + 'px';
+					scrollTop += parseInt(style.height) - elem.currHeight;
+					document.body.scrollTop = scrollTop;
+					document.documentElement.scrollTop = scrollTop;
+					elem.currHeight = parseInt(style.height);
+				};
+			};
+
+			addEvent('propertychange', change);
+			addEvent('input', change);
+			addEvent('focus', change);
+			change();
+		};
+		//月份比较
+		function getIntervalMonth(startDate,endDate){
+        var startMonth = startDate.getMonth();
+        var endMonth = endDate.getMonth();
+        var intervalMonth = (startDate.getFullYear()*12+startMonth) - (endDate.getFullYear()*12+endMonth);
+        return intervalMonth;
+		}
+	</script>
+
+</html>

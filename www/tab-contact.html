@@ -1,0 +1,144 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>通讯录</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<!--删除默认的苹果工具栏和菜单栏-->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<!--状态栏显示样式-->
+		<!--默认值为default（白色），可以定为black（黑色）和black-translucent（灰色半透明）。-->
+		<!--注意： 若值为“black-translucent”将会占据页面px位置，浮在页面上方（会覆盖页面20px高度–iphone4和itouch4的Retina屏幕为40px）。-->
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link href="css/mui.min.css" rel="stylesheet" />
+		<link href="css/iconfont.css" rel="stylesheet" />
+		<link rel="stylesheet" href="css/contact.css" />
+		<style>
+			.mui-scroll{
+				width: 100% !important;
+			}
+			body{
+				background-color: #EFEFF4;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content" id="contact">
+			<div id="slider" class="mui-slider mui-fullscreen">
+				<div id="sliderSegmentedControl" class="mui-scroll-wrapper mui-slider-indicator mui-segmented-control mui-segmented-control-inverted">
+					<div class="mui-scroll">
+						<a class="mui-control-item mui-active" href="#item1mobile" data-wid="tab-sub-recommend">
+							今日推荐
+						</a>
+						<a class="mui-control-item" href="#item2mobile" data-wid="tab-sub-rank">
+							上月排名
+						</a>
+						<a class="mui-control-item" href="#item3mobile" data-wid="tab-sub-contact">
+							通讯录
+						</a>
+							</div>
+				</div>
+
+			</div>
+			
+		</div>
+	</body>
+	<script src="js/app.js"></script>
+	<script src="js/mui.min.js"></script>
+	<!--<script src="js/browser.min.js" type="text/javascript"></script>-->
+	<!--<script src="js/jquery-1.11.3.min.js"></script>-->
+	<script src="js/zepto-1.2.min.js"></script>
+	<script type="text/javascript" src="js/vue.min.js"></script>
+	<script type="text/javascript" src="js/webviewGroup.js" ></script>
+	<script type="text/javascript" charset="utf-8">
+		mui.init();
+		mui.plusReady(function() {
+			//初始化scroll
+			mui('.mui-scroll-wrapper').scroll({
+				indicators: false, //是否显示滚动条
+				deceleration: 0.0006 //flick 减速系数，系数越大，滚动速度越慢，滚动距离越小，默认值0.0006
+			});
+			if (plus.webview.getWebviewById("tab-sub-recommend") != null)
+				plus.webview.getWebviewById("tab-sub-recommend").reload(false);
+			var group = new webviewGroup(plus.webview.currentWebview().id, {
+					items: [{
+						id: "tab-sub-recommend",
+						url: "htmls/tab-sub-recommend.html",
+						waiting:{ autoShow:false},
+						extras: {}
+					}, {
+						id: "tab-sub-rank",
+						url: "htmls/tab-sub-rank.html",
+						waiting:{ autoShow:false},
+						extras: {}
+					}, {
+						id: "tab-sub-contact",
+						url: "htmls/tab-sub-contact.html",
+						waiting:{ autoShow:false},
+						extras: {}
+					}],
+					onChange: function(obj) {
+						var c = document.querySelector(".mui-control-item.mui-active");
+						if(c) {
+							c.classList.remove("mui-active");
+						}
+						document.querySelector(".mui-scroll .mui-control-item:nth-child(" + (parseInt(obj.index) + 1) + ")").classList.add("mui-active");
+					
+					}
+				});
+				mui(".mui-scroll").on("tap", ".mui-control-item", function(e) {
+					var wid = this.getAttribute("data-wid");
+					group.switchTab(wid);
+
+				});
+		});
+		mui.back = function() {
+				var _self = plus.webview.currentWebview();
+				_self.close("auto");
+			}
+		//vue开始
+		var vm = new Vue({
+			el: '#contact',
+			data: {
+				groups: [],
+				count: 0
+			},
+			methods: {
+
+			},
+			created: function() {
+				if(localStorage.groups != undefined) {
+					this.groups = JSON.parse(localStorage.groups);
+				}
+			},
+			mounted: function() {
+				if(localStorage.TOKEN_USER != null) {
+					//ajax 获取后台数据开始
+					$.getJSON(appServiceApiUrl + "/API/contact.ashx", {
+							"action": "GetContact",
+							"GroupId": JSON.parse(localStorage.TOKEN_USER).GroupId
+						},
+						function(json) {
+							vm.groups = json.groups;
+
+							localStorage.setItem("groups", JSON.stringify(json.groups));
+							var _count = 0;
+							var _groups = JSON.parse(localStorage.groups);
+							_groups.forEach(function(item, index) {
+								var _users = item.users;
+								_users.forEach(function(obj, i) {
+									obj.Tximg = "";
+									_count++;
+								});
+							});
+							vm.count = _count;
+							localStorage.setItem("groups", JSON.stringify(_groups));
+						});
+				}
+			}
+		});
+	</script>
+
+</html>

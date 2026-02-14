@@ -1,0 +1,244 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/iconfont.css" />
+		<style type="text/css">
+			.mui-navigate-right:after,
+			.mui-push-right:after {
+				content: '';
+			}
+			
+			.select .mui-navigate-right:after {
+				content: '\e472';
+				font-size: 30px;
+				font-weight: 600;
+				right: 9px;
+				color: #007aff;
+			}
+			.add-note
+			{
+				font-size:29px;
+				padding: 10px;
+				color: #FFFFFF;
+				background-color: #3399FF;
+				border: 1px solid #3399FF;
+				border-radius: 50%;
+				position: fixed;
+				right: 10%;
+				bottom: 30px;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div id="notemanage">
+			<div class="mui-content">
+				<ul class="mui-table-view">
+					<li class="mui-table-view-cell mui-collapse " id="notetype">
+						<a class="mui-navigate-right mui-text-center" href="#">全部</a>
+						<ul class="mui-table-view mui-card-content">
+							<li class="mui-table-view-cell select">
+								<a class="mui-navigate-right" href="#">全部</a>
+							</li>
+							<li class="mui-table-view-cell">
+								<a class="mui-navigate-right" href="#">已读</a>
+							</li>
+							<li class="mui-table-view-cell">
+								<a class="mui-navigate-right" href="#">未读</a>
+							</li>
+						</ul>
+					</li>
+				</ul>
+				<ul class="mui-table-view " style="margin-top: 10px;">
+					<li class="mui-table-view-cell" v-for="notes in note">
+						<a :data-guid="notes.ID" @tap="open_detail(notes)">
+							{{notes.NoteTitle}}
+							<p class="mui-ellipsis">{{notes.NoteDate.split('T')[0]}}</p>
+						</a>
+
+					</li>
+				</ul>
+				<div class="mui-text-center notes" style="display: none;">
+					<span>
+						此分类下无内容
+					</span>
+				</div>
+			</div>
+			<div id="addnote" @tap="Addnote"><i class="mui-icon iconfont icon-add add-note"></i></div>
+		</div>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript">
+			mui.init()
+			var vm = new Vue({
+				el: "#notemanage",
+				data: {
+					note: '',
+				},
+				mounted: function() {
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+'/API/user.ashx?type=getnotmanagelist',
+						data: {
+							"userId": JSON.parse(localStorage.TOKEN_USER).Id
+						},
+						dataType: "json",
+						success: function(data) {
+							if(data.dt_all.length == 0) {
+								$('.notes').show()
+
+							}
+							vm.note = data.dt_all;
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+				},
+				methods:{
+					Addnote:function(){
+						mui.openWindow({
+							url:"note-add.html",
+							id:"note-add",
+							styles:{
+								"titleNView": { //详情页原生导航配置
+							backgroundColor: '#16A2FF', //导航栏背景色
+							titleText: '新增', //导航栏标题
+							titleColor: '#FFFFFF', //文字颜色
+							autoBackButton: true, //自动绘制返回箭头
+							splitLine: { //底部分割线
+								color: '#cccccc'
+							},
+						}
+						}
+						})
+				}
+				}
+			})
+			mui("#notetype").on('click', '.mui-table-view-cell', function() {
+				if(!$(this).hasClass("select")) {
+					$(this).parent().children().removeClass("select")
+					$(this).addClass("select");
+					$('#notetype a')[0].text = this.textContent.trim();
+					$('#notetype').removeClass("mui-active");
+
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+'/API/user.ashx?type=getnotmanagelist',
+						data: {
+							"userId": JSON.parse(localStorage.TOKEN_USER).Id
+						},
+						dataType: "json",
+						success: function(data) {
+							$('.notes').hide()
+							if($('#notetype a')[0].text == "全部") {
+								if(data.dt_all.length == 0) {
+									$('.notes').show()
+								}
+								vm.note = data.dt_all;
+							} else if($('#notetype a')[0].text == "已读") {
+								vm.note = data.dt_read;
+								if(data.dt_read.length == 0) {
+									$('.notes').show()
+								}
+							} else {
+								vm.note = data.dt_noread;
+								if(data.dt_noread.length == 0) {
+									$('.notes').show()
+								}
+							}
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+
+				}
+
+			})
+
+			/**
+			 * 打开详情
+			 * 
+			 * @param {Object} item 当前点击的公告对象
+			 */
+			var titleNView = { //详情页原生导航配置
+				backgroundColor: '#16A2FF', //导航栏背景色
+				titleText: '', //导航栏标题
+				titleColor: '#FFFFFF', //文字颜色
+//				type: 'transparent', //透明渐变样式
+				autoBackButton: true, //自动绘制返回箭头
+				splitLine: { //底部分割线
+					color: '#cccccc'
+				}
+			}
+			mui.plusReady(function() {
+				webview_detail = mui.preload({
+					url: "note-detail.html",
+					id: "note-detail", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": titleNView,
+					}
+				});
+				if(localStorage.TOKEN_AUTH.indexOf("040401") ==-1)
+				{
+					$('#addnote').hide();
+				}
+
+			})
+
+			function open_detail(notes) {
+				if(notes.IsEnabled)
+				{
+					//触发子窗口变更公告详情
+				mui.fire(webview_detail, 'news_detail', {
+					id: notes.ID,
+					title: notes.NoteTitle,
+					time: notes.NoteDate.split('T')[0],
+					noteContent: notes.NoteContent,
+
+				});
+					//更改详情页原生导航条信息
+				titleNView.titleText = '公告'
+				setTimeout(function() {
+					webview_detail.show("slide-in-right", 300);
+				}, 150);
+				}
+				else
+				{
+					//进入编辑页
+					mui.openWindow({
+							url:"note-add.html?Id="+notes.ID,
+							id:"note-add",
+							styles:{
+								"titleNView": { //详情页原生导航配置
+							backgroundColor: '#16A2FF', //导航栏背景色
+							titleText: '新增', //导航栏标题
+							titleColor: '#FFFFFF', //文字颜色
+							autoBackButton: true, //自动绘制返回箭头
+							splitLine: { //底部分割线
+								color: '#cccccc'
+							},
+						}
+						}
+						})
+				}
+				
+			}
+			//监听返回刷新
+			window.addEventListener('renovate', function(e) { //执行刷新
+				location.reload();
+			});
+		</script>
+	</body>
+
+</html>

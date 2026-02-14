@@ -1,0 +1,172 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<title>筛选</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/mui.picker.min.css" />
+		<style>
+			.mui-input-row label {
+				padding: 0;
+			}
+			
+			#title {
+				position: absolute;
+				top: 1px;
+				  
+			}
+			
+			.floatright {
+				float: right;
+				margin-right: 25px;
+				color: #929292;
+			}
+			
+			.mui-navigate-right:after, .mui-push-right:after {
+				bottom: 50%;
+			}
+			.mui-input-group
+			{
+				margin-top: 10px;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<form id="form1" class="mui-input-group" enctype="multipart/form-data" method="post">
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="PostTime" @tap="Time('PostTime')">
+						<label>提交开始时间</label>
+						<a class="mui-navigate-right"></a>
+						<span class="mui-text-right floatright">请选择</span>
+					</div>
+				</div>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="PostendTime" @tap="Time('PostendTime')">
+						<label>提交结束时间</label>
+						<a class="mui-navigate-right"></a>
+						<span class="mui-text-right floatright">请选择</span>
+					</div>
+				</div>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="Creatuser" CreatUser="00000000-0000-0000-0000-000000000000" @tap="CreatUser()">
+						<label>提交人</label>
+						<a class="mui-navigate-right"></a>
+						<span class="mui-text-right floatright">请选择</span>
+					</div>
+				</div>
+			</form>
+		</div>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/mui.picker.min.js"></script>
+		<script type="text/javascript">
+			mui.init()
+			function getDefaultData() {
+				return {
+					where: '',
+				}
+			}
+			var vm = new Vue({
+				el: '.mui-content',
+				data: getDefaultData(),
+			});
+			//期望时间
+			function Time(node) {
+				document.activeElement.blur();
+				if(node != 'PostTime') {
+					var date= new Date();
+					date = new Date($("#PostTime").find("span").html().split('-')[0],$("#PostTime").find("span").html().split('-')[1]-1  ,$("#PostTime").find("span").html().split('-')[2]); 
+					var dtPicker = new mui.DtPicker({
+						type: "date", //设置日历初始视图模式 
+						beginDate:date, //设置开始日期 
+						labels: ['年', '月', '日'], //设置默认标签区域提示语 
+					});
+					dtPicker.show(function(e) {
+
+						$("#" + node).find("span").html(e.toString());
+					})
+					
+				} else {
+					var dtPicker = new mui.DtPicker({
+						type: "date", //设置日历初始视图模式 
+						endDate: new Date(), //设置开始日期 
+						labels: ['年', '月', '日'], //设置默认标签区域提示语 
+					});
+					dtPicker.show(function(e) {
+
+						$("#" + node).find("span").html(e.toString());
+					})
+				}
+
+			}
+			//提交人
+			function CreatUser() {
+				document.activeElement.blur();
+					var Currentpicker = new mui.PopPicker();
+					var arr = [];
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/WeekPlan.ashx?type=BindCreateUser",
+						data: {"GroupId": JSON.parse(localStorage.TOKEN_USER).GroupId},
+						dataType: "json",
+						success: function(data) {
+							for(var i in data) {
+								arr.push({
+									value: data[i].Id,
+									text: data[i].Cname
+								});
+							}
+							Currentpicker.setData(arr);
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+					Currentpicker.show(function(selectItems) {
+
+						$('#Creatuser span').html(selectItems[0].text)
+						$('#Creatuser').attr("CreatUser", selectItems[0].value)
+						//					console.log(selectItems[1].id);
+					})
+			}
+
+			window.addEventListener('check', function(event) {
+			var	PostTime = $('#PostTime').find("span").html();
+			var	PostendTime = $('#PostendTime').find("span").html();
+			var	Creatuser = $('#Creatuser').attr("Creatuser");
+			if(PostTime !="请选择")
+			{
+				vm.where +="[{\"txtStart\":\""+PostTime+"\",";
+			}
+			else
+			{
+				vm.where +="[{\"txtStart\":\"\",";
+			}
+			vm.where +="\"CreateUserId\":\""+Creatuser+"\",";	
+			if(PostendTime !="请选择")
+			{
+				vm.where +="\"txtEnd\":\""+PostendTime+"\"}]";
+			}
+			else
+			{
+				vm.where +="\"txtEnd\":\"\"}]";
+			}
+
+				 var where = JSON.stringify(vm.where);
+				 //获取父页面
+                    var main=plus.webview.getWebviewById("weekPlan");
+                    //自定义事件,事件名为changeCity
+                    mui.fire(main,'setwhere',{where:where});
+//                  //关闭子页面
+                    mui.back();
+			})
+		</script>
+	</body>
+
+</html>

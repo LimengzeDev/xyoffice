@@ -1,0 +1,160 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>礼物商城</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<style>
+			.mui-grid-view {
+				margin-bottom: 10px;
+				padding: 0px !important;
+				background-color: #efeff4;
+			}
+			
+			.mui-media {
+				background-color: #fff !important;
+			}
+			
+			.mui-table-view.mui-grid-view .mui-table-view-cell {
+				padding: 10px 14px;
+			}
+			.mui-table-view.mui-grid-view .mui-table-view-cell .mui-media-object
+			{
+				width: 50%;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content mui-content-padded">
+			<ul class="mui-table-view mui-grid-view">
+				<li class="mui-table-view-cell mui-media mui-col-xs-6" style="border-right: 5px #efeff4 solid;" v-on:tap="select($event)">
+					<img class="mui-media-object" src="../imgs/xycake.gif" alt=""  rel="生日快乐！送你一个大蛋糕，希望可以陪你庆祝每一個生日！" title="许愿蛋糕" v-on:tap="select($event)">
+					<div>
+						积分：<span>免费</span>
+						<p class='mui-ellipsis'>许愿蛋糕</p>
+					</div>
+				</li>
+
+				<li class="mui-table-view-cell mui-media mui-col-xs-6" style="border-left: 5px #efeff4 solid;" v-on:tap="select($event)">
+					<img class="mui-media-object" src="../imgs/sxjy.gif"  rel="写个加油送给你，祝你想要的都拥有！" title="手写加油" >
+					<div>
+						积分：<span>免费</span>
+						<p class='mui-ellipsis'>手写加油</p>
+					</div>
+				</li>
+			</ul>
+			<ul class="mui-table-view mui-grid-view">
+				<li class="mui-table-view-cell mui-media mui-col-xs-6" style="border-right: 5px #efeff4 solid;" v-on:tap="select($event)">
+					<img class="mui-media-object" src="../imgs/srkl.gif" alt="019"  rel="生日快乐~！要开心，幸福每一天哦！" title="生日快乐" >
+					<div>
+						积分：<span v-text="alt019"></span>
+						<p class='mui-ellipsis'>生日快乐</p>
+					</div>
+				</li>
+				<li class="mui-table-view-cell mui-media mui-col-xs-6" style="border-left: 5px #efeff4 solid;" v-on:tap="select($event)">
+					<img class="mui-media-object" src="../imgs/mymcake.gif" alt="020" rel="祝你生日快乐，Happy birthday to you~" title="蔓越莓蛋糕" >
+					<div>
+						积分：<span v-text="alt020"></span>
+						<p class='mui-ellipsis'>蔓越莓蛋糕</p>
+					</div>
+				</li>
+			</ul>
+			<ul class="mui-table-view mui-grid-view">
+				<li class="mui-table-view-cell mui-media mui-col-xs-6" style="border-right: 5px #efeff4 solid;" v-on:tap="select($event)">
+					<img class="mui-media-object" src="../imgs/mcake.gif" alt="021" rel="送上生日最诚挚的问候，生日快乐，快许愿吧！" title="萌蛋糕">
+					<div>
+						积分：<span v-text="alt021"></span>
+						<p class='mui-ellipsis'>萌蛋糕</p>
+					</div>
+				</li>
+				<li class="mui-table-view-cell mui-media mui-col-xs-6" style="border-left: 5px #efeff4 solid;" v-on:tap="select($event)">
+					<img class="mui-media-object" src="../imgs/yqs.gif" alt="022" rel="愿你财源滚滚来~生活富足常乐！" title="摇钱树" >
+					<div>
+						积分：<span v-text="alt022"></span>
+						<p class='mui-ellipsis'>摇钱树</p>
+					</div>
+				</li>
+			</ul>
+			<div class="mui-text-center" style="position: absolute;bottom: 0;width: 90%;" >
+				<p> 没有更多礼物了哟</p>
+			</div>
+		</div>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript">
+			mui.init()
+			$.getUrlParam = function(name) {
+				var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+				var r = window.location.search.substr(1).match(reg);
+				if(r != null && r != undefined) return unescape(r[2]);
+				return null;
+			};
+			 var titleNView = { //详情页原生导航配置
+				backgroundColor: '#16A2FF', //导航栏背景色
+				titleText: '礼物详情', //导航栏标题
+				titleColor: '#FFFFFF', //文字颜色
+				//				type: 'transparent', //透明渐变样式
+				autoBackButton: true, //自动绘制返回箭头
+				splitLine: { //底部分割线
+					color: '#cccccc'
+				}
+			}
+			mui.plusReady(function() {
+				webview_detail = mui.preload({
+					url: "gift-detail.html",
+					id: "gift-detail", //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": titleNView
+					},
+				});
+			})
+			var _server = appServiceApiUrl+"/API/auditmsg.ashx";
+			var _data ={
+						"action": "getpoint"
+					};
+			var vm = new Vue({
+				el: '.mui-content',
+				data: {
+					alt019: '',
+					alt020: '',
+					alt021: '',
+					alt022: '',
+
+				},
+				mounted: function() {
+				$.getJSON(_server, _data, function(data) {
+					if(data)
+					{
+						vm.alt019 = Math.abs(data.alt019);
+						vm.alt020 = Math.abs(data.alt020);
+						vm.alt021 = Math.abs(data.alt021);
+						vm.alt022 = Math.abs(data.alt022);
+					}
+				})
+				},
+				methods: {
+					select:function(event){
+							//触发子窗口变更详情
+						mui.fire(webview_detail, 'gift-detail', {
+							gifname: $(event.currentTarget).find("img").attr("title"),
+							gif:$(event.currentTarget).find("img").attr("alt"),
+							wishcontent:$(event.currentTarget).find("img").attr("rel"),
+							birthuser:$.getUrlParam("birthuser"),
+							src:$(event.currentTarget).find("img").attr("src"),
+							socre:$(event.currentTarget).find("span").text(),
+						});
+						setTimeout(function() {
+							webview_detail.show("slide-in-right", 300);
+						}, 500);
+					}
+				}
+			})
+		</script>
+	</body>
+
+</html>

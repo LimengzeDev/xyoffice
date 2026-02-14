@@ -1,0 +1,424 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>筛选</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/mui.picker.min.css" />
+		<style>
+			.mui-input-row label {
+				padding: 0;
+			}
+			
+			#title {
+				position: absolute;
+				top: 1px;
+				  
+			}
+			
+			.floatright {
+				float: right;
+				margin-right: 25px;
+				color: #929292;
+			}
+			
+			.mui-navigate-right:after, .mui-push-right:after {
+				bottom: 50%;
+			}
+			.mui-input-group
+			{
+				margin-top: 10px;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<form id="form1" class="mui-input-group" enctype="multipart/form-data" method="post">
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="Status" StatusId="0" @tap="Status()">
+						<label>状态</label>
+						<a class="mui-navigate-right"></a>
+						<span class="mui-text-right floatright">请选择</span>
+					</div>
+				</div>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="type" typeId="0" @tap="type()">
+						<label>类型</label>
+						<a class="mui-navigate-right"></a>
+						<span class="mui-text-right floatright">请选择</span>
+					</div>
+				</div>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="Current" GroupId="0" CurrentId="00000000-0000-0000-0000-000000000000" @tap="Current()">
+						<label>当前处理人</label>
+						<a class="mui-navigate-right"></a>
+						<span class="mui-text-right floatright">请选择</span>
+					</div>
+				</div>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="Creatuser" GroupId="0" CreatUser="00000000-0000-0000-0000-000000000000" @tap="CreatUser()">
+						<label>提交人</label>
+						<a class="mui-navigate-right"></a>
+						<span class="mui-text-right floatright">请选择</span>
+					</div>
+				</div>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="project" projectId="0" @tap="project()">
+						<label>所属项目</label>
+						<a class="mui-navigate-right"></a>
+						<span class="mui-text-right floatright">请选择</span>
+					</div>
+				</div>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="PostTime" @tap="Time('PostTime')">
+						<label>提交开始时间</label>
+						<a class="mui-navigate-right"></a>
+						<span class="mui-text-right floatright">请选择</span>
+					</div>
+				</div>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="PostendTime" @tap="Time('PostendTime')">
+						<label>提交结束时间</label>
+						<a class="mui-navigate-right"></a>
+						<span class="mui-text-right floatright">请选择</span>
+					</div>
+				</div>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="competTime" @tap="Time('competTime')">
+						<label>完成开始时间</label>
+						<a class="mui-navigate-right"></a>
+						<span class="mui-text-right floatright">请选择</span>
+					</div>
+				</div>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner" id="competEndTime" @tap="Time('competEndTime')">
+						<label>完成结束时间</label>
+						<a class="mui-navigate-right"></a>
+						<span class="mui-text-right floatright">请选择</span>
+					</div>
+				</div>
+				<div class="mui-input-row">
+					<div class="mui-card-content-inner inner">
+						<label>关键字</label>
+						<input id='title' type="text" class="mui-input-clear mui-input"  placeholder="标题/简介">
+					</div>
+				</div>
+			</form>
+		</div>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/mui.picker.min.js"></script>
+		<script type="text/javascript">
+			mui.init()
+			function getDefaultData() {
+				return {
+					where: '',
+				}
+			}
+			var vm = new Vue({
+				el: '.mui-content',
+				data: getDefaultData(),
+			});
+			//项目下拉
+			function project() {
+				document.activeElement.blur();
+					var picker = new mui.PopPicker();
+					var arr = [];
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/quRecords.ashx?type=BindProject",
+						data: {},
+						dataType: "json",
+						success: function(data) {
+							for(var i in data) {
+								arr.push({
+									value: data[i].Id,
+									text: data[i].ProjectName
+								});
+							}
+							picker.setData(arr);
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+					picker.show(function(selectItems) {
+						$('#project span').html(selectItems[0].text)
+						$('#project').attr("projectId", selectItems[0].value)
+					})
+			}
+
+			//类型下拉
+			function type() {
+				document.activeElement.blur();
+					var typepicker = new mui.PopPicker();
+					var arr = [];
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/quRecords.ashx?type=BindType",
+						data: {},
+						dataType: "json",
+						success: function(data) {
+							for(var i in data) {
+								arr.push({
+									value: data[i].id,
+									text: data[i].text
+								});
+							}
+							typepicker.setData(arr);
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+					typepicker.show(function(selectItems) {
+						$('#type span').html(selectItems[0].text)
+						$('#type').attr("typeId", selectItems[0].value)
+					})
+			}
+			//优先级下拉
+			function level(e) {
+				document.activeElement.blur();
+
+					var Levelpicker = new mui.PopPicker();
+					var arr = [];
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/quRecords.ashx?type=BindLevel",
+						data: {},
+						dataType: "json",
+						success: function(data) {
+							for(var i in data) {
+								arr.push({
+									value: data[i].id,
+									text: data[i].text
+								});
+							}
+							Levelpicker.setData(arr);
+							
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+					Levelpicker.show(function(selectItems) {
+						$('#level span').html(selectItems[0].text)
+						$('#level').attr("levelId", selectItems[0].value)
+					})
+			}
+			//期望时间
+			function Time(node) {
+				document.activeElement.blur();
+				if(node != 'PostTime' && node != 'competTime') {
+					var date= new Date();
+					if(node == 'PostendTime')
+					{
+						if($("#PostTime").find("span").html() !="请选择")
+						{
+							 date = new Date($("#PostTime").find("span").html().split('-')[0],$("#PostTime").find("span").html().split('-')[1]-1  ,$("#PostTime").find("span").html().split('-')[2]); 
+						}
+					}
+					else
+					{
+						if($("#competTime").find("span").html() !="请选择")
+						{
+							 date = new Date($("#competTime").find("span").html().split('-')[0],$("#competTime").find("span").html().split('-')[1]-1,$("#competTime").find("span").html().split('-')[2]); 
+						}
+					}
+					var dtPicker = new mui.DtPicker({
+						type: "date", //设置日历初始视图模式 
+						beginDate:date, //设置开始日期 
+						labels: ['年', '月', '日'], //设置默认标签区域提示语 
+					});
+					dtPicker.show(function(e) {
+
+						$("#" + node).find("span").html(e.toString());
+					})
+					
+				} else {
+					var dtPicker = new mui.DtPicker({
+						type: "date", //设置日历初始视图模式 
+						endDate: new Date(), //设置开始日期 
+						labels: ['年', '月', '日'], //设置默认标签区域提示语 
+					});
+					dtPicker.show(function(e) {
+
+						$("#" + node).find("span").html(e.toString());
+					})
+				}
+
+			}
+			//状态选项
+			function Status() {
+				document.activeElement.blur();
+					var Statuspicker = new mui.PopPicker();
+					var arr = [];
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/quRecords.ashx?type=BindStatus",
+						data: {},
+						dataType: "json",
+						success: function(data) {
+							for(var i in data) {
+								arr.push({
+									value: data[i].id,
+									text: data[i].text
+								});
+							}
+							Statuspicker.setData(arr);
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+					Statuspicker.show(function(selectItems) {
+						$('#Status span').html(selectItems[0].text)
+						$('#Status').attr("StatusId", selectItems[0].value)
+					})
+			}
+
+			//当前处理人
+			function Current() {
+				document.activeElement.blur();
+					var Currentpicker = new mui.PopPicker({
+						layer: 2
+					});
+					var arr = [];
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/quRecords.ashx?type=Selectgroupuser",
+						data: {},
+						dataType: "json",
+						success: function(data) {
+							for(var i in data) {
+								arr.push({
+									value: data[i].id,
+									text: data[i].text,
+									children: data[i].children
+								});
+							}
+							Currentpicker.setData(arr);
+							
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+					Currentpicker.show(function(selectItems) {
+
+						$('#Current span').html(selectItems[0].text + "-" + selectItems[1].text)
+						$('#Current').attr("CurrentId", selectItems[1].id)
+						$('#Current').attr("GroupId", selectItems[0].value)
+						//					console.log(selectItems[1].id);
+					})
+			}
+			//提交人
+			function CreatUser() {
+				document.activeElement.blur();
+					var Currentpicker = new mui.PopPicker({
+						layer: 2
+					});
+					var arr = [];
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl+"/API/quRecords.ashx?type=Selectgroupuser",
+						data: {},
+						dataType: "json",
+						success: function(data) {
+							for(var i in data) {
+								arr.push({
+									value: data[i].id,
+									text: data[i].text,
+									children: data[i].children
+								});
+							}
+							Currentpicker.setData(arr);
+						},
+						error: function() {
+							mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+						}
+					})
+					Currentpicker.show(function(selectItems) {
+
+						$('#Creatuser span').html(selectItems[0].text + "-" + selectItems[1].text)
+						$('#Creatuser').attr("CreatUser", selectItems[1].id)
+						$('#Creatuser').attr("GroupId", selectItems[0].value)
+						//					console.log(selectItems[1].id);
+					})
+			}
+
+			window.addEventListener('check', function(event) {
+			var	StatusId = $('#Status').attr("StatusId");
+			var	typeId = $('#type').attr("typeId");
+			var	CurrentId = $('#Current').attr("CurrentId");
+			var	Creatuser = $('#Creatuser').attr("Creatuser");
+			var	projectId = $('#project').attr("projectId");
+			var	PostTime = $('#PostTime').find("span").html();
+			var	competTime = $('#competTime').find("span").html();
+			var	PostendTime = $('#PostendTime').find("span").html();
+			var	competEndTime = $('#competEndTime').find("span").html();
+			var	title = $('#title').val();
+			vm.where += "[{\"Status\":\""+StatusId+"\","
+			vm.where +="\"Type\":\""+typeId+"\",";
+			vm.where += "\"CurrentUser\":\""+CurrentId+"\",";
+			vm.where +="\"CreateUser\":\""+Creatuser+"\",";
+			vm.where +="\"Project\":\""+projectId+"\","
+			vm.where +="\"keyword\":\""+title+"\",";
+
+			if(PostTime !="请选择")
+			{
+				vm.where +="\"txtStart\":\""+PostTime+"\",";
+			}
+			else
+			{
+				vm.where +="\"txtStart\":\"\",";
+			}
+				
+			if(PostendTime !="请选择")
+			{
+				vm.where +="\"txtEnd\":\""+PostendTime+"\",";
+			}
+			else
+			{
+				vm.where +="\"txtEnd\":\"\",";
+			}
+			if(competTime !="请选择")
+			{
+				vm.where +="\"txtBengin\":\""+competTime+"\",";
+			}
+			else
+			{
+				vm.where +="\"txtBengin\":\"\",";
+			}
+			if(competEndTime !="请选择")
+			{
+				vm.where +="\"txtOver\":\""+competEndTime+"\"}]";
+			}
+			else
+			{
+				vm.where +="\"txtOver\":\"\"}]";
+			}
+				
+				 var where = JSON.stringify(vm.where);
+				 //获取父页面
+                    var main=plus.webview.getWebviewById("qu-records_list");
+                    //自定义事件,事件名为changeCity
+                    mui.fire(main,'setwhere',{where:where});
+//                  //关闭子页面
+                    mui.back();
+			})
+		</script>
+	</body>
+
+</html>

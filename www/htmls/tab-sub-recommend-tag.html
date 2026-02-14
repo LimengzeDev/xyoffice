@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<title>同事印象</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<meta name="HandheldFriendly" content="true" />
+		<meta name="MobileOptimized" content="320" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/iconfont.css" />
+		<link rel="stylesheet" href="../css/jquery.tag-editor.css" />
+		<style type="text/css">
+			body {
+				margin: 0;
+				padding: 0;
+				width: 100%;
+				height: 100%;
+				font-size: 14px;
+				font-family: "microsoft yahei";
+				overflow: hidden;
+			}
+
+			* {
+				overflow: hidden;
+			}
+
+			.mui-content {
+				/* background-color: #fff; */
+				overflow: hidden;
+			}
+
+			.title {
+				font-size: 16px;
+				font-weight: bold;
+				color: #444;
+				padding-bottom: 10px;
+			}
+
+			.closeWin {
+				color: #d81e06;
+				font-size: 26px;
+				width: 60px;
+				height: 60px;
+				position: absolute;
+				top: 0;
+				right: 0;
+			}
+
+			.closeWin:before {
+				position: absolute;
+				top: -2px;
+				right: -4px;
+			}
+
+			div#popover {
+				padding: 10px;
+			}
+
+			div#popover textarea {
+				font-size: 14px;
+				padding: 0;
+				height: auto;
+			}
+
+			#histag {
+				width: 100%;
+				height: 29px;
+				/* padding: .3em .5em;*/
+				overflow-x: hidden;
+				white-space: nowrap;
+				text-overflow: ellipsis;
+				padding-left: 10px;
+				padding-bottom: 5px;
+			}
+
+			#demo2 {
+				width: 75%;
+				height: 33px;
+				line-height: 33px;
+				margin-left: 10px;
+				padding: 5px 10px;
+				border: none;
+				font-size: 13px;
+				-webkit-user-select: text !important;
+			}
+
+			#btnadditem {
+				width: 90%;
+			}
+
+			#div1 {
+				padding-left: 10px;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="popover" class="mui-content">
+			<div class="mui-table">
+				<div class="mui-tab-label mui-text-center title">
+					{{UserCname}} 的印象
+					<span class="closeWin iconfont icon-error1" onclick="CloseWindow()"></span>
+				</div>
+				<div>
+					<p style="padding-left: 10px;">同事眼中的他(她)：</p>
+					<div id="histag" v-html="histags"></div>
+				</div>
+				<div style="padding-top: 10px;">
+					<input id="demo2" value="" />
+					<div class="table-view-cell " style="width: 20%; float: right;display: inline-block;">
+						<div class="mui-text-center">
+							<button type="button" id="btnadditem" class="mui-btn mui-btn-blue" onclick="Submit();">贴上</button>
+						</div>
+					</div>
+				</div>
+				<div id="div1">
+					<div style="padding-top: 10px;">可能符合：</div>
+					<div style="height: 10px; clear: both"></div>
+					<span class="tag" sign="工作狂" onclick="useTag(this)">工作狂</span>
+					<span class="tag" sign="加班狂" onclick="useTag(this)">加班狂</span>
+					<span class="tag" sign="古灵精怪" onclick="useTag(this)">古灵精怪</span>
+					<span class="tag" sign="俏皮可爱" onclick="useTag(this)">俏皮可爱</span>
+					<span class="tag" sign="有前途" onclick="useTag(this)">有前途</span>
+					<span class="tag" sign="奋斗" onclick="useTag(this)">奋斗</span>
+					<span class="tag" sign="颜值担当" onclick="useTag(this)">颜值担当</span>
+					<span class="tag" sign="美工" onclick="useTag(this)">美工</span>
+					<span class="tag" sign="攻城狮" onclick="useTag(this)">攻城狮</span>
+					<span class="tag" sign="程序猿" onclick="useTag(this)">程序猿</span>
+				</div>
+			</div>
+		</div>
+
+		<script type="text/javascript" src="../js/app.js"></script>
+		<script type="text/javascript" src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.js"></script>
+		<script type="text/javascript">
+			mui.init(); 
+			
+			//vue开始
+			var vm = new Vue({
+				el: '.mui-content',
+				data: {
+					UserId: "",
+					UserCname: "",
+					histags: ""
+				},
+				methods: {
+
+				},
+				mounted: function() {}
+			});
+
+			var _self = null;
+			mui.plusReady(function() {
+				_self = plus.webview.currentWebview();
+				vm.UserId = _self.UserId;
+				vm.UserCname = _self.UserCname;
+				$('#demo2').val('');
+				$.ajax({
+					type: "get",
+					url: appServiceApiUrl + "/API/contact.ashx",
+					dataType: "html",
+					data: {
+						"action": "Gethistags",
+						"UserId": vm.UserId
+					},
+					success: function(data) {
+						vm.histags = data;
+					},
+					error: function() {
+						mui.toast("网络异常");
+					}
+				});
+			})
+
+			/************************************************/
+
+
+
+			//验证
+			function Submit() {
+				if (vm.UserId != '') {
+					var _bq = $('#demo2').val();
+					if (_bq == '') {
+						plus.nativeUI.toast("请填写标签", {
+							verticalAlign: "center"
+						});
+						return false;
+					}
+					$.ajax({
+						type: "get",
+						url: appServiceApiUrl + "/API/contact.ashx",
+						dataType: "html",
+						data: {
+							"action": "SaveTag",
+							"UserId": JSON.parse(localStorage.TOKEN_USER).Id,
+							"touser": vm.UserId,
+							"tags": _bq
+						},
+						success: function(data) {
+							plus.nativeUI.toast("操作成功！", {
+								verticalAlign: "center"
+							});
+							CloseWindow(800);
+						},
+						error: function() {
+							plus.nativeUI.toast("网络异常", {
+								verticalAlign: "center"
+							});
+						}
+					});
+				}
+			}
+
+			function useTag(obj) {
+				var _tag = $(obj).attr("sign")
+				$('#demo2').val(_tag);
+			}
+			//关闭窗口
+			function CloseWindow(number) {
+				if (number == null || number == "") {
+					number = 200;
+				}
+				setTimeout(function() {
+					if (_self != null) {
+						_self.close();
+					} else {
+						plus.webview.currentWebview().close();
+					}
+				}, number);
+			}
+		</script>
+	</body>
+
+</html>

@@ -1,0 +1,253 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/iconfont.css" />
+		<link rel="stylesheet" href="../css/mui.picker.min.css" />
+		<style>
+			.jiange {
+				padding-right: 20px;
+				border: none;
+				text-align: left;
+			}
+			
+			.mui-content>.mui-table-view:first-child {
+				margin-top: 0;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<form id="form1" class="mui-input-group">
+				<div class="mui-input-row">
+					<label>用户名</label>
+					<input disabled="disabled" type="text" class="mui-pull-right mui-input-clear jiange" :value=user.UserName>
+				</div>
+				<div class="mui-input-row">
+					<label>部门</label>
+					<input disabled="disabled" type="text" class="mui-pull-right mui-input-clear jiange" :value=Group.Description>
+				</div>
+				<div class="mui-input-row">
+					<label>岗位</label>
+					<input disabled="disabled" type="text" class="mui-pull-right mui-input-clear jiange" :value=Post>
+				</div>
+				<div class="mui-input-row">
+					<label>状态</label>
+					<input disabled="disabled" type="text" class="mui-pull-right mui-input-clear jiange" :value=user.Status==1?'正常':'离职'>
+				</div>
+				<div class="mui-input-row">
+					<label>姓名</label>
+					<input type="text" class="mui-pull-right mui-input-clear Cname jiange" :value=user.Cname>
+				</div>
+				<div class="mui-input-row">
+					<label>电话</label>
+					<input type="number" class="mui-pull-right mui-input-clear MobilePhone jiange" :value=user.MobilePhone>
+				</div>
+				<div class="mui-input-row">
+					<label>QQ号</label>
+					<input type="number" class="mui-pull-right mui-input-clear QQ jiange" :value=user.QQ>
+				</div>
+				<div class="mui-input-row">
+					<label>生日</label>
+					<input type="text" class="mui-pull-right mui-input-clear Birthday jiange" :value=user.Birthday==null?'':formatDate(user.Birthday) @tap=Time()>
+				</div>
+			</form>
+			<!--<ul class="mui-table-view">
+				<li class="mui-table-view-cell">
+					<input class="mui-pull-right mui-input-clear jiange" :value=user.Cname>
+				</li>
+				<li class="mui-table-view-cell">
+					<a data-wid="changephone">电话</a><input class="mui-pull-right mui-input-clear jiange" :value=user.MobilePhone>
+				</li>
+				<li class="mui-table-view-cell">
+					<a data-wid="changeqq">QQ号</a><input class="mui-pull-right mui-input-clear jiange" :value=user.QQ>
+				</li>
+				<li class="mui-table-view-cell">
+					<a data-wid="changebirthday">生日</a><input class="mui-pull-right mui-input-clear jiange" :value=user.Birthday==null? "":formatDate(user.Birthday)>
+				</li>
+			</ul>-->
+
+		</div>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript" src="../js/mui.picker.min.js"></script>
+		<script type="text/javascript">
+			mui.init()
+			mui.plusReady(function() {
+				//关闭等待框
+				plus.nativeUI.closeWaiting();
+				//显示当前页面
+				mui.currentWebview.show("slide-in-right", 300);
+			});
+
+			var vm = new Vue({
+
+				el: ".mui-content",
+				data: {
+					user: JSON.parse(localStorage.TOKEN_USER),
+					Group: JSON.parse(localStorage.TOKEN_GROUP),
+					Post: localStorage.TOKEN_POST,
+				},
+				methods: {}
+			})
+			if(vm.user.Birthday != null) {
+				$(".Birthday").attr("disabled", "disabled");
+			}
+			//时间格式处理
+			function formatDate(date) {
+				var datetime;
+				if(date != null) {
+					var a = date.split('T');
+					datetime = a[0].substr(-5, 5);
+				}
+				return datetime;
+			}
+
+			function Time() {
+				document.activeElement.blur();
+				if(vm.user.Birthday == null) {
+					var dtPicker = new mui.DtPicker({
+						type: "date", //设置日历初始视图模式 
+						labels: ['年', '月', '日'], //设置默认标签区域提示语 
+					});
+					dtPicker.show(function(e) {
+						$(".Birthday").val(e.toString().substr(-5, 5));
+						//						$(".Birthday").val(e.toString().substr(-5, 5));
+					})
+				}
+			}
+
+			window.addEventListener('add', function(event) {
+				//修改姓名
+				if($('.Cname').val() == '') {
+					return mui.alert('请输入姓名');
+
+				} else if(!/[\u4E00-\u9FA5]/.test($('.Cname').val())) {
+					return mui.alert('请输入中文');
+
+				}
+				if($('.MobilePhone').val() == '') {
+					return mui.alert('请输入电话');
+
+				} else if(!/^1[3|4|5|8][0-9]\d{4,8}$/.test($('.MobilePhone').val())) {
+					return mui.alert('手机号格式不正确');
+
+				}
+				if($('.QQ').val() == '') {
+					return mui.alert('请输入qq');
+
+				} else if(!/[1-9][0-9]{4,}/.test($('.MobilePhone').val())) {
+					return mui.alert('QQ号格式不正确');
+
+				}
+				if($('.Birthday').val() == '') {
+					return mui.alert('请输入生日');
+
+				}
+				//判断网络连接
+				if(plus.networkinfo.getCurrentType() == plus.networkinfo.CONNECTION_NONE) {
+					return mui.alert("连接网络失败，请稍后再试");
+				}
+				// 调用ajax  
+				$.ajax({
+					type: "post",
+					url: appServiceApiUrl+'/API/user.ashx?type=changeuserinfo',
+					data: {
+						"userId": JSON.parse(localStorage.TOKEN_USER).Id,
+						"txtname": $(".Cname").val(),
+						"phone": $(".MobilePhone").val(),
+						"QQ": $(".QQ").val(),
+						"birthday": $(".Birthday").val()
+					},
+					dataType: "json",
+					success: function(data) {
+						if(data.code != "ok") {
+							// 如果密码错误，提示一下信息  
+							mui.alert(data.msg, "修改失败", "关闭");
+							return;
+						}
+						mui.toast("修改成功");
+						localStorage.setItem("TOKEN_USER", JSON.stringify(data.user));
+						//关闭当前窗口
+						setTimeout(function() {
+							mui.back();
+						}, 150)
+//						plus.webview.getWebviewById("my-profile").reload();
+					},
+					error: function(XMLHttpRequest, textStatus, errorThrown) {
+						//						mui.alert(XMLHttpRequest.status);
+						//                      mui.alert(XMLHttpRequest.readyState);
+						//                      mui.alert(textStatus);
+						mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+					}
+				})
+			})
+			//点击事件
+			//		mui('.mui-table-view-cell').on('tap', 'a', function() {
+			//			var href = this.getAttribute('href');
+			//
+			//			//非plus环境，直接走href跳转
+			//			if(!mui.os.plus) {
+			//				location.href = href;
+			//				return;
+			//			}
+			//
+			//			var id = this.getAttribute("data-wid");
+			//			if(!id) {
+			//				id = href;
+			//			}
+			//
+			//			if(href && ~href.indexOf('.html')) {
+			//				//打开窗口的相关参数
+			//				var options = {
+			//					styles: {
+			//						popGesture: "close",
+			//						bouncez: "vertical"
+			//					},
+			//					extras: {
+			//						value:this.childNodes[1].textContent
+			//					}
+			//				};
+			//
+			//				options.styles.titleNView = {
+			//					autoBackButton: true,
+			//					backgroundColor: '#16A2FF',
+			//					titleText: this.childNodes[0].data,
+			//					titleColor: '#fff',
+			//					buttons: [{
+			//					text: '完成',
+			//					float: 'right',
+			//					fontSize: '16px',
+			//					onclick: function() {
+			//						var records_edit = plus.webview.getWebviewById(id);
+			//
+			//						mui.fire(records_edit, 'add');
+			//
+			//					}
+			//				}],
+			//				};
+			//
+			//				options.show = {
+			//					aniShow:"pop-in",
+			//					duration:300
+			//				}
+			//				//有原生标题的情况下，就不需要waiting框了
+			//				options.waiting = {
+			//					autoShow: false
+			//				}
+			//
+			//				//打开新窗口
+			//				mui.openWindow(href, id, options);
+			//			}
+			//		});
+		</script>
+	</body>
+
+</html>

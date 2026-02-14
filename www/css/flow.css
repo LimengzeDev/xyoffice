@@ -1,0 +1,491 @@
+
+.btn, .btnRed, .btnYellow, .btnGreen, .btnGray { border-radius: 2px; cursor: pointer; color: #fff; padding: 4px 10px; display: inline-block; font-size: 12px; line-height: normal; text-decoration: none; }
+.btn { background-color: #337ab7; border: 1px solid #2e6da4; }
+    .btn:hover { background-color: #286090; border: 1px solid #204d74; }
+.btnRed { background-color: #c9302c; border: 1px solid #d43f3a; }
+    .btnRed:hover { background-color: #c9302c; border: 1px solid #ac2925; }
+.btnYellow { background-color: #ff9600; border: 1px solid #eea236; height: 26px; }
+    .btnYellow:hover { background-color: #ec971f; border: 1px solid #d58512; }
+.btnGreen { background-color: #5cb85c; border: 1px solid #4cae4c; }
+    .btnGreen:hover { background-color: #449d44; border: 1px solid #398439; }
+.btnGray { background-color: #fff; border: 1px solid #ccc; color: #333; }
+mask .btnGray:hover { background-color: #e6e6e6; border: 1px solid #adadad; }
+
+.btn2 { border-style: none; border-color: inherit; border-width: medium; cursor: pointer; background: url('/Admin/images/btn_bg2.gif') no-repeat 0 0; color: #FFFFFF; padding-bottom: 4px; cursor: pointer; height: 26px; }
+.footer {
+				height: 50px;
+				position: fixed;
+				top: 2px;
+				z-index: 999;
+				text-align: center;
+				display: none;
+		}
+.submit { margin:10px auto;text-align: center;}
+body {
+    line-height: 24px;
+    font: 14px Helvetica Neue, Helvetica, PingFang SC, \5FAE\8F6F\96C5\9ED1, Tahoma, Arial, sans-serif;
+    font-style: normal;
+    font-variant-ligatures: normal;
+    font-variant-caps: normal;
+    font-variant-numeric: normal;
+    font-variant-east-asian: normal;
+    font-weight: normal;
+    font-stretch: normal;
+    font-size: 14px;
+    line-height: 24px;
+    font-family: "Helvetica Neue", Helvetica, "PingFang SC", 微软雅黑, Tahoma, Arial, sans-serif;
+}
+
+/* 模板列表 */
+
+.template-list {
+    display: block;
+    border: 1px solid #d9d9d9;
+    padding: 11px 30px 11px 15px;
+    width: auto;
+    height: 150px;
+    overflow: hidden;
+    overflow-y: scroll;
+}
+
+.template-list .items {
+    display: inline-block;
+}
+
+/* 模板项目 */
+
+.template-item {
+    background: #fff;
+    line-height: 32px;
+    text-decoration: none;
+    overflow: hidden;
+    cursor: pointer;
+    margin: 5px;
+    color: #333;
+    text-align: center;
+    border-radius: 2px;
+    -webkit-border-radius: 2px;
+    -moz-border-radius: 2px;
+    -ms-border-radius: 2px;
+    -o-border-radius: 2px;
+    float: left;
+    transition: all .2s ease;
+    display: block;
+}
+
+/* 模板render中，被选中的项目的样式 */
+
+/* .template-list .sortable-chosen {
+   
+} */
+
+/* 模板render中，不显示样例 */
+
+.template-list .template-clone {
+    display: none;
+}
+
+/* 模板项目中span的样式 */
+
+.template-item span {
+    position: relative;
+    height: 36px;
+    width: 118px;
+    text-indent: 12px;
+    text-align: left;
+    line-height: 35px;
+    border: 1px solid #ddd;
+    display: block;
+}
+
+/* 表单列表 */
+
+.form-list {
+    display: block;
+    border: 1px solid #d9d9d9;
+    padding: 9px 10px 19px;
+    width:auto;
+    margin-top: 10px;
+    min-height: 200px;
+}
+
+.form-list .items {
+    position: relative;
+}
+
+/* 设置在表单render中，样例显示 */
+
+.form-list .ghost {
+    display: block;
+    opacity: 0.7;
+}
+
+/* 设置在表单render中，原模板item隐藏 */
+
+.form-list .ghost .template-item {
+    display: none;
+}
+
+/* 表单中项目样式 */
+
+.form-item {
+    position: relative;
+    margin-bottom: 15px;
+    clear: both;
+}
+
+.form-list .form-item {
+    background: #fafafa;
+    border: 1px dashed #ccc;
+    margin-top: 8px;
+    padding: 6px;
+    max-width: 673px;
+}
+
+.form-list .form-item:after {
+    content: '\20';
+    clear: both;
+    display: block;
+    height: 0;
+}
+
+.form-list .icons {
+    display: none;
+    position: absolute;
+    top: -9px;
+    right: -9px;
+}
+
+.form-list .form-item:hover .icons {
+    display: inline-block;
+}
+
+.form-list .icons .icon-delete {
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+    display: block;
+    background: url(../images/delete.png) no-repeat center;
+}
+
+.form-config {
+    background: rgb(255, 255, 255);
+    /* box-shadow: rgba(100, 100, 100, 0.2) 0px 1px 6px; */
+    /* border-radius: 3px; */
+    transition: all 0.03s ease-in-out, visibility 0.03s ease-in-out;
+    width: 430px;
+    /* border: 1px solid rgb(204, 204, 204); */
+    margin: 10px auto;
+    padding-right: 20px;
+}
+
+.config-item {
+    background: #fff;
+    margin-top: 2px;
+    padding: 6px;
+    position: relative;
+    max-width: 673px;
+    margin-bottom: 2px;
+    clear: both;
+}
+
+/* 表单中label样式 */
+
+.form-label {
+    float: left;
+    display: block;
+    padding: 15px 0;
+    width: 80px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: left;
+}
+
+/* 表单中input的父级容器样式 */
+
+.input-block {
+    margin-left:auto;
+    min-height: 36px;
+    position: relative;
+    line-height: 36px;
+}
+
+.input-inline {
+    width: auto;
+    margin-right: 10px;
+    display: inline-block;
+    vertical-align: middle;
+    padding-top: 7px;
+}
+
+input[type="checkbox"] {
+    margin-top: -2px;
+    margin-bottom: 1px;
+    vertical-align: middle;
+}
+
+input[type="radio"] {
+    margin-top: -1px;
+    margin-bottom: 1px;
+    vertical-align: middle;
+}
+
+/* 表单中的input的样式 */
+
+.form-input {
+    display: block;
+    width: 100%;
+    padding-left: 10px;
+    height: 38px;
+    line-height: 1.3;
+    line-height: 38px\9;
+    border-width: 1px;
+    border-style: solid;
+    background-color: #fff;
+    border-radius: 2px;
+    border-color: #e6e6e6;
+    outline: 0;
+    -webkit-appearance: none;
+    transition: all .3s;
+    -webkit-transition: all .3s;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    font-weight: inherit;
+    margin: 0;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+.form-textarea {
+    display: block;
+    width: 100%;
+    border-width: 1px;
+    border-style: solid;
+    background-color: #fff;
+    border-radius: 2px;
+    border-color: #e6e6e6;
+    position: relative;
+    outline: 0;
+    -webkit-appearance: none;
+    transition: all .3s;
+    -webkit-transition: all .3s;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+    margin: 0;
+    min-height: 100px;
+    height: auto;
+    line-height: 20px;
+    padding: 6px 10px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    font-weight: inherit;
+}
+
+.form-select {
+    display: block;
+    width: 120px;
+    padding-left: 10px;
+    height: 38px;
+    line-height: 1.3;
+    line-height: 38px\9;
+    border-width: 1px;
+    border-style: solid;
+    background-color: #fff;
+    border-radius: 2px;
+    border-color: #e6e6e6;
+    margin: 0;
+    outline: 0;
+    /* -webkit-appearance: none; */
+    transition: all .3s;
+    -webkit-transition: all .3s;
+    box-sizing: border-box;
+}
+
+.from-upload {
+    cursor: pointer;
+    color: #fff;
+    padding: 6px 10px;
+    font-size: 12px;
+   /* width: 85px;*/
+}
+.form-option {
+    height: 36px;
+    padding-left: 20px;
+    padding: 0 10px;
+    line-height: 36px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* radio group */
+
+.form-radio-group {
+    display: inline-block;
+}
+
+/* radio item */
+
+.form-radio {
+    margin-right: 8px;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+/* radio vertical */
+
+.form-radio-group-vertical .form-radio {
+    display: block;
+}
+
+/* radio span */
+
+.form-radio span {
+    margin: 0px 5px;
+}
+
+/* checkbox group */
+
+.form-checkbox-group {
+    display: inline-block;
+}
+
+/* checkbox item */
+
+.form-checkbox {
+    margin-right: 8px;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+/* checkbox vertical */
+
+.form-checkbox-group-vertical .form-checkbox {
+    display: block;
+}
+
+/* checkbox span */
+
+.form-checkbox span {
+    margin: 0px 5px;
+}
+
+.flow-list {
+    position: relative;
+}
+
+.flow-level {
+    background: #fff;
+    border: 1px solid #e1e1e1;
+    width: 332px;
+    height: 84px;
+    margin-bottom: 40px;
+    position: relative;
+}
+
+.flow-level .order {
+    float: left;
+    width: 55px;
+    background: #f5f5f5;
+    font-size: 24px;
+    line-height: 84px;
+    text-align: center;
+    margin-right: 20px;
+}
+
+.flow-level .info {
+    line-height: 27px;
+}
+
+.addflow {
+    background: #fff;
+    border: 1px dashed #24a4ff;
+    width: 332px;
+    height: 48px;
+    position: relative;
+    font-size: 12px;
+    color: #0095ff;
+    text-align: center;
+    -moz-user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    cursor: pointer;
+    transition: all .3s ease;
+    padding-top: 8px;
+    margin-bottom: 20px;
+}
+
+.flow-level .icons {
+    display: none;
+    position: absolute;
+    top: -9px;
+    right: -9px;
+}
+
+.flow-level .icons .icon-delete {
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+    display: block;
+    background: url(../images/delete.png) no-repeat center;
+}
+
+.flow-level:hover .icons {
+    display: inline-block;
+}
+
+.level-line {
+    border-left: 1px dashed #979797;
+    position: absolute;
+    top: 43px;
+    bottom: 100px;
+    left: 27px;
+    width: 0;
+}
+/* 审批level配置页 类型提示 */
+.approval-type-tip {
+    display: inline-block;
+    font-size: 12px;
+    color: #999;
+    line-height: 20px;
+    margin-right: 6px;
+}
+.carbon-copy 
+{
+     white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+.check-user
+{
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+.layui-laydate-range
+{
+    width:90% !important;
+}
+.flow-line{
+   width: 0;
+    /* height: 20px; */
+    border: 1px solid;
+    top: 55px;
+    position: absolute;
+    margin-left: 17px;
+    color: #ccc;
+    bottom: 56px;
+}
+.flow-table
+{
+    width:100%;
+}
+.applyno
+{
+	padding-top: 13px;
+}
+#file_list .file_delete { background: url(../js/jquery.uploadify-v3.1/uploadify-cancel.png) no-repeat; height: 18px; width: 18px; display: inline-block; cursor: pointer; margin-left: 5px; }

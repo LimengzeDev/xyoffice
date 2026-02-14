@@ -1,0 +1,166 @@
+/*****************************全局*****************************/
+
+body {
+	font-family: 微软雅黑, 宋体, Arial;
+	width: 100%;
+	height: 100%;
+	background-color: #EFEFF4;
+}
+a:focus,
+a:hover {
+	text-decoration: none;
+}
+
+
+/***************************提示信息*************************/
+
+.info {
+	color: #888888;
+	padding: 10px;
+}
+
+.error {
+	color: rgb(241, 107, 107);
+}
+
+
+/**********************内容区域***********************/
+
+.group-title {
+	height: 29px;
+	line-height: 29px;
+	margin: auto 0;
+	font-size: 13px;
+	color: #919191;
+	padding-left: 10px;
+	background-color: #EFEFF4;
+}
+
+.panel-group {
+	margin-bottom: 0;
+}
+
+.panel-group .panel {
+	border-radius: 0;
+	border: none;
+	box-shadow: none;
+}
+
+.panel-group .panel:last-child {
+	border-bottom: none;
+}
+
+.panel-group .panel+.panel {
+	margin-top: 0;
+}
+
+.panel-heading {
+	padding: 10px 0;
+	/* margin: 3px; */
+}
+
+.panel-heading a {
+	display: block;
+}
+
+.panel-title span {
+	display: inline-block;
+	height: 48px;
+	line-height: 48px;
+}
+
+.panel-title .name {
+	font-size: 16px;
+	/*font-weight: bold;*/
+}
+
+.panel-title .post {
+	color: #999;
+	font-size: 12px;
+	text-align: right;
+	/*margin-left: 20px;*/
+}
+
+.panel-title .avatar {
+	width: 48px;
+	height: 48px;
+	line-height: 48px;
+	max-width: 48px;
+	/*margin: 10px 15px 10px 0;*/
+	/*margin: 2px 8px 2px 0;*/
+	margin-right: 8px;
+	border-radius: 50%;
+	display: inline-block;
+	background-color: #3296FA;
+	color: #fff;
+	font-size: 16px;
+	border: none;
+	vertical-align: middle;
+	text-align: center;
+}
+
+.panel-title .avatar img {
+	border: none;
+	border-radius: 50%;
+	width: 48px;
+	height: 48px;
+}
+
+.panel-body {
+	padding: 15px;
+	padding-left: 0;
+	margin: 0 8px;
+	color: #888;
+	font-size: 14px;
+	border-top: 1px dashed #efefef;
+	-webkit-user-select: text;
+}
+
+.panel-body:first-child {
+	border-top: none;
+}
+
+.panel-body span {
+	-webkit-user-select: text;
+}
+
+.panel-body i {
+	color: #929292;
+	margin-right: 8px;
+}
+
+.panel-body .phone {
+	display: inline-block;
+}
+
+.panel-body .call {
+	float: right;
+}
+
+.panel-body i.icon-addadressbook,
+.panel-body i.icon-bohao {
+	font-size: 32px;
+	color: #FF943E;
+	margin-right: 0;
+}
+
+.contact-count{
+	color: #999;
+	font-size: 16px;
+	text-align: center;
+	margin: 15px auto;
+}
+/************覆盖mui***********/
+
+.mui-content{	
+	background-color: #EBEBEB;
+}
+
+.mui-table-view-cell:after {
+	left: 0;
+	background-color: #eaeaea;
+}
+
+.mui-table-view-cell.mui-collapse.mui-active {
+	margin-top: 0;
+}

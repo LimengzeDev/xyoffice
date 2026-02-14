@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>上月排行</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link href="../css/iconfont.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/contact.css" />
+		<style>
+			.mui-table-view:before{
+				top:0;
+				height: 0;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<div class="panel-group" style="position: absolute; z-index: 999;width: 100%; height: 12px;">
+				<ul class="mui-table-view">
+					<li class="mui-table-view-cell" style="height: 29px;padding: 0 15px;">
+						<a class="panel-title panel-heading mui-row" style="font-size:13px;color:#color:#919191;background-color:#EFEFF4;padding: 0;">
+							<span class="post mui-col-sm-2 mui-col-xs-2 mui-text-center">排名</span>
+							<span class="post mui-col-sm-3 mui-col-xs-3 mui-text-center">姓名</span>
+							<span class="post mui-col-sm-3 mui-col-xs-3">积分</span>
+							<span class="post mui-col-sm-3 mui-col-xs-3">花数</span>
+						</a>
+					</li>
+				</ul>
+			</div>
+			<div class="mui-scroll-wrapper" style="padding-top: 29px;">
+				<div class="mui-scroll">
+					<div class="panel-group">
+						<ul class="mui-table-view">
+							<li class="mui-table-view-cell" v-for="(user,index) in users">
+								<a class="panel-title panel-heading mui-row">
+									<span class="mui-col-sm-2 mui-col-xs-2 mui-text-center icon iconfont" v-bind:style="{color: index==0 ? '#ed5e7b' :index==1? '#f3be33':index==2? '#78d971':'#f65a3b',fontSize:index<3? '35px':'20px'}"
+									 v-text="index>2?index+1:''" v-bind:class="[index==0 ? first :index==1? second:index==2? third:'']" v-text="index>2?index+1:''"></span>
+									<span class="avatar mui-col-sm-3 mui-col-xs-3 " v-if="user.Tximg.trim()==''" v-text="user.Cname.substr(name.length - 2)"></span>
+									<span class="avatar mui-col-sm-3 mui-col-xs-3 " v-else><img :src="appSiteUrl+user.Tximg.trim()+'?'+(new Date()).getTime()"
+										 alt="" /></span>
+									<span class="name mui-col-sm-1 mui-col-xs-1" v-text="user.Cname"></span>
+									<span class="post mui-col-sm-3 mui-col-xs-3" v-text="user.Score"></span>
+									<span class="post mui-col-sm-3 mui-col-xs-3" v-text="user.Count"></span>
+								</a>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+		<script type="text/javascript" src="../js/app.js"></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript">
+			mui.init();
+
+			mui.plusReady(function() {
+				//初始化scroll
+				mui('.mui-scroll-wrapper').scroll({
+					indicators: false, //是否显示滚动条
+					deceleration: 0.0006 //flick 减速系数，系数越大，滚动速度越慢，滚动距离越小，默认值0.0006
+				});
+			});
+			//vue开始
+			var vm = new Vue({
+				el: '.mui-content',
+				data: {
+					users: [],
+					first: 'icon-paiming1',
+					second: 'icon-paiming2',
+					third: 'icon-paiming4',
+				},
+				methods: {
+
+				},
+				mounted: function() {
+					//ajax 获取后台数据开始
+					$.getJSON(appServiceApiUrl + "/API/contact.ashx", {
+							"action": "GetRankUser",
+						},
+						function(json) {
+							vm.users = json
+						});
+				}
+			});
+		</script>
+	</body>
+
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>筛选</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/flow.css" />
+		<style>
+			.floatright{
+				float: right;
+				
+			}
+			.mui-row{
+				border-bottom: 1px solid #DDDDDD;
+			}
+			.form-list
+			{
+				min-height: 0;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<form id="form1" class="mui-input-group" enctype="multipart/form-data" method="post">
+				<div class="form-list" style="padding:10px;">
+					<div class="items mui-row">
+						<label class="form-label">申请流程</label>
+						<a class="mui-navigate-right"></a>
+						<div class="input-inline floatright">
+							<select class="form-select" v-model="flowId">
+								<option v-for="op in options" :value="op.Id" v-text="op.FlowName"></option>
+							</select>
+						</div>
+					</div>
+					<div class="items mui-row">
+						<label class="form-label">状态</label>
+						<a class="mui-navigate-right"></a>
+						<div class="input-inline floatright">
+							<select class="form-select" v-model="status">
+								<option v-for="sa in statuses" :value="sa.id" v-text="sa.value"></option>
+							</select>
+						</div>
+					</div>
+					<div class="items">
+						<label class="form-label">关键字</label>
+						<div class="input-inline " style="padding-right: 10px;">
+							<input class="form-input" type="text" placeholder="编号" v-model="keywords" />
+						</div>
+					</div>
+				</div>
+
+			</form>
+		</div>
+		<script type="text/javascript" src="js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript">
+			mui.init()
+
+			function getDefaultData() {
+				return {
+					where: '',
+					options: [],
+					statuses: [],
+					keywords: "",
+					flowId: "0",
+					status: "0",
+				}
+			}
+			var vm = new Vue({
+				el: '.mui-content',
+				data: getDefaultData(),
+				mounted: function() {
+					$.ajax({
+							type: 'get',
+							url: appServiceApiUrl+'/api/flow.ashx?action=getflowbytype',
+							data: {
+								type: 2
+							},
+							dataType: 'json',
+							sync: false,
+							success: function(result) {
+								if(result.length > 0) {
+									vm.options = result;
+									vm.options.unshift({
+										"type": 0,
+										"FlowName": "全部流程",
+										"Id": "0"
+									});
+									if(vm.flowId != "0") {
+										vm.flowId = vm.flowId.toLowerCase();
+									}
+								}
+							}
+						})
+					$.ajax({
+						type: 'get',
+						url: appServiceApiUrl+'/api/flow.ashx?action=getstatus',
+						data: {},
+						dataType: 'json',
+						success: function(result) {
+							if(result != null) {
+								vm.statuses = result;
+							}
+						}
+					})
+
+				},
+				methods: {
+
+				}
+			});
+			window.addEventListener('check', function(event) {
+				vm.where += "[{";
+
+				vm.where += "\"categoryId\":\"" + vm.categoryId + "\",";
+				vm.where += "\"flowId\":\"" + vm.flowId + "\",";
+				vm.where += "\"status\":\"" + vm.status + "\",";
+				vm.where += "\"keywords\":\"" + vm.keywords + "\"";
+
+				vm.where += "}]";
+
+				var where = JSON.stringify(vm.where);
+				//获取父页面
+				var main = plus.webview.getWebviewById("trip-applylist");
+				//自定义事件,
+				mui.fire(main, 'setwhere', {
+					where: where
+				});
+				//                  //关闭子页面
+				mui.back();
+			})
+		</script>
+	</body>
+
+</html>

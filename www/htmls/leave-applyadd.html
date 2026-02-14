@@ -1,0 +1,276 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../js/layDate-v5.0.9/theme/default/laydate.css">
+		<link rel="stylesheet" href="../js/jquery.uploadify-v3.1/uploadify.css">
+		<link href="../css/flow.css" rel="stylesheet" />
+		<link href="../css/iconfont.css" rel="stylesheet" />
+		<style>
+			input[type="file"]::-webkit-file-upload-button {border: none; position: absolute;right:10px; top:15px;width: 32px;height: 32px;overflow: hidden;line-height: 20em;background:url(../imgs/upload.jpg) no-repeat;z-index: 2;}
+			.submit {
+				width: 100%;
+				padding: 10px;
+				margin-top: 5px;
+				margin-left: 10%;
+			}
+			
+			.foot {
+				height: 50px;
+				position: fixed;
+				bottom: 2px;
+			}
+			.content {
+				padding-bottom: 50px;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="content">
+			<div class="form-list" style="min-height:0; padding:0 10px;">
+            <div class="items ">
+            <div class="form-item">
+                <label class="form-label">申请流程</label>
+                <div class="input-inline">
+                    <select class="form-select" v-model="flowId"  @change="getFlowconfig">
+                        <option v-for="op in options" :value="op.Id" v-text="op.FlowName"></option>
+                    </select>
+                </div>
+                </div></div>
+            <div class="items "><div class="form-item"><label class="form-label">申请编号</label><div class="input-inline applyno" v-text="applyno"></div></div></div>
+            <form-renders v-for="(element,index) in formItems" :key="index" :index="index" :ele="element.ele" :obj="element.obj || {}"
+                @handler-value-change="handlerValueChange">
+            </form-renders>
+            <div class="items" v-if="mode==0">
+                <div class="form-item">
+                    <label class="form-label">审批人</label>
+                    <div class="input-block">
+                        <input id="txtchecker" class="form-input" style="width:90%;float: left;" type="text" v-model="checker" readonly />
+                        <div style="text-align:center;float:left;"><span v-on:click="choosechecker();" style="padding-left: 10px;font-size: 20px;"  class="icon iconfont icon-account" ></span></div>
+                        <input type="hidden" id="hidcheck" />
+                    </div>
+                </div>
+            </div>
+            <div class="items" v-if="mode!=0">
+				<flow-show v-for="(element,index) in flowdata" :key="index" :label="element.label" :text="element.text" :name="element.name" :mark="element.mark" :id="element.id" :status="element.status" :time="element.time" :img="element.img.split('|')[0]"></flow-show>
+            </div>
+        </div>
+         
+		</div>
+		<div class="mui-col-sm-10 mui-col-xs-10 foot">
+			<button type="button" id="btnsubmit" class="mui-col-sm-10 mui-btn mui-btn-primary submit" onclick="submit()">提  交</button>
+		</div>
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script src="../js/jquery-1.8.3.min.js"></script>
+    	<script src="../js/layDate-v5.0.9/laydate.js"></script>
+    	<script src="../js/jquery.uploadify-v3.1/jquery.uploadify-3.1.js"></script>
+    	<script src="../js/jquery.uploadify-v3.1/UploadFile.js"></script>
+	    <script src="../js/layer/layer.js"></script>
+	    <script src="../js/vue.min.js"></script>
+	    <script src="../js/controls/input.js"></script>
+	    <script src="../js/controls/checkbox.js"></script>
+	    <script src="../js/controls/radio.js"></script>
+	    <script src="../js/controls/select.js"></script>
+	    <script src="../js/controls/textarea.js"></script>
+	    <script src="../js/controls/calendara.js"></script>
+	    <script src="../js/controls/calendarb.js"></script>
+	    <script src="../js/controls/uploadfile.js"></script>
+	    <script src="../js/render/form-renders.js"></script>
+	    <script src="../js/controls/userselect.js"></script>
+	    <script src="../js/render/flow-show.js"></script>
+		<script type="text/javascript">
+			mui.init({
+			beforeback: function() {
+				//获得列表界面的webview
+				var list = plus.webview.getWebviewById("leave-applylist");
+				//触发列表界面的自定义事件（renovate）,从而进行数据刷新
+				mui.fire(list, 'renovate');
+				//返回true，继续页面关闭逻辑
+				return true;
+			}
+		})
+			var vm = new Vue({
+            el: '.content',
+            data: {
+                options:[],
+                formItems: [],
+                formData: {},
+                id: '',
+                flowId:'',
+                applyno:"",
+                checker:"",
+                checkerid:"",
+                userid:JSON.parse(localStorage.TOKEN_USER).Id,
+                mode:"",
+                flowdata:{},
+            },
+            computed: {},
+            methods: {
+                getFlow: function () {
+                    var _self = this;
+                   
+                        $.ajax({
+                            type: 'get',
+                            url: appServiceApiUrl+'/api/flow.ashx?action=getflowbytype',
+                            data: {type:1},
+                            dataType: 'json',
+                            sync: false,
+                            success: function (result) {
+                                if (result !=null) {
+                                    _self.options = result;
+                                    if(_self.flowId &&_self.flowId !="")
+                                    {
+                                        _self.flowId = vm.flowId.toLowerCase();
+                                    }
+                                    else
+                                    {
+                                        _self.flowId =_self.options[0].Id;
+                                    }
+                                       
+                                    _self.getFlowconfig(); 
+                                }
+                            }
+                        })
+                },
+                getFlowconfig: function () {
+                    var _self = this;
+                    this.formData ={};
+                    _self.formItems=[];
+                    $.ajax({
+                        type: 'get',
+                        url: appServiceApiUrl+'/api/flow.ashx?action=getmodel',
+                        data: {
+                            id: this.flowId
+                        },
+                        dataType: 'json',
+                        sync: false,
+                        success: function (result) {
+                            if (result.code == "0") {
+                                _self.formItems = JSON.parse(result.msg.formDesign);
+                                _self.getRecord();
+                                _self.applyno = result.applyno;
+                                if(_self.id !=null)
+                                {
+                                    _self.checker = result.checkername;
+                                    _self.checkerid = result.checkerid;
+                                }
+                                _self.mode = result.msg.mode;
+                                _self.flowdata = JSON.parse(result.flowdata);
+
+                            }
+                        }
+                    })
+                },
+                getRecord: function () {
+                    var _self = this;
+                    $.ajax({
+                        type: 'get',
+                        url: appServiceApiUrl+'/api/approve_record.ashx?action=getRecord',
+                        data: {
+                            id: this.id
+                        },
+                        dataType: 'json',
+                        success: function (result) {
+                            if (result.code == "0") {
+                                _self.formData = JSON.parse(result.msg);
+                                 _self.flowdata = JSON.parse(result.flowdata !="["?result.flowdata:"{}");
+                                $.each(_self.formData, function (i, n) {
+                                    if(n.value != undefined)
+                                    {
+                                        _self.formItems[i].obj["value"] = n.value;
+                                    }
+                                    else
+                                    {
+                                        _self.formItems[i].obj["value"] = n.text;
+                                    }
+                                   
+                                })
+                            }
+                        }
+                    })
+                },
+                handlerValueChange: function (id, label,name, text, value) {
+                    
+                    this.formData[id] = {
+                        label: label,
+                        name: name,
+                        text: text,
+                        value: value
+                    }
+                },
+                choosechecker:function(){
+                    var _self = this;
+                    chioseShenPi('txtchecker', 'hidcheck',0 ,function (data) {
+                        _self.checker = data.name;
+                        _self.checkerid = data.Id;
+                        $('#hidcheck').val(data.Id);
+                    });
+                },
+            },
+            beforeCreate:function() {
+                this.$nextTick(function () {
+                    this.getFlow();
+                })
+            },
+        })
+			     //监听自定义事件，获取详情
+			document.addEventListener('leave-applyadd', function(event) {
+				var id = event.detail.list.Id;
+				if(!id) {
+					return;
+				}
+				//前页传入的数据，直接渲染，无需等待ajax请求详情后
+				vm.id = id;
+				vm.flowId = event.detail.list.FlowGroupId;
+				 vm.getFlow();
+			});
+			function Validation() {
+						var flg = true;
+						for (var i = 0; i < vm.formItems.length; i++) {
+							if (vm.formItems[i].obj.require) //是否必填
+							{
+								if (vm.formData[i].text == "") {
+									mui.alert(vm.formItems[i].obj.label + "不能为空");
+									flg = false;
+								}
+							}
+			
+						}
+						return flg;
+					}
+					function submit() {
+						if (Validation()) {
+							$.ajax({
+								type: 'post',
+								url: appServiceApiUrl+'/api/approve_record.ashx?action=save',
+								data: {
+									id: vm.id,
+									formData: JSON.stringify(vm.formData),
+									flowId: vm.flowId,
+									checkerid: vm.checkerid,
+									UserId: vm.userid
+								},
+								dataType: 'json',
+								success: function (result) {
+									mui.alert(result.msg);
+									if (result.code == "0") {
+										// 跳转
+										//关闭当前窗口
+										setTimeout(function () {
+											mui.back();
+										}, 150)
+									}
+								}
+							})
+						}
+					}
+		</script>
+	</body>
+
+</html>

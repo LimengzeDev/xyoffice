@@ -1,0 +1,340 @@
+/*
+ 日报页daily
+ * */
+
+#daily .icon-success {
+	color: green;
+	font-weight: bold;
+	font-size: large;
+}
+
+#daily .icon-error {
+	color: red;
+}
+
+#daily .success {
+	color: green;
+}
+
+#daily .fail {
+	color: red;
+}
+
+#daily .mui-card-footer span {
+	margin-right: 0.3rem;
+}
+
+.search-daily {
+	margin-top: 0.6rem;
+	font-size: larger;
+	margin-right: 0.6rem;
+}
+
+#daily .add-daily {
+	width: 3.5rem;
+	height: 3.5rem;
+	border-radius: 51%;
+	padding: 0;
+	position: fixed;
+	top: 72%;
+	left: 63%;
+	text-align: center;
+	border: 4px rgba(153, 153, 153, 0.5) solid;
+}
+
+#daily .add-daily button {
+	position: relative;
+	width: 3rem;
+	height: 3rem;
+	margin: auto;
+	border-radius: 51%;
+	border: 5px rgba(179, 179, 179, 0.4) solid;
+	background: rgba(255, 255, 255, 0.3);
+	font-size: xx-large;
+	color: gainsboro;
+	padding: 0;
+	text-align: center;
+}
+
+.mui-card-header .icon-shanchu {
+	font-size: larger;
+}
+
+#daily .shanchu {
+	color: dodgerblue;
+}
+
+.daily_content {
+	width: 90%;
+	margin: auto;
+	height: 6rem;
+	padding: 1rem;
+	overflow: hidden;
+}
+
+.daily_content>p {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#search-input input[type=text] {
+	background: rgba(0, 0, 0, 0);
+	border: none;
+	padding: 0;
+	height: 2rem;
+	font-size: large;
+	margin-left: 0.4rem;
+}
+
+
+/*日报页单页的搜索单页面*/
+
+#search-input .mui-title {
+	height: 2.2rem;
+	margin-top: 0.3rem;
+	background: rgba(230, 230, 230, 0.8);
+	border-radius: 1rem;
+	padding-left: 0.6rem;
+	padding-top: 0;
+}
+
+.search-input {
+	margin-top: -0.2rem;
+}
+
+.often_use>ul {
+	background: rgba(0, 0, 0, 0);
+}
+
+
+/*
+ 日报详情daily-detail
+ * */
+
+.mui-card {
+	width: 100%;
+	margin: 20px 0;
+	/*padding:0 10px;*/
+}
+
+.daily_detail_title {
+	width: 100%;
+	height: 50px;
+	padding: 15px 10px;
+	background: white;
+	color: dimgrey;
+}
+
+.complete {
+	background-color: forestgreen;
+	height: 10px;
+}
+
+span.complete-progress {
+	background-color: whitesmoke;
+	height: 10px;
+	width: 60%;
+	font-size: 10px;
+	color: gray;
+	/*background-color: red;*/
+}
+
+span.complete-status {
+	color: #555555;
+	font-size: small;
+}
+
+
+/* 写日报add-daily
+		 * */
+
+form {
+	position: relative;
+}
+
+input[type=text] {
+	line-height: 21px;
+	width: 94%;
+	margin: 0 auto;
+	height: 30px;
+	padding: 0;
+	border: none;
+	border-bottom: 1px gainsboro solid;
+}
+
+.form-group {
+	position: relative;
+	margin-top: 20px;
+}
+
+.form-control {
+	display: block;
+	height: 40px;
+	width: 100%;
+	border: none;
+	border-radius: 0 !important;
+	font-size: 15px;
+	font-family: inherit;
+	font-weight: 300;
+	padding: 0;
+	padding-left: 15px;
+	background-color: transparent;
+	box-shadow: none;
+	border-bottom: 1px solid rgba(117, 117, 117, 0.15);
+}
+
+.form-control:focus {
+	border-bottom: 2px solid gainsboro;
+	outline: none;
+	box-shadow: none;
+	padding-left: 15px;
+}
+
+.form-control:focus~.form-highlight {
+	-webkit-animation: inputHighlighter 0.3s ease;
+	-moz-animation: inputHighlighter 0.3s ease;
+	animation: inputHighlighter 0.3s ease;
+}
+
+.float-label {
+	position: absolute;
+	left: 1rem;
+	top: 0;
+	font-size: 16px;
+	color: black;
+	font-weight: 300;
+	transition: 0.2s ease all;
+	-moz-transition: 0.2s ease all;
+	-webkit-transition: 0.2s ease all;
+}
+
+.form-control:focus~.float-label {
+	top: -15px;
+	font-size: 12px;
+	color: grey;
+}
+
+.form-control:valid~.float-label {
+	top: -15px;
+	font-size: 12px;
+	color: royalblue;
+}
+
+
+/*.form-control:valid~.float-label {
+	top: -15px;
+	font-size: 12px;
+	color: royalblue;
+}*/
+
+#daily_add ul li {
+	list-style: none;
+}
+
+.daily-add-input {
+	width: 100%;
+	height: auto;
+	display: none;
+}
+
+#daily_add .daily-add>.icon-add {
+	text-align: center;
+	color: white;
+	font-size: x-large;
+	font-weight: bold;
+}
+
+#daily_add .daily-add {
+	height: 2.5rem;
+	width: 100%;
+	padding: 0.6rem 1rem;
+	margin: 5px 0;
+	margin-top: -10px;
+	padding: 10px 15px;
+	background: white;
+	text-align: center;
+}
+
+#Add {
+	background: white;
+}
+
+.font-grey {
+	color: dimgrey;
+}
+
+#daily_add .textarea {
+	border: none;
+	margin: 0;
+}
+
+#Add .mui-card>.mui-card-header {
+	min-height: 24px;
+	height: 20px;
+	padding: 5px 15px;
+}
+
+#daily_add select {
+	margin: 0;
+	padding: 0;
+}
+
+#daily_add option {
+	width: 10%;
+}
+
+#daily_add .footer {
+	height: 4.6rem;
+	width: 100%;
+	position: fixed;
+	bottom: 0px;
+	background: whitesmoke;
+}
+
+#daily_add .submit {
+	height: 2.6rem;
+	bottom: 1rem;
+	margin-left: 2%;
+	border-radius: 5px;
+	position: fixed;
+	width: 96%;
+	background: dodgerblue;
+	text-align: center;
+	color: white;
+	line-height: 30px;
+	font-size: larger;
+	font: 500;
+}
+
+.submit-to {
+	margin-top: 5px;
+	margin-bottom: 70px;
+}
+
+.submit-to button {
+	margin-left: 10px;
+	border: none;
+	border-radius: 50%;
+	background: whitesmoke;
+	color: darkgray;
+	font-size: larger;
+	padding: 0;
+	margin-top: 5px;
+	width: 2.2rem;
+	height: 2.2rem;
+}
+
+.submit-to-person {
+	width: 2.6rem;
+	height: 2.6rem;
+	background: dodgerblue;
+	border-radius: 50%;
+	text-align: center;
+	color: white;
+	line-height: 45px;
+}
+
+#daily_add .upload {
+	margin-top: 1.2rem;
+}

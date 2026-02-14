@@ -1,0 +1,77 @@
+.mui-content{
+	margin-top: 20px;
+}
+.img {
+	position: absolute;
+	left: 10px;
+} 
+.mui-card {
+	margin: 0 30px 10px 50px;
+}
+.No-Read{
+	background-color: #FCF7DC;
+}
+.mui-card-content{
+	margin: 14px;
+}
+.icon-qingli{	
+	line-height: 40px;
+	font-size: 34px;
+}
+
+.timep {
+	margin-left: 32%;
+	background-color: #D1D2D2;
+	color: #F7F7F7;
+	width: 150px;
+	border-radius: 3px;
+}
+
+.jianju {
+	margin-bottom: 20px;
+}
+
+.namep {
+	margin-left: 50px;
+	margin-bottom: -5px;
+}
+.mui-card-footer
+{
+	padding: 0 0 0 10px;
+}
+/*未读*/
+
+.noread {
+	border: 1px solid red;
+	border-radius: 50%;
+	width: 6px;
+	height: 6px;
+	display: inline-block;
+	position: relative;
+	left: 50px;
+	background-color: red;
+}
+.mui-content
+{
+	padding-bottom: 15px;
+}
+/*底部*/
+nav .mui-checkbox {
+	padding: 8px;
+}
+
+nav input[type=checkbox] {
+	padding-top: 10px;
+}
+
+nav ._btn {
+	float: right;
+	padding-right: 10px;
+}
+#topPopover {
+				position: fixed;
+				top: 1px;
+				right: 1px;
+				width: 100%;
+			}
+			

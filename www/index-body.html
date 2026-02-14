@@ -1,0 +1,276 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link href="css/mui.min.css" rel="stylesheet" />
+		<link href="css/iconfont.css" rel="stylesheet" />
+		<style>			
+			.mui-content {
+				/*-webkit-overflow-scrolling: touch;
+				/*margin-bottom: 50px;*/
+			}
+			
+			.mui-table-view-cell:after {
+				background-color: #f2f2f2;
+			}
+			
+			.mui-content>.mui-table-view:first-child {
+				margin-top: 0;
+			}
+			
+			.mui-slider-handle:after {
+				content: "";
+				clear: both;
+			}
+			
+			.mui-table-view-cell {
+				width: 100%;
+				height: 60px;
+				line-height: 48px;
+				padding: 6px 10px;
+			}
+			
+			.mui-table-left {
+				font-size: 48px;
+				height: 48px;
+				width: 48px;
+			}
+			
+			.mui-table-cell {
+				padding-left: 10px;
+				padding-right: 2px;
+				width: 100%;
+			}
+			
+			.mui-table-cell:after {
+				content: "";
+				clear: both;
+			}
+			
+			.mui-table-cell .msg {
+				height: 24px;
+				line-height: 24px;
+			}
+			
+			.mui-table-cell .msg.info {
+				color: #aaa;
+				font-size: 13px;
+				word-space: nowrap;
+				word-break: nowrap;
+				/*文本强制不换行；*/
+				text-overflow: ellipsis;
+				/*文本溢出显示省略号；*/
+				overflow: hidden;
+				/*溢出的部分隐藏；*/
+			}
+			
+			.mui-table-right {
+				text-align: right;
+				min-width: 70px;
+				height: 48px;
+			}
+			
+			.mui-table-right:after {
+				content: "";
+				clear: both;
+			}
+			
+			.mui-table-right span {
+				float: right;
+				text-align: right;
+			}
+			
+			.mui-table-right .time {
+				display: block;
+				width: 100%;
+				height: 24px;
+				line-height: 24px;
+				font-size: 12px;
+				color: #aaa;
+			}
+			
+			.mui-table-right .badge {
+				font-size: 11px;
+				border-radius: 50%;
+				padding: 3px 5.5px;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content mui-scroll-wrapper" id="pullrefresh">
+			<div style="top: 60px; left:50%; margin-left: -100px; position: absolute;z-index: 0;">
+				<div style="width: 200px; text-align: center;color: #A6A6A6;  font-size: 13px;">&copy;南昌学云科技</div>
+			</div>
+				<div class="mui-scroll">
+						<ul class="mui-table-view">
+							<li class="mui-table-view-cell" v-for="cate in msgcates">
+								<div class="mui-slider-right mui-disabled">
+									<a class="mui-btn mui-btn-grey">置顶</a>
+									<a class="mui-btn mui-btn-red">删除</a>
+								</div>
+								<div class="mui-slider-handle" style="display: flex;">
+									<div :class="`mui-table-left iconfont `+cate.icon" :style="{'color':cate.color}"></div>
+									<div class="  mui-table-cell ">
+										<div v-if="cate.msg_content!=null" class="msg name" v-text="cate.name"></div>
+										<span v-else class="msg name" v-text="cate.name"></span>
+										<div v-if="cate.msg_content!=null" class="msg info" v-html="subStr(cate.msg_content,18)"></div>
+									</div>
+									<div class="mui-table-right">
+										<span v-if="cate.num>0" class="time" v-text="getDateDiff(cate.send_time)"></span>
+										<span v-if="cate.num>0" class="badge mui-badge mui-badge-danger" v-text="cate.num"></span>
+									</div>
+								</div>
+							</li>
+						</ul>
+					</div>
+			</div>
+
+		<script src="js/mui.min.js"></script>
+		<script src="js/zepto-1.2.js"></script>
+		<script type="text/javascript" src="js/vue.min.js"></script>
+		<script type="text/javascript">
+			//vue开始
+			var vm = new Vue({
+				el: '#pullrefresh',
+				data: {
+					msgcates: [],
+				},
+				computed: {},
+				methods: {
+					//限制内容字数
+					subStr: function(value, num) {
+						if(value != null) {
+							var newVal = value.replace(/<.*?>/g, "");
+							if(newVal.length > num) {
+								return newVal.slice(0, num) + "...";
+							} else {
+								return newVal;
+							}
+						}
+					}
+				}
+			});
+
+			//获取消息模块
+			function getMsgCate() {
+				console.log(11);
+				if(localStorage.TOKEN_USER != null) {
+					//ajax 获取后台数据开始
+					$.getJSON("http://192.168.1.8:8082/API/info.ashx", {
+							"action": "GetMsgCate",
+							"UserId": JSON.parse(localStorage.TOKEN_USER).Id,
+							"pid": "0"
+						},
+						function(json) {
+							vm.msgcates = json.dt;
+						});
+
+				}
+
+			}
+
+			//字符串转换为时间戳
+			function getDateTimeStamp(dateStr) {
+				return Date.parse(dateStr.replace(/-/gi, "/"));
+			}
+			//将传入的时间戳与当前时间戳进行比较，转换成几秒前、几分钟前、几小时前、几天前的形式。
+			function getDateDiff(dateStr) {
+				var publishTime = getDateTimeStamp(dateStr) / 1000,
+					d_seconds,
+					d_minutes,
+					d_hours,
+					d_days,
+					timeNow = parseInt(new Date().getTime() / 1000),
+					d,
+
+					date = new Date(publishTime * 1000),
+					Y = date.getFullYear(),
+					M = date.getMonth() + 1,
+					D = date.getDate(),
+					H = date.getHours(),
+					m = date.getMinutes(),
+					s = date.getSeconds();
+				//小于10的在前面补0
+				if(M < 10) {
+					M = '0' + M;
+				}
+				if(D < 10) {
+					D = '0' + D;
+				}
+				if(H < 10) {
+					H = '0' + H;
+				}
+				if(m < 10) {
+					m = '0' + m;
+				}
+				if(s < 10) {
+					s = '0' + s;
+				}
+
+				d = timeNow - publishTime;
+				d_days = parseInt(d / 86400);
+				d_hours = parseInt(d / 3600);
+				d_minutes = parseInt(d / 60);
+				d_seconds = parseInt(d);
+
+				if(d_days > 0 && d_days <= 3) {
+					return d_days + '天前';
+				} else if(d_days <= 0 && d_hours > 0) {
+					return d_hours + '小时前';
+				} else if(d_hours <= 0 && d_minutes > 0) {
+					return d_minutes + '分钟前';
+				} else if(d_seconds < 60) {
+					if(d_seconds <= 2) {
+						return '刚刚';
+					} else {
+						return d_seconds + '秒前';
+					}
+				} else if(d_days > 3 && d_days < 30) {
+					return M + '月' + D + '日';
+				} else if(d_days >= 30) {
+					return Y + '-' + M + '-' + D;
+				}
+			}
+			mui.init();
+			getMsgCate();
+//						mui.init({
+//							pullRefresh: {
+//								container: '#mescroll',
+//								down: {
+//									eight: 50, //可选,默认50.触发下拉刷新拖动距离,
+//									auto: true, //可选,默认false.首次加载自动下拉刷新一次
+//									contentdown: "下拉可以刷新", //可选，在下拉可刷新状态时，下拉刷新控件上显示的标题内容
+//									contentover: "释放立即刷新", //可选，在释放可刷新状态时，下拉刷新控件上显示的标题内容
+//									contentrefresh: "正在刷新...", //可选，正在刷新状态时，下拉刷新控件上显示的标题内容
+//									callback: pulldownRefresh
+//								}
+//							}
+//						});
+
+			/**
+			 * 下拉刷新具体业务实现
+			 */
+			function pulldownRefresh() {
+				getMsgCate();
+				setTimeout(function() {
+					mui('#pullrefresh').pullRefresh().endPulldownToRefresh(); //refresh completed
+				}, 1200);
+			}
+
+			mui.plusReady(function() {
+				mui('.mui-scroll-wrapper').scroll({
+					deceleration: 0.0006,
+					indicators: false //是否显示滚动条
+				});
+			})
+		</script>
+
+	</body>
+
+</html>

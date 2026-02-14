@@ -1,0 +1,511 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/mui.picker.min.css" />
+		<link rel="stylesheet" href="../css/iconfont.css" />
+		<style>
+			.submit {
+				width: 90%;
+				padding: 10px;
+				margin: 5px auto;
+				margin-left: 5%;
+			}
+			
+			.foot {
+				height: 50px;
+				position: fixed;
+				bottom: 2px;
+				width: 100%;
+			}
+					.upload {
+				margin-bottom: 50px;
+			}
+			
+			.upload1 {
+				padding: 4px 10px;
+				height: 20px;
+				line-height: 20px;
+				position: relative;
+				border: 1px solid #999;
+				text-decoration: none;
+				color: #666;
+			}
+			
+			.change {
+				position: absolute;
+				overflow: hidden;
+				right: 0;
+				top: 13px;
+				opacity: 0;
+			}
+			
+			.imgdel {
+				background-color: #000000;
+				color: #FFFFFF;
+				line-height: 16px;
+				border-radius: 50%;
+			}
+			
+			.response-img {
+				max-width: 100%;
+			}
+			.mui-content {
+				padding-bottom: 50px;
+			}
+			
+			.title {
+				padding: 10px 15px;
+				color: #000;
+				margin-bottom: 0;
+				background-color: #efeff4;
+			}
+			
+			.mui-input-group .mui-input-row:after {
+				height: 0;
+			}
+			
+			.mui-input-row {
+				border-bottom: 1px solid #eeeeee;
+				border-top: 1px solid #eeeeee;
+			}
+			.mui-input-row span {
+				font-size: 14px;
+				line-height: 10px;
+			}
+			
+			.mui-radio input[type=radio]
+			{
+				top: -7px;
+				right: auto;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<form id="form1" class="mui-input-group" enctype="multipart/form-data" method="post">
+				<div class="mui-row">
+					<p class="title">优先级</p>
+					<div class="mui-input-row">
+						<div class="mui-card-content-inner inner" id="level" :levelId=list.Level==''?4:list.Level @tap="level()">
+							<span>{{list.Level==1?'急':(list.Level==2?'高':(list.Level==3?'中':'低'))}}</span>
+						</div>
+					</div>
+				</div>
+				<p class="title">流程状态</p>
+				<div class="mui-input-row ">
+					<div class="mui-card-content-inner inner mui-row">
+						<span class="mui-col-xs-4 mui-radio ">
+						进行中
+						<input name="radio1" type="radio" value="0"  v-model="list.Status" >
+						</span>
+						<span class="mui-col-xs-4 mui-radio">
+						完成
+						<input name="radio1" type="radio" value="1" v-model="list.Status">
+						</span>
+						<span class="mui-col-xs-4 mui-radio">
+						关闭
+						<input name="radio1" type="radio" value="2" v-model="list.Status">
+						</span>
+					</div>
+				</div>
+			</form>
+			<div class="mui-card" datafld="">
+				<div class="mui-card-header">流程细目</div>
+				<div class="mui-card-content">
+					<div class="mui-card-content-inner inner">
+						<span>工作内容</span>
+						<textarea class="form-control mui-table-view-cell" spellcheck="true" name="Content" type="text"></textarea>
+					</div>
+					<div class="mui-card-content-inner inner">
+						<span>说明</span>
+						<textarea class="form-control mui-table-view-cell" spellcheck="true" name="Summary" type="text"></textarea>
+					</div>
+					<div class="mui-card-content-inner inner">
+						<span>期望时间</span>
+						<span class="time" v-text="list.HopeTime"></span>
+					</div>
+					<div class="mui-card-content-inner inner">
+						<span>完成度</span>
+						<input type="tel" class="progress" name="Progress" maxlength="3" style="width: 60px;" />%
+					</div>
+					<div class="mui-card-content-inner inner" id="BeginTime" onclick="Time(this,'BeginTime')">
+						<span>开始时间</span>
+						<span class="time BeginTime" ></span>
+					</div>
+					<div class="mui-card-content-inner inner" id="EndTime" onclick="Time(this,'EndTime')">
+						<span>完成时间</span>
+						<span class="time EndTime" ></span>
+					</div>
+					<div class="mui-card-content-inner inner" id="Current" Creator="" @tap="Creator(JSON.parse(localStorage.TOKEN_USER).Id)">
+						<span>负责人</span>
+						<span class="Current"></span>
+					</div>
+				</div>
+				<div class="mui-card-footer">
+					<div class="mui-card-link" style="position: absolute;top: 10px; right: 10px;" @tap="addItem()">
+						<a><span class="icon iconfont icon-add">新增</span></a>
+					</div>
+				</div>
+			</div>
+			<div>
+					<ul class="mui-table-view">
+						<li class="mui-table-view-cell">
+							<input type='file' id="qcontentfile" name="qcontentfile" runat="server" class="upload1 change" multiple />
+							<span>附件:</span><span class="iconfont icon-fujian mui-pull-right"></span>
+
+						</li>
+						<li class="mui-table-view-cell" id="qcontentImg">
+						</li>
+					</ul>
+				</div>
+		</div>
+		<div class="mui-col-sm-10 mui-col-xs-10 foot">
+			<button type="button" id="btnsubmit" class="mui-col-sm-10 mui-btn mui-btn-primary submit" onclick="submit()">提  交</button>
+		</div>
+		<div id="newitem" style="display: none;">
+			<div class="mui-card" datafld="">
+				<div class="mui-card-header">流程细目</div>
+				<div class="mui-card-content">
+					<div class="mui-card-content-inner inner">
+						<span>工作内容</span>
+						<textarea class="form-control mui-table-view-cell" spellcheck="true" name="Content" type="text"></textarea>
+					</div>
+					<div class="mui-card-content-inner inner">
+						<span>说明</span>
+						<textarea class="form-control mui-table-view-cell" spellcheck="true" name="Summary" type="text"></textarea>
+					</div>
+					<div class="mui-card-content-inner inner">
+						<span>期望时间</span>
+						<span class="hopetime"></span>
+					</div>
+					<div class="mui-card-content-inner inner">
+						<span>完成度</span>
+						<input type="tel" class="progress" name="Progress" maxlength="3" style="width: 60px;" />%
+					</div>
+					<div class="mui-card-content-inner inner" id="BeginTime" onclick="Time(this,'BeginTime')">
+						<span>开始时间</span>
+						<span class="time BeginTime" ></span>
+					</div>
+					<div class="mui-card-content-inner inner" id="EndTime" onclick="Time(this,'EndTime')">
+						<span>完成时间</span>
+						<span class="time EndTime" ></span>
+					</div>
+					<div class="mui-card-content-inner inner" id="Current" Creator="" @tap="Creator(JSON.parse(localStorage.TOKEN_USER).Id)">
+						<span>负责人</span>
+						<span class="Current"></span>
+					</div>
+				</div>
+				<div class="mui-card-footer">
+					<div class="mui-card-link" style="position: absolute;top: 10px; right: 10px;" onclick="delItem(this)">
+						<a><span class="icon iconfont icon-add">删除</span></a>
+					</div>
+				</div>
+			</div>
+		</div>
+		<input type="hidden" id="hidval-qcontentfile" />
+		<script type="text/javascript" src="../js/app.js" ></script>
+		<script src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript" src="../js/mui.picker.min.js"></script>
+		<script type="text/javascript">
+			mui.init({			beforeback: function() {
+					//获得列表界面的webview
+					var list = plus.webview.getWebviewById("project-tackinginfo");
+					
+					//触发列表界面的自定义事件（renovate）,从而进行数据刷新
+					mui.fire(list, 'renovate',
+					{
+						id:flowid
+					});
+					//返回true，继续页面关闭逻辑
+					return true;
+
+				}
+			})
+			//人员下拉
+			function Creator(id) {
+				var picker = new mui.PopPicker();
+				var arr = [];
+				// 调用ajax  
+				$.ajax({
+					type: "post",
+					url: appServiceApiUrl+"/API/quRecords.ashx?type=BindCreateUser",
+					data: {},
+					dataType: "json",
+					success: function(data) {
+						for(var i in data) {
+							arr.push({
+								value: data[i].Id,
+								text: data[i].Cname
+							});
+						}
+						picker.setData(arr);
+						picker.pickers[0].setSelectedValue(id, 100);
+					},
+					error: function() {
+						mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+					}
+				})
+				picker.show(function(selectItems) {
+					$("#Current").find("span").html(selectItems[0].text)
+					$("#Current").attr("Creator", selectItems[0].value)
+				})
+			}
+			//优先级下拉
+			function level() {
+				document.activeElement.blur();
+				var Levelpicker = new mui.PopPicker();
+				var arr = [];
+				// 调用ajax  
+				$.ajax({
+					type: "post",
+					url: appServiceApiUrl+"/API/quRecords.ashx?type=BindLevel",
+					data: {},
+					dataType: "json",
+					success: function(data) {
+						for(var i in data) {
+							arr.push({
+								value: data[i].id,
+								text: data[i].text
+							});
+						}
+						Levelpicker.setData(arr);
+					},
+					error: function() {
+						mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+					}
+				})
+				Levelpicker.show(function(selectItems) {
+					$('#level span').html(selectItems[0].text)
+					$('#level').attr("levelId", selectItems[0].value)
+				})
+			}
+		//项目时间
+			function Time(obj,node) {
+				document.activeElement.blur();
+				if(node != 'BeginTime' ) {
+					var dtPicker = new mui.DtPicker({
+						type: "date", //设置日历初始视图模式 
+						beginDate:new Date(), //设置开始日期 
+						labels: ['年', '月', '日'], //设置默认标签区域提示语 
+					});
+					dtPicker.show(function(e) {
+
+						$(obj).find("span.time").html(e.toString());
+					})
+					
+				} else {
+					var dtPicker = new mui.DtPicker({
+						type: "date", //设置日历初始视图模式 
+						endDate: new Date(), //设置开始日期 
+						labels: ['年', '月', '日'], //设置默认标签区域提示语 
+					});
+					dtPicker.show(function(e) {
+
+						$(obj).find("span.time").html(e.toString());
+					})
+				}
+
+			}
+			
+			function getDefaultData() {
+				return {
+					list: '',
+					datas:'',
+				}
+			}
+			var vm = new Vue({
+				el: '.mui-content',
+				data: getDefaultData(),
+				methods: {
+					resetData: function() { //重置数据
+						Object.assign(this.$data, getDefaultData());
+					},
+					addItem: function() {
+						var newitem = $('#newitem').html();
+						$('.mui-content').find(".mui-card").eq(-1).after(newitem);
+					},
+				}
+			});
+			var id='';
+			var flowid ='';
+			//监听自定义事件，获取详情
+			document.addEventListener('project-flownodeedit', function(event) {
+				var nodes = event.detail.list;
+				var datas = event.detail.datas;
+				id = event.detail.list.id;
+				flowid = event.detail.flowid;
+				if(!id) {
+					return;
+				}
+				//前页传入的数据，直接渲染，无需等待ajax请求详情后
+				vm.list = nodes;
+				vm.datas = datas;
+//				console.log(JSON.stringify(vm.list))
+//				console.log(JSON.stringify(vm.datas))
+				for(var i = 0; i < vm.datas.datas.length; i++) {
+//					console.log(JSON.stringify(vm.datas.datas[i].Id))
+					$('.mui-content').find(".mui-card").eq(-1).find("textarea[name=Content]").val(vm.datas.datas[i].Desc);
+					$('.mui-content').find(".mui-card").eq(-1).find("textarea[name=Summary]").val(vm.datas.datas[i].Summary);
+					$('.mui-content').find(".mui-card").eq(-1).find("span.hopetime").text(vm.datas.datas[i].HopeTime);
+					$('.mui-content').find(".mui-card").eq(-1).find("input[name=Progress]").val(vm.datas.datas[i].Progress);
+					$('.mui-content').find(".mui-card").eq(-1).find("span.BeginTime").text(vm.datas.datas[i].BeginTime);
+					$('.mui-content').find(".mui-card").eq(-1).find("span.EndTime").text(vm.datas.datas[i].ActualTime);
+					$('.mui-content').find(".mui-card").eq(-1).find("span.Current").text(vm.datas.datas[i].ManageName);
+					$('.mui-content').find(".mui-card").eq(-1).find("div#Current").attr("Creator",vm.datas.datas[i].Manage);
+					$('.mui-content').find(".mui-card").eq(-1).attr("datafld",vm.datas.datas[i].Id);
+					$('.mui-content').find(".mui-card").eq(-1).find("textarea[name=Content]").attr("disabled","");
+					if((i + 1) < vm.datas.datas.length) {
+						var newitem = $('#newitem').html();
+						$('.mui-content').find(".mui-card").eq(-1).after(newitem);
+					}
+				}
+				for (var i=0;i<vm.datas.files;i++) {
+					setHtml(vm.datas.files[i].FileName,'qcontentImg');
+				}
+			});
+
+			function delItem(obj) {
+				obj.parentNode.parentNode.remove();
+			}
+			var num = 0;
+			var r = /^100$|^(\d|[1-9]\d)$/;　　 //0-100的正整数
+			function submit() {
+				var flg = true;
+				var flg1 = true;
+				document.activeElement.blur();
+				var list = new Array();
+				$('.mui-content div.mui-card').each(function(i) {
+					var Content = $(this).find("textarea[name=Content]").val();
+					//填写了工作内容
+					if(Content && Content.trim().length > 0) {
+						var item = {
+							"Content": Content,
+							"Summary":$(this).find("textarea[name=Summary]").val(),
+							"BeginTime": $(this).find("span.BeginTime").text(),
+							"ActualTime": $(this).find("span.EndTime").text(),
+							"Progress":$(this).find("input[name=Progress]").val(),
+							"Manage":$(this).find("div#Current").attr("Creator"),
+							"ID":$(this).attr("datafld"),
+						}
+						list.push(item);
+						num++;
+					}
+					if(!r.test($(this).find("input[name=Progress]").val())) {
+						flg= false;
+						return flg;
+					}
+					if($(this).find("div#Current").attr("Creator") =='')
+					{
+						flg1= false;
+						return flg1;
+					}
+				})
+				if(num == 0) {
+					mui.toast("请填写工作内容!");
+					return false;
+				}
+				if(!flg1) {
+					mui.toast("请选择负责人");
+					return false;
+				}
+				if($('#level').attr("levelId") == "0") {
+					mui.toast("请选择优先级");
+					return false;
+				}
+				if(!flg)
+				{
+					mui.toast("完成度只能输入0-100的整数");
+					return false;
+				}
+				uploadff('qcontentfile');
+				//保存信息
+				$.ajax({
+					url: appServiceApiUrl+"/API/quflowinfo.ashx?type=editnode",
+					type: "post",
+					async: false,
+					cache: false,
+					data: {
+						"UserId": JSON.parse(localStorage.TOKEN_USER).Id,
+						"Level": $('#level').attr("levelId"),
+						"List": JSON.stringify(list),
+						"id": id,
+						"Status":vm.list.Status,
+						"File":$('#hidval-qcontentfile').val(),
+					},
+					dataType: "json",
+					success: function(data) {
+//						console.log(JSON.stringify(data))
+						if(data.msg == "0") {
+							mui.toast("保存成功");
+							//关闭当前窗口
+							setTimeout(function() {
+								mui.back();
+							}, 150)
+						} else {
+							mui.toast(data.msg);
+						}
+					},
+					error: function(e) {
+
+					}
+				});
+			}
+			// 实例化一个表单数据对象
+			var formData = new FormData();
+			document.getElementById("qcontentfile").onchange = function() {
+				for(var i = 0; i < this.files.length; i++) {
+					setHtml(this.files[i].name, 'qcontentImg');
+
+				}
+				// 获得上传文件DOM对象
+				var oFiles = this.files;
+
+				// 遍历图片文件列表，插入到表单数据中
+				for(var i = 0, file; file = oFiles[i]; i++) {
+					// 文件名称，文件对象
+					formData.append(file.name, file);
+				}
+
+			};
+			
+			function uploadff(id) {
+				$.ajax({
+					url: appServiceApiUrl+"/API/quRecords.ashx?type=upload_file&UserName=" + JSON.parse(localStorage.TOKEN_USER).UserName,
+					data: formData,
+					type: "post",
+					contentType: false,
+					cache: false,
+					currentType: false,
+					processData: false,
+					dataType: 'text',
+					async: false,
+					success: function(data) {
+						$('#hidval-' + id).val(data);
+					},
+					error: function(e) {
+						mui.alert("上传失败:" + e.Message);
+					}
+				})
+			}
+			function setHtml(name, id) {
+				$('#qcontentImg').append("<li><a href='#' class='mui-media-object testImg mui-ellipsis2' style='width: 60px;'>" + name + "</a><i class='icon iconfont icon-close imgdel' onclick='imgdel(this,\"qcontentfile\")'></i></li>")
+			}
+
+			function imgdel(obj, id) {
+				$(obj).parent().remove();
+				//清空选择路径
+				var file = document.getElementById(id);
+				file.value = ''; //虽然file的value不能设为有字符的值，但是可以设置为空值
+			}
+		</script>
+	</body>
+
+</html>

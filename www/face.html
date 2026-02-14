@@ -1,0 +1,363 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="utf-8">
+		<title>人脸识别</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="css/mui.css" rel="stylesheet" />
+		<style>
+
+			body {
+                font-family: "microsoft yahei";
+                color: #FFFFFF;
+                overflow-x: hidden;
+                overflow-y: hidden;
+                /* background: #333333; */
+            } 
+            .back img{    
+                width: 12px;
+                height: 24px;
+            }
+            .mui-content{
+                /* width: 60%; */
+                /* margin: 80px auto 50px auto; */
+                /* background:#333333 ; */
+                text-align: center;
+                /* border: 0px solid red; */
+            }
+        /*    .mui-content div{
+                width: 100%;
+                background:#333333 ;
+                border: 0px solid red;
+            } */
+            .mui-content label{                
+                color: #000;
+                text-align: center;
+                border: 0px solid red;
+            } 
+			video{
+				/* background-color: #008000; */
+			}
+			canvas{
+				background-color: #AC2925;
+			}
+            video,img,canvas{
+              transform: rotateY(180deg);
+                -webkit-transform: rotateY(180deg);    
+                -moz-transform: rotateY(180deg);
+            }
+			
+			.face-img,.face-video,.rect{
+				position:absolute;
+				border:3px solid #fff;
+				border-radius:4px;
+				box-shadow:5px 5px 10px rgba(0,0,0,0.4);
+			}
+			.face-video,rect{
+				padding:20px;
+				-webkit-transform:translate3d(-25%, -25%, 0);
+				transform:translate3d(-25%, -25%, 0);
+			}
+			  .video {
+                display: block;
+                width: 100%;
+                height: auto;
+            }
+
+        .face {
+            position: absolute;
+            border: 2px solid #FFF;
+        }
+        </style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<div style="margin: 10px;">
+				<video id="video" class="video" width="300px" height="100%"></video>
+				<canvas id='canvas' width="200px" height="266px" style="display: none;"></canvas>
+				<!--<img id='img' src=''>-->
+
+			</div>
+			<!-- <div id="focus" class="face"></div> -->
+			<label>请正对手机进行人脸验证</label>
+			<div style="margin: 10px;">
+				<button type="button" class="mui-btn mui-btn-blue" onclick="todo('Detect')">人脸检测</button>
+				<button type="button" class="mui-btn mui-btn-blue" onclick="todo('getface')">人脸识别</button>
+				<button type="button" class="mui-btn mui-btn-blue" onclick="todo('UserAdd')">人脸录入</button>
+				<!-- <button type="button" class="mui-btn mui-btn-blue">人脸更新</button>
+				<button type="button" class="mui-btn mui-btn-blue">人脸删除</button> -->
+			</div>
+			<div>
+				<img id="pic" />
+			</div>
+		</div>
+
+		<script type="text/javascript" src="js/app.js"></script>
+		<script type="text/javascript" src="js/mui.js"></script>
+		<!-- <script type="text/javascript" src="js/zepto-1.2.min.js"></script> -->
+		<script type="text/javascript" src="js/jquery-1.11.3.min.js"></script>
+		<script type="text/javascript" src="js/face/ccv.js"></script>
+		<script type="text/javascript" src="js/face/jquery.facedetection.js"></script>
+		<script type="text/javascript" src="js/face/cascade.js"></script>
+		<script type="text/javascript">
+			var img, video, canvas, vendorUrl, interval;
+			var time = 0;
+			var user = JSON.parse(localStorage.TOKEN_USER);
+
+			$.ajaxSettings.async = false;
+
+			$(function() {
+				//人脸捕捉
+				setInterval(function() {
+					$('#video').faceDetection({
+						 interval: 1,
+						complete: function(faces) {
+							console.log(JSON.stringify(faces));
+							if (faces.length > 0) {
+								$('.face').remove();
+								for (var i = 0; i < faces.length; i++) {
+									$('<div>', {
+											'class': 'face',
+											'css': {
+												'position': 'absolute',
+												'right': faces[i].x + 'px',
+												'top': faces[i].y + 'px',
+												'width': faces[i].width + 'px',
+												'height': faces[i].height + 'px'
+											}
+										})
+										.insertAfter(this);
+								}
+							}
+						},
+						error: function(code, message) {
+							//alert('Error: ' + message);
+						}
+					});
+
+				}, 100);
+			})
+			// 				$('#video').faceDetection({
+			//                     interval: 1,
+			//                     async: true,
+			// 					complete: function(faces) {
+			// 						console.log(JSON.stringify(faces));
+			// 						//console.log(faces[0].x);
+			// 						for (var i = 0; i < faces.length; i++) {
+			// 							$('.face-video').css({
+			// 								'position': 'absolute',
+			// 								'left': faces[i].x * faces[i].scaleX + 'px',
+			// 								'top': faces[i].y * faces[i].scaleY + 'px',
+			// 								'width': faces[i].width * faces[i].scaleX + 'px',
+			// 								'height': faces[i].height * faces[i].scaleY + 'px'
+			// 							});
+			// 						}
+			// 					},
+			// 					error: function(code, message) {
+			// 						//alert('Error: ' + message);
+			// 					}
+			// 				});
+
+
+			function todo(obj) {
+				img.src = "";
+				clearInterval(interval); //清除定时器 
+				if (obj == "Detect") {
+					interval = setInterval(Detect, 100);
+				} else if (obj == "getface") {
+					interval = setInterval(getface, 100);
+				} else if (obj == "UserAdd") {
+					interval = setInterval(UserAdd, 100);
+				}
+			}
+
+
+			//人脸检测
+			function Detect() {
+				var bdata = canvas.toDataURL("image/png");
+				//img.src = canvas.toDataURL("image/png");
+				var base64 = bdata.split(',')[1]; //照片压缩成base位数据
+				$.post(appServiceApiUrl + '/api/face.ashx?action=Detect', {
+					"face": base64,
+					"face_field": "age"
+				}, function(data) {
+					console.log(JSON.stringify(data));
+					if (data.error_code == "0") {
+						clearInterval(interval);
+						//img.src = bdata;
+
+						var _ages = "";
+						for (var i = 0, len = data.result.face_list.length; i < len; i++) {
+							_ages += " 第" + (i + 1) + "个年龄：" + data.result.face_list[i].age
+						}
+
+						plus.nativeUI.toast("检测到人脸数：" + data.result.face_num + "个！" + _ages, {
+							duration: 'long'
+						});
+					} else {
+						var _msg = data.error_msg;
+						if (data.error_code == "222202") {
+							_msg = "未检测到人脸！";
+						} else if (data.error_code == "222203") {
+							_msg = "无法解析人脸，请检查图片质量！";
+						}
+						plus.nativeUI.toast(_msg, {
+							duration: 'long'
+						});
+					}
+				}, 'json');
+			}
+
+			//人脸注册
+			function UserAdd() {
+				var bdata = canvas.toDataURL("image/png");
+				//img.src = canvas.toDataURL("image/png");
+				var base64 = bdata.split(',')[1]; //照片压缩成base位数据
+
+				//提交至接口匹配人脸库
+				$.post(appServiceApiUrl + '/api/face.ashx?action=UserAdd', {
+					"face": base64,
+					"groupId": "xueyun",
+					"userId": user.Id,
+					"user_info": user.Cname
+				}, function(data) {
+					console.log(JSON.stringify(data));
+					if (data.error_code == "0") {
+						clearInterval(interval);
+						//img.src = bdata;
+						plus.nativeUI.toast("人脸信息录入成功！", {
+							duration: 'long'
+						});
+					} else {
+						var _msg = data.error_msg;
+						if (data.error_code == "222202") {
+							_msg = "未检测到人脸！";
+						} else if (data.error_code == "222203") {
+							_msg = "无法解析人脸，请检查图片质量！";
+						} else if (data.error_code == "223114") {
+							_msg = "人脸模糊！";
+						} else if (data.error_code == "223120") {
+							_msg = "这不是一个活体人像！";
+						} else if (data.error_code == "222210") {
+							_msg = "人脸数目超过限制，最大20张！";
+						} else if (data.error_code >= 223121 && data.error_code <= 223127) {
+							_msg = "请勿遮挡！";
+						}
+						plus.nativeUI.toast("人脸录入失败：" + _msg, {
+							duration: 'long'
+						});
+					}
+				}, 'json');
+			}
+
+			//人脸搜索
+			function getface() {
+				//绘制canvas图形
+				//canvas.getContext('2d').drawImage(video, 0, 0, 200, 266);
+				//canvas.getContext('2d').drawImage(video);
+				//把canvas图像转为img图片
+				var bdata = canvas.toDataURL("image/png");
+				//img.src = canvas.toDataURL("image/png");
+				var base64 = bdata.split(',')[1]; //照片压缩成base位数据
+
+				//console.log(img.src);
+				//提交至接口匹配人脸库
+				$.post(appServiceApiUrl + '/api/face.ashx?action=Search', {
+					"face": base64
+				}, function(data) {
+					console.log(JSON.stringify(data));
+					if (data.error_code == "0") {
+						clearInterval(interval);
+						console.log(data.result.user_list[0].score);
+						if (data.result.user_list[0].score > 90) {
+							//img.src = bdata;
+							plus.nativeUI.toast("人脸识别成功！你是：" + data.result.user_list[0].user_info, {
+								duration: 'long'
+							});
+
+						} else {
+							plus.nativeUI.toast("人脸匹配失败！", {
+								duration: 'long'
+							}, {
+								duration: 'long'
+							});
+						}
+					} else {
+						if (data.error_code == "222202") {
+							plus.nativeUI.toast("未检测到人脸！", {
+								duration: 'long'
+							});
+						} else if (data.error_code == "222203") {
+							plus.nativeUI.toast("无法解析人脸，请检查图片质量！", {
+								duration: 'long'
+							});
+						} else if (data.error_code == "222207") {
+							plus.nativeUI.toast("未找到匹配的用户，请确认人脸库中是否存在此用户！", {
+								duration: 'long'
+							});
+						} else {
+							plus.nativeUI.toast("匹配失败，错误代码：" + data.error_code + "，请联系技术人员！", {
+								duration: 'long'
+							});
+						}
+					}
+				}, 'json');
+			}
+
+
+			mui.init();
+			mui.plusReady(function() {
+				img = document.getElementById('pic'),
+					video = document.getElementById('video'),
+					canvas = document.getElementById('canvas'),
+					vendorUrl = window.URL || window.webkitURL;
+				canvas.height = '266';
+				canvas.width = '200';
+				//初始化摄像头：媒体对象；仅支持android，ios11.0一下系统均不支持
+				navigator.getMedia = navigator.getUserMedia || navagator.webkitGetUserMedia || navigator.mozGetUserMedia ||
+					navigator.msGetUserMedia;
+
+				navigator.getMedia({
+					video: true, //使用摄像头对象
+					audio: false //不适用音频
+				}, function(strem) {
+					//video.src = vendorUrl.createObjectURL(strem); //过时用法
+					video.srcObject = strem;
+					video.play();
+				}, function(error) {
+					alert(error);
+				});
+				//getface(); 
+
+
+
+				var i = null;
+				video.addEventListener('play', function() {
+					i = window.setInterval(function() {
+						canvas.getContext('2d').drawImage(video, 0, 0, 200, 266);
+					}, 20);
+				}, false);
+
+				video.addEventListener('pause', function() {
+					window.clearInterval(i);
+					var bdata = canvas.toDataURL("image/png");
+					//img.src = bdata;
+					//var base64 = bdata.split(',')[1]; //照片压缩成base位数据
+					console.log(bdata);
+				}, false);
+
+
+				//interval = setInterval(getface, 1000);
+
+				/*//手动拍照
+				var checkButton = doc.getElementById('check');
+				checkButton.addEventListener('tap', function(event) {
+				    
+				});*/
+			});
+		</script>
+	</body>
+
+</html>

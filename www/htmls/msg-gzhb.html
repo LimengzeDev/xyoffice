@@ -1,0 +1,437 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/iconfont.css" />
+		<link rel="stylesheet" href="../css/msg.css" />
+		<style>
+
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<!--下拉刷新容器-->
+			<div id="pullrefresh" class="mui-content mui-scroll-wrapper">
+				<div class="mui-scroll">
+					<!--数据列表-->
+					<div v-for="list in lists" class="jianju">
+						<p class="mui-text-center timep" v-text="list.send_time"></p>
+						<span class="icon iconfont img" style="line-height: 40px;" v-bind:class="list.icon" v-bind:style="{ color:list.color,fontSize:'30px' }"></span>
+						<div>
+							<span v-show="list.isRead ==0" class="noread"></span>
+							<p class="mui-ellipsis namep mui-inline" v-text="list.catename"></p>
+							<div class="mui-checkbox mui-inline" style="float: right; display: none;">
+								<label></label>
+								<input name="subcheck" :id="list.id" type="checkbox">
+							</div>
+						</div>
+
+						<div class="mui-card" v-on:tap="show(list)" :class="{'No-Read':list.isRead==0}">
+							<div class="mui-card-header" v-text="list.msg_title"></div>
+							<div class="mui-card-content">
+								<div class="mui-row mui-content-padded">
+									<p v-if="list.msg_content !=null && list.msg_content !=''" v-html="JSON.parse(list.msg_content).content"></p>
+									<p v-else=""></p>
+								</div>
+							</div>
+							<div class="mui-card-footer" v-if="list.pageUrl">
+								<p class="mui-text-left">查看详情</p>
+								<p><i class="mui-icon iconfont icon-arrowright mui-content-padded"></i></p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!--右上角弹出菜单-->
+			<div id="topPopover" class="mui-popover">
+				<div class="mui-scroll-wrapper">
+					<div class="mui-scroll">
+						<ul class="mui-table-view mui-table-view-radio">
+							<li class="mui-table-view-cell" value="2">
+								<a class="mui-navigate-right">全部</a>
+							</li>
+							<li class="mui-table-view-cell " value="1">
+								<a class="mui-navigate-right">已读</a>
+							</li>
+							<li class="mui-table-view-cell " value="0">
+								<a class="mui-navigate-right">未读</a>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+			<nav class="mui-bar mui-bar-tab" style="display: none;">
+				<div class="mui-input-row mui-checkbox mui-left mui-inline">
+					<label>全选</label>
+					<input id="selectall" type="checkbox">
+				</div>
+				<div class="mui-inline _btn">
+					<button type="button" class="mui-btn mui-btn-warning" onclick="cancel()">取消</button>
+				</div>
+				<div class="mui-inline _btn">
+					<button type="button" class="mui-btn mui-btn-success" onclick="markread()">标已读</button>
+				</div>
+			</nav>
+		</div>
+		<script type="text/javascript" src="../js/app.js"></script>
+		<script type="text/javascript" src="../js/mui.min.js"></script>
+		<script type="text/javascript" src="../js/vue.min.js"></script>
+		<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+		<script type="text/javascript">
+			mui.init({
+				swipeBack: true,
+				gestureConfig: {
+					longtap: true, //默认为false
+					release: true
+				},
+				beforeback: function() {
+					//触发列表界面的自定义事件（renovate）
+					var _msgPage = plus.webview.getWebviewById("tab-message.html");
+					mui.fire(_msgPage, 'RefreshMsgList');
+					//返回true，继续页面关闭逻辑
+					return true;
+				},
+				pullRefresh: {
+					container: '#pullrefresh',
+					down: { //下拉刷新
+						auto: true,
+						style: 'circle',
+						color: '#2BD009', //可选，默认“#2BD009” 下拉刷新控件颜色
+						height: '50px', //可选,默认50px.下拉刷新控件的高度,
+						range: '100px', //可选 默认100px,控件可下拉拖拽的范围
+						offset: '0px', //可选 默认0px,下拉刷新控件的起始位置
+						callback: pulldownRefresh
+					},
+					up: { //上拉加载
+						//auto:true,//可选,默认false.自动上拉加载一次
+						style: 'circle',
+						callback: pullupRefresh
+					}
+				}
+			});
+
+			$.getUrlParam = function(name) {
+				var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+				var r = window.location.search.substr(1).match(reg);
+				if (r != null && r != undefined) return unescape(r[2]);
+				return null;
+			};
+
+			mui.plusReady(function() {
+				if (mui.os.ios) {
+					plus.navigator.setStatusBarStyle("UIStatusBarStyleBlackOpaque");
+				}
+				var self = plus.webview.currentWebview();
+				self.setStyle({
+					titleNView: {
+						"backgroundcolor": "#16A2FF",
+						"titletext": '工作汇报',
+						"titleSize": "16px",
+						"titlecolor": "#fff",
+						buttons: [{
+							text: '\ue692',
+							float: 'right',
+							fontSize: '23px',
+							fontSrc: '_www/fonts/iconfont.ttf',
+							onclick: clickButton
+						}],
+					},
+				});
+				$('.mui-content').css('margin-top', '20px');
+				//更改已读状态
+				$.ajax({
+					type: 'post',
+					url: appServiceApiUrl + '/api/auditmsg.ashx?action=readmsg',
+					data: {
+						"UserId": JSON.parse(localStorage.TOKEN_USER).Id,
+						"cateId": '03',
+					},
+					dataType: 'json',
+					success: function(result) {},
+					error: function() {}
+				})
+			})
+			var vm = new Vue({
+				el: '.mui-content',
+				data: {
+					lists: "",
+					check: '0',
+					recivemsg: 1
+				},
+				mounted: function() {
+					//pulldownRefresh();
+				},
+				methods: {
+					show: function(list) {
+						url = "." + list.pageUrl + "?recivemsgId=" + list.id + "&Id=" + list.businessId;
+						webview_detail = mui.openWindow({
+							url: url,
+							styles: {
+								"titleNView": { //详情页原生导航配置
+									backgroundColor: '#16A2FF', //导航栏背景色
+									titleText: '写日报', //导航栏标题
+									titleColor: '#FFFFFF', //文字颜色
+									//				type: 'transparent', //透明渐变样式
+									autoBackButton: true, //自动绘制返回箭头
+									splitLine: { //底部分割线
+										color: '#cccccc'
+									}
+								}
+							},
+							show: {
+								autoShow: false,
+							},
+							waiting: {
+								autoShow: false,
+							},
+						});
+						//更改已读状态
+						$.ajax({
+							type: 'post',
+							url: appServiceApiUrl + '/api/auditmsg.ashx?action=readmsg',
+							data: {
+								"UserId": JSON.parse(localStorage.TOKEN_USER).Id,
+								"recivemsgId": list.id,
+							},
+							dataType: 'json',
+							success: function(result) {},
+							error: function() {}
+						})
+						setTimeout(function() {
+							plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+							webview_detail.show("pop-in", 300);
+						}, 300);
+					}
+				},
+				//				watch: {
+				//					recivemsg: function() {
+				//						this.$nextTick(function() {
+				//							 $('.jianju').eq(-1)[0].scrollIntoView();
+				//						})
+				//					}
+				//				}
+			})
+
+			var where = "";
+			//下拉刷新
+			function pulldownRefresh() {
+				setTimeout(function() {
+					count = 1; //刷新并显示第一页
+					data = {
+						//...,
+						page: count
+					};
+					type = 1; //代表下拉刷新
+					toList(data, type); //具体取数据的方法
+				}, 100);
+			}
+
+			//上拉加载
+			function pullupRefresh() {
+				setTimeout(function() {
+					count++; //翻下一页
+					data = {
+						//...,
+						page: count
+					};
+					type = 2; //代表上拉加载
+
+					toList(data, type); //具体取数据的方法
+				}, 100);
+			}
+
+			function toList(data, type) {
+				//				plus.nativeUI.showWaiting("等待中....", {
+				//					padlock: true
+				//				}); //数据出来前显示等待加载框
+				$.ajax({
+					type: 'post',
+					url: appServiceApiUrl + '/api/auditmsg.ashx?action=GetleaveMsg',
+					data: {
+						"page": data.page,
+						"where": where,
+						"UserId": JSON.parse(localStorage.TOKEN_USER).Id,
+						"cateId": '03',
+					},
+					dataType: 'json',
+					success: function(result) {
+						mui('#pullrefresh').pullRefresh().endPulldownToRefresh(); //结束下拉刷新
+						if (result.dt.length > 0) {
+							for (var i in result.dt) {
+								if (type == 1) { //上拉刷新
+									vm.lists = "";
+									vm.lists = result.dt;
+									vm.recivemsg = 2;
+									//plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+									//mui.currentWebview.show(); //显示当前页面           
+								}
+								if (type == 2) { //下拉加载
+									if (result.totalPages > data.page) {
+										vm.lists.push(result.dt[i]);
+										//plus.nativeUI.closeWaiting(); //数据渲染完毕，关闭加载框
+										//mui.currentWebview.show(); //显示当前页面
+									}
+								}
+							}
+
+							/*结束上拉加载，并根据情况切换“下拉显示更多数据”，以及“没有更多数据了”。执行endPullupToRefresh()方法，
+							 * 结束转雪花进度条的“正在加载...”过程,若还有更多数据，则传入false; 否则传入true，之后滚动条滚动到底时*/
+							//								if(result.totalPages > data.page) {
+							//								mui('#pullrefresh').pullRefresh().disablePullupToRefresh();
+							//							}
+							//								else {
+							//							document.querySelector('.mui-pull-bottom-pocket').style.opacity=0;  
+							//								mui('#pullrefresh').pullRefresh().disablePulldownToRefresh();
+							//								
+							//							}
+							if (result.totalPages > data.page) {
+								mui('#pullrefresh').pullRefresh().endPullupToRefresh(false);
+							} else {
+								mui('#pullrefresh').pullRefresh().endPullupToRefresh(true);
+							}
+
+							//plus.nativeUI.closeWaiting();
+							//mui.currentWebview.show(); //显示当前页面
+							if (result.totalPages == 1 && count == 1) {
+								//plus.nativeUI.closeWaiting();
+								//mui.currentWebview.show(); //显示当前页面
+							}
+						} else {
+							if (result.dt.length == 0) {
+								$('.footer').show()
+							}
+							vm.lists = "";
+							//plus.nativeUI.closeWaiting();
+							mui('#pullrefresh').pullRefresh().endPullupToRefresh(true);
+						}
+
+					},
+					error: function() {
+						mui.alert('网络异常,请稍候再试');
+						//plus.nativeUI.closeWaiting();
+						mui('#pullrefresh').pullRefresh().endPullupToRefresh(true);
+					}
+				})
+			}
+			//筛选未读
+			function clickButton() {
+				$('#topPopover li').removeClass('mui-selected');
+				mui('#topPopover').popover('toggle');
+				document.querySelector('.mui-table-view.mui-table-view-radio').addEventListener('selected', function(e) {
+					vm.lists = "";
+					switch ($(e.detail.el).val()) {
+						case 2:
+							where = "";
+							/*下面这句很关键！*/
+							// 重置上拉加载
+							mui('#pullrefresh').pullRefresh().refresh(true); //有重新触发上拉加载的需求（比如当前类别已无更多数据，但切换到另外一个类别后，应支持继续上拉加载）
+
+							pulldownRefresh();
+							mui('#pullrefresh').pullRefresh().enablePulldownToRefresh();
+							break;
+						case 1:
+							where = "isRead = '1' ";
+							/*下面这句很关键！*/
+							// 重置上拉加载
+							mui('#pullrefresh').pullRefresh().refresh(true); //有重新触发上拉加载的需求（比如当前类别已无更多数据，但切换到另外一个类别后，应支持继续上拉加载）
+							pulldownRefresh();
+							mui('#pullrefresh').pullRefresh().enablePulldownToRefresh();
+							break;
+						case 0:
+							where = "isRead = '0' ";
+							/*下面这句很关键！*/
+							// 重置上拉加载
+							mui('#pullrefresh').pullRefresh().refresh(true); //有重新触发上拉加载的需求（比如当前类别已无更多数据，但切换到另外一个类别后，应支持继续上拉加载）
+							pulldownRefresh();
+							mui('#pullrefresh').pullRefresh().enablePulldownToRefresh();
+							break;
+					}
+					mui('#topPopover').popover('hide');
+				});
+				where = "";
+			}
+			//长按操作
+			mui(".mui-scroll").on("longtap", ".jianju", function(e) {
+				$(this).find("input[name='subcheck']").attr("checked", "checked")
+				$(".mui-checkbox").show();
+				$(".mui-bar").show();
+			})
+			//取消选择
+			function cancel() {
+				$.each($(".jianju").find("input[name='subcheck']"), function(i, n) {
+					$(n).removeAttr("checked");
+				});
+				$(".mui-checkbox").hide();
+				$(".mui-bar").hide();
+			}
+			//标记已读
+			function markread() {
+				var _recivemsgid = "'";
+				$.each($(".jianju").find("input[name='subcheck']"), function(i, n) {
+					if (n.checked) {
+						_recivemsgid += "'" + $(n).attr("id") + "'" + ",";
+					}
+				});
+				if (_recivemsgid != "") {
+					_recivemsgid = _recivemsgid.substring(1, _recivemsgid.length - 1);
+
+					//更改已读状态
+					$.ajax({
+						type: 'post',
+						url: appServiceApiUrl + '/api/auditmsg.ashx?action=readmsglist',
+						data: {
+							"recivemsgId": _recivemsgid,
+						},
+						dataType: 'json',
+						success: function(result) {
+							cancel();
+							location.reload();
+						},
+						error: function() {}
+					})
+				}
+
+			}
+			var chkall = document.getElementById("selectall");
+			chkall.addEventListener("change", function() {
+				if (this.checked) {
+					mui("input[name='subcheck']").each(function() {
+						//                      this.checked=true; 
+						$(this).attr("checked", "checked");
+					});
+				} else {
+					mui("input[name='subcheck']").each(function() {
+						//                      this.checked=false; 
+						$(this).removeAttr("checked");
+					});
+				}
+			}, false);
+
+			var cbknum = mui("input[name='subcheck']").length;
+			var chknum = 0;
+			mui(".mui-scroll").on("change", "input[name='subcheck']", function() {
+
+				if (this.checked) {
+					chknum++;
+
+				} else {
+					chknum--;
+				}
+				if (cbknum == chknum) {
+
+					$(chkall).attr("checked", "checked");
+				} else {
+					$(chkall).removeAttr("checked")
+
+				}
+
+			});
+		</script>
+	</body>
+
+</html>

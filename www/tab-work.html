@@ -1,0 +1,875 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>工作</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link href="css/mui.min.css" rel="stylesheet" />
+		<link href="css/iconfont.css" rel="stylesheet" />
+
+		<link rel="stylesheet" href="css/swiper.min.css" />
+
+		<style>
+			.iconfont {
+				font-size: 42px;
+			}
+			
+			h4 {
+				font-size: 16px;
+				padding-top: 10px;
+				margin-bottom: 10px;
+			}
+			
+			.swiper-container {
+				border-bottom: 1px solid #DDDDDD;
+				height: 25px;
+			}
+			
+			.swiper-slide {
+				padding-left: 20px;
+				line-height: 25px;
+				text-overflow: ellipsis;
+				width: 90%;
+				white-space: nowrap;
+				overflow: hidden;
+			}
+			
+			.mui-table-view-cell {
+				list-style: none;
+			}
+			
+			.mui-table-view.mui-grid-view .mui-table-view-cell .mui-media-body {
+				font-size: 14px;
+				margin-top: 18px;
+				color: #333;
+			}
+			
+			.mui-table-view.mui-grid-view .mui-table-view-cell .mui-media-object {
+				width: auto;
+			}
+			
+			.mui-table-view.mui-grid-view {
+				/*margin: 10px 8px 0;*/
+				/*padding-top: 4px;*/
+			}
+			
+			.mui-table-view.mui-grid-view .mui-table-view-cell {
+				padding-top: 14px;
+			}
+			
+			.mui-table-view:before {
+				height: 0;
+			}
+			.mui-table-view:after {
+				background-color: #eaeaea;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content mui-scroll-wrapper">
+			<div class="mui-scroll">
+				<div class="mui-content-padded" style="font-size: 14px;">
+					<div class="swiper-container"><i class="icon iconfont icon-xiaoxi" style="font-size: 14px;"></i> <span style="float:right;padding-top: 2px;"><a id="morenote" href="#">更多</a></span>
+						<div class="swiper-wrapper" id="wapper-note">
+							<div class="swiper-slide" v-for="notes in note" @tap="open_detail(notes)" v-text="notes.NoteTitle"></div>
+						</div>
+					</div>
+					<h4>审批管理</h4>
+					<ul class="mui-table-view mui-grid-view">
+						<li class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="leave" class="iconfont icon-qingjia" style="color: #3E9CFA;">
+								<div class="mui-media-body">请假</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="trip" class="iconfont icon-chucha" style="color: #3E9CFA;">
+								<div class="mui-media-body">出差</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="egress" class="iconfont icon-waichu" style="color: #3E9CFA;">
+								<div class="mui-media-body">外出</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="check" class="iconfont icon-shenpi1" style="color: #F2725E;">
+								<div class="mui-media-body">审批</div>
+							</a>
+						</li>
+
+					</ul>
+					<h4>我的工作</h4>
+					<ul class="mui-table-view mui-grid-view">
+						<li class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="qurecord" class="iconfont icon-suoyouwenti" style="color: #FF8E3E;">
+								<div class="mui-media-body">所有问题</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="myquestion" class="iconfont icon-wodewenti" style="color: #FF8E3E;">
+								<div class="mui-media-body">我的问题</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="projectflow" class="iconfont icon-liucheng" style="color: #1AABA8;">
+								<div class="mui-media-body">项目流程</div>
+							</a>
+						</li>
+					</ul>
+					<h4>工作汇报</h4>
+					<ul class="mui-table-view mui-grid-view">
+						<li class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="to_daily" class="iconfont icon-ribao" style="color: #3E9CFA;">
+								<div class="mui-media-body">日报</div>
+							</a>
+						</li>
+						<li id="weekplan" class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="weekplan" href="#" class="iconfont icon-zhoubao" style="color: #15BC84;">
+								<div class="mui-media-body">周报</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="monthplan" href="javascript:void(0);" class="iconfont icon-yuebao" style="color: #F2725E;">
+								<div class="mui-media-body">月报</div>
+							</a>
+						</li>
+						<!--<li id="monthplan" class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a href="#" class="iconfont icon-yuebao" style="color: #16C194;">
+								<div class="mui-media-body">查看</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-4">
+							<a id="deptdaily"><img class="mui-media-object" src="imgs/deptdaily.png">
+								<div class="mui-media-body">部门日报</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-4">
+							<a id="deptweekly"><img class="mui-media-object" src="imgs/deptweekly.png">
+								<div class="mui-media-body">部门周报</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-4">
+							<a id="deptmonthly"><img class="mui-media-object" src="imgs/deptmonthly.png">
+								<div class="mui-media-body">部门月报</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-4">
+							<a id="alldaily"><img class="mui-media-object" src="imgs/alldaily.png">
+								<div class="mui-media-body">所有日报</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-4">
+							<a id="allweekly"><img class="mui-media-object" src="imgs/allweekly.png">
+								<div class="mui-media-body">所有周报</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-4">
+							<a id="allmonthly"><img class="mui-media-object" src="imgs/allmonthly.png">
+								<div class="mui-media-body">所有月报</div>
+							</a>
+						</li>-->
+					</ul>
+					<h4>考勤管理</h4>
+					<ul class="mui-table-view mui-grid-view">
+						<li class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="kaoqin" class="iconfont icon-kaoqindaka" style="color: #3E9CFA;">
+								<div class="mui-media-body">考勤打卡</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="qiandao" class="iconfont icon-qiandao" style="color: #F7B55E;">
+								<div class="mui-media-body">签到</div>
+							</a>
+						</li>
+						<li class="mui-table-view-cell mui-media mui-col-xs-3">
+							<a id="reissue" class="iconfont icon-buka" style="color: #F7B55E;">
+								<div class="mui-media-body">补卡</div>
+							</a>
+						</li>
+					</ul>
+				</div>
+				<div style="height: 20px;;">&nbsp;</div>
+			</div>
+		</div>
+	</body>
+
+	<script src="js/app.js"></script>
+	<script src="js/mui.min.js"></script>
+	<script src="js/vue.min.js"></script>
+	<script type="text/javascript" src="js/swiper.min.js"></script>
+	<script type="text/javascript" src="js/zepto-1.2.min.js"></script>
+	<script>
+		mui.init();
+		var titleNView = { //详情页原生导航配置
+			backgroundColor: '#16A2FF', //导航栏背景色
+			titleText: '', //导航栏标题
+			titleColor: '#FFFFFF', //文字颜色
+			//				type: 'transparent', //透明渐变样式
+			autoBackButton: true, //自动绘制返回箭头
+			splitLine: { //底部分割线
+				color: '#cccccc'
+			},
+		}
+		var titleNView1 = { //详情页原生导航配置
+			backgroundColor: '#16A2FF', //导航栏背景色
+			titleText: '', //导航栏标题
+			titleColor: '#FFFFFF', //文字颜色
+			//				type: 'transparent', //透明渐变样式
+			autoBackButton: true, //自动绘制返回箭头
+			splitLine: { //底部分割线
+				color: '#cccccc'
+			},
+			buttons: [{
+				text: '\ue6b9',
+				float: 'right',
+				fontSize: '23px',
+				fontSrc: '_www/fonts/iconfont.ttf',
+				onclick: function() {
+					var weekPlan = plus.webview.getWebviewById('weekPlan');
+					mui.fire(weekPlan, 'custom');
+				}
+			}, {
+				text: '\ue6a4',
+				float: 'right',
+				fontSize: '23px',
+				fontSrc: '_www/fonts/iconfont.ttf',
+				onclick: function() {
+					var records = plus.webview.getWebviewById('weekPlan');
+					mui.fire(records, 'serach');
+				}
+			}, {
+				text: '\ue888',
+				float: 'right',
+				fontSize: '23px',
+				fontSrc: '_www/fonts/iconfont.ttf',
+				onclick: function() {
+					var records = plus.webview.getWebviewById('weekPlan');
+					mui.fire(records, 'tanchu');
+				}
+			}],
+		}
+		/**
+		 * 打开详情
+		 * 
+		 * @param {Object} item 当前点击的公告对象
+		 */
+		mui.plusReady(function() {
+//			if(mui.os.ios) {
+//				$(".mui-content").css("padding-top", '14px');
+//			}
+			//var token = plus.push.getClientInfo().token;
+			//console.log(plus.push.getClientInfo().clientid)
+			//console.log(token)
+			//初始化scroll
+			mui('.mui-scroll-wrapper').scroll({
+				indicators: false, //是否显示滚动条
+				deceleration: 0.0006 //flick 减速系数，系数越大，滚动速度越慢，滚动距离越小，默认值0.0006
+			});
+
+			webview_detail = mui.preload({
+				url: "htmls/note-detail.html",
+				id: "note-detail", //默认使用当前页面的url作为id
+				styles: {
+					"titleNView": {
+						backgroundColor: '#16A2FF', //导航栏背景色
+						titleText: '公告详情', //导航栏标题
+						titleColor: '#FFFFFF', //文字颜色
+						//type: 'transparent', //透明渐变样式
+						autoBackButton: true, //自动绘制返回箭头
+						splitLine: { //底部分割线
+							color: '#cccccc'
+						}
+					}
+				}
+			});
+			//公告
+			document.getElementById("morenote").addEventListener('tap', function() {
+				//转到通知公告页
+				mui.openWindow({
+					url: 'htmls/note-manage.html',
+					id: 'note-manage',
+					styles: {
+						"titleNView": {
+							backgroundColor: '#16A2FF', //导航栏背景色
+							titleText: '通知公告', //导航栏标题
+							titleColor: '#FFFFFF', //文字颜色
+							//type: 'transparent', //透明渐变样式
+							autoBackButton: true, //自动绘制返回箭头
+							splitLine: { //底部分割线
+								color: '#cccccc'
+							}
+						}
+					}
+				})
+			})
+
+			//所有问题
+			document.getElementById("qurecord").addEventListener('tap', function() {
+				//转到问题页
+				mui.openWindow({
+					url: 'htmls/qu-records-list.html',
+					id: 'qu-records_list',
+					styles: {
+						"titleNView": {
+							backgroundColor: '#16A2FF', //导航栏背景色
+							titleText: '所有问题', //导航栏标题
+							titleColor: '#FFFFFF', //文字颜色
+							//								type: 'transparent', //透明渐变样式
+							autoBackButton: true, //自动绘制返回箭头
+							splitLine: { //底部分割线
+								color: '#cccccc'
+							},
+							buttons: [{
+									text: '\ue6b9',
+									float: 'right',
+									fontSize: '23px',
+									fontSrc: '_www/fonts/iconfont.ttf',
+									onclick: function() {
+										var records = plus.webview.getWebviewById('qu-records_list');
+										mui.fire(records, 'custom');
+									}
+								},
+								{
+									text: '\ue6a4',
+									float: 'right',
+									fontSize: '23px',
+									fontSrc: '_www/fonts/iconfont.ttf',
+									onclick: function() {
+										var records = plus.webview.getWebviewById('qu-records_list');
+										mui.fire(records, 'serach');
+									}
+								}
+							],
+						}
+					},
+					waiting: {
+						autoShow: false,
+					},
+				})
+			})
+			//我的问题
+			document.getElementById("myquestion").addEventListener('tap', function() {
+				//转到我的问题页
+				mui.openWindow({
+					url: 'htmls/my-qurecord.html',
+					id: 'my-qurecord',
+					styles: {
+						"titleNView": {
+							backgroundColor: '#16A2FF', //导航栏背景色
+							titleText: '我的问题', //导航栏标题
+							titleColor: '#FFFFFF', //文字颜色
+							//								type: 'transparent', //透明渐变样式
+							autoBackButton: true, //自动绘制返回箭头
+							splitLine: { //底部分割线
+								color: '#cccccc'
+							},
+							buttons: [{
+									text: '\ue6b9',
+									float: 'right',
+									fontSize: '23px',
+									fontSrc: '_www/fonts/iconfont.ttf',
+									onclick: function() {
+										var myrecords = plus.webview.getWebviewById('my-qurecord');
+										mui.fire(myrecords, 'myadd');
+									}
+								},
+								{
+									text: '\ue6a4',
+									float: 'right',
+									fontSize: '23px',
+									fontSrc: '_www/fonts/iconfont.ttf',
+									onclick: function() {
+										var records = plus.webview.getWebviewById('my-qurecord');
+										mui.fire(records, 'serach');
+									}
+								}
+							],
+
+						}
+					},
+					waiting: {
+						autoShow: false,
+					},
+				})
+			})
+
+			//我的日报
+			document.getElementById("to_daily").addEventListener('tap', function() {
+				//转到日报页
+				mui.openWindow({
+					url: 'htmls/daily.html',
+					id: 'daily',
+					styles: {
+						"contentAjust":false,
+						"titleNView": {
+							backgroundColor: '#16A2FF', //导航栏背景色
+							titleText: '我的日报', //导航栏标题
+							titleColor: '#FFFFFF', //文字颜色
+							//								type: 'transparent', //透明渐变样式
+							autoBackButton: true, //自动绘制返回箭头
+							splitLine: { //底部分割线
+								color: '#cccccc'
+							},
+							buttons: [{
+									text: '\ue6b9',
+									float: 'right',
+									fontSize: '23px',
+									fontSrc: '_www/fonts/iconfont.ttf',
+									onclick: function() {
+										var records = plus.webview.getWebviewById('daily');
+										mui.fire(records, 'custom');
+									}
+								}, {
+									text: '\ue6a4',
+									float: 'right',
+									fontSize: '23px',
+									fontSrc: '_www/fonts/iconfont.ttf',
+									onclick: function() {
+										var records = plus.webview.getWebviewById('daily');
+										mui.fire(records, 'select');
+									}
+								},
+								{
+									text: '\ue888',
+									float: 'right',
+									fontSize: '23px',
+									fontSrc: '_www/fonts/iconfont.ttf',
+									onclick: function() {
+										var records = plus.webview.getWebviewById('daily');
+										mui.fire(records, 'tanchu');
+									}
+								}
+							],
+						}
+					},
+					waiting: {
+						autoShow: false,
+					},
+				})
+			})
+
+			//我的周报
+			document.getElementById("weekplan").addEventListener('tap', function() {
+				//转到周报
+				mui.openWindow({
+					url: 'htmls/weekPlan.html',
+					id: 'weekPlan',
+					styles: {
+						"titleNView": titleNView1
+					},waiting: {
+						autoShow: false,
+					}
+				})
+			})
+
+			//我的月报
+			document.getElementById("monthplan").addEventListener('tap', function() {
+				//转到我的月报
+				mui.openWindow({
+					url: 'htmls/My_MonthPlan.html',
+					id: 'My_MonthPlan',
+					styles: {
+						"titleNView": {
+							backgroundColor: '#16A2FF', //导航栏背景色
+							titleText: '我的月报', //导航栏标题
+							titleColor: '#FFFFFF', //文字颜色
+							//type: 'transparent', //透明渐变样式
+							autoBackButton: true, //自动绘制返回箭头
+							splitLine: { //底部分割线
+								color: '#cccccc'
+							},
+							buttons: [{
+									text: '\ue6b9',
+									float: 'right',
+									fontSize: '23px',
+									fontSrc: '_www/fonts/iconfont.ttf',
+									onclick: function() {
+										var addMP = plus.webview.getWebviewById('My_MonthPlan');
+										mui.fire(addMP, 'addMP');
+									}
+								},
+								{
+									text: '\ue6a4',
+									float: 'right',
+									fontSize: '23px',
+									fontSrc: '_www/fonts/iconfont.ttf',
+									onclick: function() {
+										var serach = plus.webview.getWebviewById('My_MonthPlan');
+										mui.fire(serach, 'serach');
+									}
+								},
+								{
+									text: '\ue888',
+									float: 'right',
+									fontSize: '23px',
+									fontSrc: '_www/fonts/iconfont.ttf',
+									onclick: function() {
+										var records = plus.webview.getWebviewById('My_MonthPlan');
+										mui.fire(records, 'tanchu');
+									}
+								}
+							],
+						},
+					},
+					waiting: {
+						autoShow: false,
+					},
+				})
+			})
+
+		})
+		//请假申请
+		document.getElementById("leave").addEventListener('tap', function() {
+			//请假申请
+			mui.openWindow({
+				url: 'htmls/leave-applylist.html',
+				id: 'leave-applylist',
+				styles: {
+					"titleNView": {
+						backgroundColor: '#16A2FF', //导航栏背景色
+						titleText: '请假申请', //导航栏标题
+						titleColor: '#FFFFFF', //文字颜色
+						//								type: 'transparent', //透明渐变样式
+						autoBackButton: true, //自动绘制返回箭头
+						splitLine: { //底部分割线
+							color: '#cccccc'
+						},
+						buttons: [{
+								text: '\ue6b9',
+								float: 'right',
+								fontSize: '23px',
+								fontSrc: '_www/fonts/iconfont.ttf',
+								onclick: function() {
+									var records = plus.webview.getWebviewById('leave-applylist');
+									mui.fire(records, 'custom');
+								}
+							},
+							{
+								text: '\ue6a4',
+								float: 'right',
+								fontSize: '23px',
+								fontSrc: '_www/fonts/iconfont.ttf',
+								onclick: function() {
+									var records = plus.webview.getWebviewById('leave-applylist');
+									mui.fire(records, 'serach');
+								}
+							}
+						],
+					}
+				},
+				waiting: {
+						autoShow: false,
+					},
+			})
+		})
+		//出差申请
+		document.getElementById("trip").addEventListener('tap', function() {
+			//出差申请
+			mui.openWindow({
+				url: 'htmls/trip-applylist.html',
+				id: 'trip-applylist',
+				styles: {
+					"titleNView": {
+						backgroundColor: '#16A2FF', //导航栏背景色
+						titleText: '出差申请', //导航栏标题
+						titleColor: '#FFFFFF', //文字颜色
+						//								type: 'transparent', //透明渐变样式
+						autoBackButton: true, //自动绘制返回箭头
+						splitLine: { //底部分割线
+							color: '#cccccc'
+						},
+						buttons: [{
+								text: '\ue6b9',
+								float: 'right',
+								fontSize: '23px',
+								fontSrc: '_www/fonts/iconfont.ttf',
+								onclick: function() {
+									var records = plus.webview.getWebviewById('trip-applylist');
+									mui.fire(records, 'custom');
+								}
+							},
+							{
+								text: '\ue6a4',
+								float: 'right',
+								fontSize: '23px',
+								fontSrc: '_www/fonts/iconfont.ttf',
+								onclick: function() {
+									var records = plus.webview.getWebviewById('trip-applylist');
+									mui.fire(records, 'serach');
+								}
+							}
+						],
+					}
+				},
+				waiting: {
+						autoShow: false,
+					},
+			})
+		})
+		//外出申请
+		document.getElementById("egress").addEventListener('tap', function() {
+			//外出申请
+			mui.openWindow({
+				url: 'htmls/egress-applylist.html',
+				id: 'egress-applylist',
+				styles: {
+					"titleNView": {
+						backgroundColor: '#16A2FF', //导航栏背景色
+						titleText: '外出申请', //导航栏标题
+						titleColor: '#FFFFFF', //文字颜色
+						//								type: 'transparent', //透明渐变样式
+						autoBackButton: true, //自动绘制返回箭头
+						splitLine: { //底部分割线
+							color: '#cccccc'
+						},
+						buttons: [{
+								text: '\ue6b9',
+								float: 'right',
+								fontSize: '23px',
+								fontSrc: '_www/fonts/iconfont.ttf',
+								onclick: function() {
+									var records = plus.webview.getWebviewById('egress-applylist');
+									mui.fire(records, 'custom');
+								}
+							},
+							{
+								text: '\ue6a4',
+								float: 'right',
+								fontSize: '23px',
+								fontSrc: '_www/fonts/iconfont.ttf',
+								onclick: function() {
+									var records = plus.webview.getWebviewById('egress-applylist');
+									mui.fire(records, 'serach');
+								}
+							}
+						],
+					}
+				},
+				waiting: {
+						autoShow: false,
+					},
+			})
+		})
+		//补卡
+		document.getElementById("reissue").addEventListener('tap', function() {
+			//补卡申请
+			mui.openWindow({
+				url: 'htmls/reissue-applylist.html',
+				id: 'reissue-applylist',
+				styles: {
+					"titleNView": {
+						backgroundColor: '#16A2FF', //导航栏背景色
+						titleText: '补卡申请', //导航栏标题
+						titleColor: '#FFFFFF', //文字颜色
+						//								type: 'transparent', //透明渐变样式
+						autoBackButton: true, //自动绘制返回箭头
+						splitLine: { //底部分割线
+							color: '#cccccc'
+						},
+						buttons: [{
+								text: '\ue6b9',
+								float: 'right',
+								fontSize: '23px',
+								fontSrc: '_www/fonts/iconfont.ttf',
+								onclick: function() {
+									var records = plus.webview.getWebviewById('reissue-applylist');
+									mui.fire(records, 'custom');
+								}
+							},
+							{
+								text: '\ue6a4',
+								float: 'right',
+								fontSize: '23px',
+								fontSrc: '_www/fonts/iconfont.ttf',
+								onclick: function() {
+									var records = plus.webview.getWebviewById('reissue-applylist');
+									mui.fire(records, 'serach');
+								}
+							}
+						],
+					}
+				},
+				waiting: {
+						autoShow: false,
+					},
+			})
+		})
+		//审核
+		document.getElementById("check").addEventListener('tap', function() {
+			mui.openWindow({
+				url: 'htmls/apply-checklist.html',
+				id: 'apply-checklist',
+				styles: {
+					"titleNView": {
+						backgroundColor: '#16A2FF', //导航栏背景色
+						titleText: '审批列表', //导航栏标题
+						titleColor: '#FFFFFF', //文字颜色
+						//								type: 'transparent', //透明渐变样式
+						autoBackButton: true, //自动绘制返回箭头
+						splitLine: { //底部分割线
+							color: '#cccccc'
+						},
+						buttons: [{
+							text: '\ue6a4',
+							float: 'right',
+							fontSize: '23px',
+							fontSrc: '_www/fonts/iconfont.ttf',
+							onclick: function() {
+								var records = plus.webview.getWebviewById('apply-checklist');
+								mui.fire(records, 'serach');
+							}
+						}],
+					}
+				},
+				waiting: {
+						autoShow: false,
+					},
+			})
+		})
+		//考勤
+		document.getElementById("kaoqin").addEventListener('tap', function() {
+			mui.openWindow({
+				url: 'htmls/undeveloped.html',
+				id: 'undeveloped',
+				styles: {
+					"titleNView": {
+						backgroundColor: '#16A2FF', //导航栏背景色
+						titleText: '考勤打卡', //导航栏标题
+						titleColor: '#FFFFFF', //文字颜色
+						//								type: 'transparent', //透明渐变样式
+						autoBackButton: true, //自动绘制返回箭头
+						splitLine: { //底部分割线
+							color: '#cccccc'
+						},
+					}
+				},
+				waiting: {
+						autoShow: false,
+					},
+			})
+		})
+
+		//签到
+		document.getElementById("qiandao").addEventListener('tap', function() {
+			mui.openWindow({
+				url: 'htmls/undeveloped.html',
+				id: 'undeveloped',
+				styles: {
+					"titleNView": {
+						backgroundColor: '#16A2FF', //导航栏背景色
+						titleText: '签到', //导航栏标题
+						titleColor: '#FFFFFF', //文字颜色
+						//								type: 'transparent', //透明渐变样式
+						autoBackButton: true, //自动绘制返回箭头
+						splitLine: { //底部分割线
+							color: '#cccccc'
+						},
+					}
+				},
+				waiting: {
+						autoShow: false,
+					},
+			})
+		})
+		//项目流程
+		document.getElementById("projectflow").addEventListener('tap', function() {
+			//项目流程
+			mui.openWindow({
+				url: 'htmls/project-tackinglist.html',
+				id: 'project-tackinglist',
+				styles: {
+					"titleNView": {
+						backgroundColor: '#16A2FF', //导航栏背景色
+						titleText: '项目流程', //导航栏标题
+						titleColor: '#FFFFFF', //文字颜色
+						//								type: 'transparent', //透明渐变样式
+						autoBackButton: true, //自动绘制返回箭头
+						splitLine: { //底部分割线
+							color: '#cccccc'
+						},
+						buttons: [{
+								text: '\ue6b9',
+								float: 'right',
+								fontSize: '23px',
+								fontSrc: '_www/fonts/iconfont.ttf',
+								onclick: function() {
+									var records = plus.webview.getWebviewById('project-tackinglist');
+									mui.fire(records, 'custom');
+								}
+							},
+							{
+								text: '\ue6a4',
+								float: 'right',
+								fontSize: '23px',
+								fontSrc: '_www/fonts/iconfont.ttf',
+								onclick: function() {
+									var records = plus.webview.getWebviewById('project-tackinglist');
+									mui.fire(records, 'serach');
+								}
+							}
+						],
+					}
+				},
+				waiting: {
+						autoShow: false,
+						},
+			})
+		})
+
+		//验证网络 与登录状态
+		if(localStorage.TOKEN_USER != null) {
+			var vmm = new Vue({
+				el: "#wapper-note",
+				data: {
+					note: '',
+				},
+				mounted: function() {
+					// 调用ajax  
+					$.ajax({
+						type: "post",
+						url: appServiceApiUrl + "/API/user.ashx?type=getnotmanagelist",
+						data: {
+							"userId": JSON.parse(localStorage.TOKEN_USER).Id
+						},
+						dataType: "json",
+						success: function(data) {
+							vmm.note = data.dt_all;
+						},
+						error: function() {
+							mui.alert("网络异常，请稍后再试", "提示", "确定", null);
+						}
+					})
+				},
+				updated: function() {
+					var mySwiper = new Swiper('.swiper-container', {
+						direction: 'vertical',
+						loop: true,
+						autoplay: true,
+					})
+
+				}
+			});
+		}
+
+		//查看公告详情
+		function open_detail(notes) {
+			//触发子窗口变更公告详情
+			mui.fire(webview_detail, 'news_detail', {
+				id: notes.ID,
+				title: notes.NoteTitle,
+				time: notes.NoteDate.split('T')[0],
+				noteContent: notes.NoteContent,//.replace(/<[^>]+>/g, ""),
+
+			});
+			webview_detail = plus.webview.getWebviewById("note-detail");
+			setTimeout(function() {
+				webview_detail.show("slide-in-right", 300);
+			}, 150);
+		}
+	</script>
+
+</html>

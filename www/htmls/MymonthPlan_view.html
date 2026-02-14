@@ -1,0 +1,185 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title></title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/contact.css" />
+		<link rel="stylesheet" href="../css/daily.css" />
+	</head>
+	<style>
+		.mp_foot {
+			width: 100%;
+			min-height: 10.0rem;
+			background: white;
+			margin: 0.1rem 0rem 1.0rem 0rem;
+		}
+		
+		.mp_foot div {
+			padding: 1.0rem;
+		}
+		
+		.mp_foot div:first-child {
+			border-bottom: 1px solid #DADADD;
+		}
+		
+		.mp_foot div:last-child {
+			border-top: 1px solid #DADADD;
+		}
+		
+		ul {
+			margin: 0;
+			padding: 0;
+		}
+		
+		ul li {
+			font-size: 16px;
+			list-style: none;
+			min-height: 3.0rem;
+		}
+		
+		.mui-content h5 {
+			line-height: 20px;
+		}
+		
+		.mptime {
+			margin: 1.0rem 0.5rem;
+			display: inline-block;
+			width: 80%;
+		}
+		
+		.mpitem {
+			width: 100%;
+			margin: 5px 0px;
+		}
+		
+		.headerStyle {
+			height: 3.0rem;
+			margin: 0.5rem 1.0rem;
+		}
+		
+		.mp_middle {
+			margin: 1.0rem;
+		}
+	</style>
+
+	<body>
+		<div class="mui-content">
+
+			<div v-for="mpItem in monthPItem" class="mui-card mpitem">
+				<!--页眉，放置标题-->
+				<div class="headerStyle">
+					<div class="contact-fname mui-pull-left" v-text="getLevel(mpItem.Level)">
+					</div>
+					<div class="mptime">
+						开始<span v-text="mpItem.StartTime"></span> ~
+						<span v-text="mpItem.EndTime"></span>结束
+					</div>
+				</div>
+				<!--内容区-->
+				<div class="mui-card-content">
+					<div class="mp_middle">
+						<ul>
+							<li>
+								<span>工作细目</span><br>
+								<h5 v-html="mpItem.Content"></h5>
+
+							</li>
+							<li>
+								<span>资源申请</span><br>
+								<h5 v-html="mpItem.Resource"></h5>
+							</li>
+
+							<li>
+								<span>备注</span><br>
+								<h5 v-html="mpItem.Summary"></h5>
+							</li>
+							<li>
+								<span>未完成原因与解决</span><br>
+								<h5 v-html="mpItem.Reason"></h5>
+							</li>
+							<li>
+								<span>实际完成情况</span>
+								<h5>{{mpItem.Progress}}%</h5>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+			<div class="mp_foot">
+				<div>
+					<span>经验与分享</span>
+					<h5 v-html="Experience"></h5>
+				</div>
+
+				<div>
+					<span>问题与决策</span><br>
+					<h5 v-html="Problem"></h5>
+				</div>
+				<div>
+					<span>建议与改进</span><br>
+					<h5 v-html="Suggest"></h5>
+				</div>
+			</div>
+		</div>
+	</body>
+	<script type="text/javascript" src="../js/app.js" ></script>
+	<script src="../js/mui.min.js"></script>
+	<script type="text/javascript" src="../js/vue.min.js"></script>
+	<script type="text/javascript" src="../js/zepto-1.2.min.js"></script>
+	<script type="text/javascript">
+		mui.init();
+		mui.plusReady(function() {
+			plus.webview.currentWebview().setStyle({
+				titleNView: {
+					titleText: '周报详情'
+				}
+			});
+			window.addEventListener('monthPlan_detail', function(event) {
+				//console.log(event.detail.monthPId);
+				$.getJSON(appServiceApiUrl+"/API/Monthplan.ashx?type=monthPlanItem", {
+						"MonthPlanId": event.detail.monthPId,
+					},
+					function(data) {
+						vm.monthPItem = data;
+						//console.log(vm.monthPItem);
+					})
+				vm.Experience = event.detail.Experience;
+				vm.Problem = event.detail.Problem;
+				vm.Suggest = event.detail.Suggest;
+			});
+		});
+		var vm = new Vue({
+			el: ".mui-content",
+			data: {
+				monthPItem: [],
+				Experience: '',
+				Problem: '',
+				Suggest: ''
+			},
+			methods: {
+				getLevel: function(type) {
+					var Level = "";
+					switch(type) {
+						case "1":
+							Level = "重点";
+							break;
+						case "2":
+							Level = "例行";
+							break;
+						case "3":
+							Level = "新增";
+							break;
+						case "4":
+							Level = "其他";
+							break;
+					}
+					return Level;
+				},
+			}
+		})
+	</script>
+
+</html>

@@ -1,0 +1,330 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>我的</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link href="css/mui.min.css" rel="stylesheet" />
+		<link href="css/iconfont.css" rel="stylesheet" />
+		<link href="css/mine.css" rel="stylesheet" />
+
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<div class="mui-scroll-wrapper">
+				<div class="mui-scroll">
+					<div class="mui-row ">
+						<div class="mine-top"></div>
+						<div class="mine-top-bg" id="UserInfo">
+							<img class="avatar iconfont icon-avatar" src="imgs/photo_default.png" :src="avatar.trim()==''?'imgs/photo_default.png':avatar.trim()" onerror="src='imgs/photo_default.png'" alt="头像" />
+							<div class="userCname" v-text="Cname"></div>
+							<div class="dept" v-text="dept"></div>
+						</div>
+					</div>
+					<ul class="mui-table-view info">
+						<li class="mui-table-view-cell">
+							<a class="mui-navigate-right iconfont icon-info" href="htmls/my-profile.html" data-wid="my-profile"><span>个人资料</span></a>
+						</li>
+						<li class="mui-table-view-cell">
+							<a class="mui-navigate-right iconfont icon-changepwd" href="htmls/my-changePwd.html" data-wid="my-changePwd"><span>修改密码</span></a>
+						</li>
+					</ul>
+					<ul class="mui-table-view active">
+						<li class="mui-table-view-cell">
+							<a class="mui-navigate-right iconfont icon-jifen" href="htmls/my-active.html" data-wid="my-active"><span>我的积分</span></a>
+						</li>
+						<li class="mui-table-view-cell">
+							<a class="mui-navigate-right iconfont icon-label" href="htmls/my-tags.html" data-wid="my-tags"><span>我的标签</span></a>
+						</li>
+						<li class="mui-table-view-cell">
+							<a class="mui-navigate-right iconfont icon-setting" href="htmls/my-setting.html" data-wid="my-setting">
+								<span>设置</span>
+								<i class="mui-pull-right version-update">有新版本</i>
+							</a>
+						</li>
+						<!-- <li class="mui-table-view-cell">
+							<a class="mui-navigate-right iconfont icon-setting" href="face.html" data-wid="my-test"><span>人脸认识</span></a>
+						</li> -->
+					</ul>
+				</div>
+			</div>
+		</div>
+	</body>
+	<script src="js/app.js"></script>
+	<script src="js/mui.js"></script>
+	<script src="js/vue.min.js"></script>
+	<script type="text/javascript" src="js/zepto-1.2.min.js"></script>
+
+	<script>
+		mui.init({
+			gestureConfig: {
+				longtap: true
+			}
+		});
+
+		mui.plusReady(function() {
+			if (localStorage.getItem("TOKEN_CANUPDATE") == "1") {
+				$(".version-update").css("display", "inline-block");
+			}
+			// 设置系统状态栏样式为浅色前景色样式
+			//plus.navigator.setStatusBarStyle('light');
+			//初始化scroll
+			mui('.mui-scroll-wrapper').scroll({
+				indicators: false, //是否显示滚动条
+				bounce: true, //是否启用回弹
+				deceleration: 0.0006 //flick 减速系数，系数越大，滚动速度越慢，滚动距离越小，默认值0.0006
+			});
+		})
+
+		var _user = null,
+			_dept = null;
+		if (localStorage.TOKEN_USER != null && localStorage.TOKEN_GROUP != null) {
+			_user = JSON.parse(localStorage.TOKEN_USER);
+			_dept = JSON.parse(localStorage.TOKEN_GROUP);
+			//console.log(_user.Tximg);
+			var timestamp = new Date().getTime();
+			var vm = new Vue({
+				el: "#UserInfo",
+				data: {
+					//avatar: _user.Tximg.indexOf('data:image') !== -1 ? _user.Tximg : "http://192.168.1.16:8088" + _user.Tximg,
+					avatar: _user.Tximg.trim() == '' ? (_user.Tximg) : (appSiteUrl + _user.Tximg.trim() + "?t" + timestamp),
+					dept: _dept.Description,
+					Cname: _user.Cname
+				}
+			});
+		}
+		//点击头像预览大图
+		mui('#UserInfo').on('tap', '.avatar', function() {
+			var urls = [this.getAttribute("src")];
+			plus.nativeUI.previewImage(urls, {
+				current: 0,
+				loop: false,
+				indicator: 'none'
+			});
+		});
+
+		//点击事件
+		mui('.mui-table-view-cell').on('tap', 'a', function() {
+			var href = this.getAttribute('href');
+
+			//非plus环境，直接走href跳转
+			if (!mui.os.plus) {
+				location.href = href;
+				return;
+			}
+
+			var id = this.getAttribute("data-wid");
+			if (!id) {
+				id = href;
+			}
+
+			if (href && ~href.indexOf('.html')) {
+				//打开窗口的相关参数
+				var options = {
+					styles: {
+						popGesture: "close",
+						bouncez: "vertical"
+					},
+					extras: {}
+				};
+				options.styles.titleNView = {
+					autoBackButton: true,
+					backgroundColor: '#16A2FF',
+					titleText: this.querySelector("span").innerHTML.trim(),
+					titleColor: '#fff',
+				};
+				if (id == "my-profile") {
+					options.styles.titleNView.buttons = [{
+						text: '完成',
+						float: 'right',
+						fontSize: '16px',
+						onclick: function() {
+							var records_edit = plus.webview.getWebviewById(id);
+
+							mui.fire(records_edit, 'add');
+
+						}
+					}];
+				}
+				options.show = {
+					autoShow: true, //页面loaded事件发生后自动显示，默认为true
+					aniShow: "pop-in", //页面显示动画，默认为”slide-in-right“；
+					duration: 300 //页面动画持续时间，Android平台默认100毫秒，iOS平台默认200毫秒；
+				};
+				//有原生标题的情况下，就不需要waiting框了
+				options.waiting = {
+					autoShow: false
+				}
+
+				//打开新窗口
+				mui.openWindow(href, id, options);
+			}
+		});
+
+		//更换头像
+		mui(".mui-row").on("longtap", ".avatar", function(e) {
+			if (mui.os.plus) {
+				var _buttons = [{
+					title: "拍照"
+				}, {
+					title: "从相册选择"
+				}];
+				plus.nativeUI.actionSheet({
+					title: "更换头像",
+					cancel: "取消",
+					buttons: _buttons
+				}, function(b) {
+
+					switch (b.index) {
+						case 0:
+							/*取消*/
+							break;
+						case 1:
+							getImage(); /*拍照*/
+							break;
+						case 2:
+							galleryImg(); /*打开相册*/
+							break;
+						default:
+							break
+					}
+				})
+			}
+
+		});
+
+		//拍照
+		function getImage() {
+			var mobileCamera = plus.camera.getCamera();
+			mobileCamera.captureImage(function(e) {
+				plus.io.resolveLocalFileSystemURL(e, function(entry) {
+					//var path = entry.toLocalURL() + '?version=' + new Date().getTime();
+					//uploadHeadImg(path);
+
+					cutImage(entry.toLocalURL());
+				}, function(e) {
+					console.log("读取拍照文件错误：" + e.message);
+				});
+			}, function(e) {
+				console.log("error：" + s);
+			}, function() {
+				filename: '_doc/head.png';
+			});
+		}
+
+		//从本地相册选择
+		function galleryImg() {
+			plus.gallery.pick(function(a) {
+				plus.io.resolveLocalFileSystemURL(a, function(entry) { //entry为图片原目录（相册）的句柄
+					cutImage(entry.toLocalURL());
+				});
+			}, function(e) {
+				console.log("读取图片错误：" + e.message);
+			}, {
+				filter: 'image'
+			});
+		};
+
+		//裁剪图片
+		function cutImage(path) {
+			mui.openWindow({
+				url: 'htmls/avatar-cropper.html',
+				id: 'avatar-cropper',
+				extras: {
+					path: path,
+				},
+				show: {
+					aniShow: 'zoom-fade-in',
+					duration: 300
+				},
+				waiting: {
+					autoShow: false
+				}
+			});
+		}
+
+		//更新用户头像
+		function update_head_img(e) {
+			plus.nativeUI.showWaiting("处理中……");
+			var my_avatar = e.detail.img;
+			_user = JSON.parse(localStorage.TOKEN_USER);
+			if (_user != null) {
+				var _filePath = "_doc/" + _user.UserName + ".jpg";
+				//保存图片到本地
+				baseImgFile(_filePath, my_avatar,100,function(){
+
+					//上传图片到服务器
+					var task = plus.uploader.createUpload(appServiceApiUrl + "/API/user.ashx?type=UploadAvatar", {
+							method: "POST",
+							blocksize: 204800,
+							priority: 100
+						},
+						function(t, status) {
+
+							// 上传完成
+							if (status == 200) {
+								var timestamp = new Date().getTime();
+								var _avatar = "/avatar/" + _user.UserName + ".jpg?t=" + timestamp
+								console.log(_avatar);
+								$(".avatar").prop("src", appSiteUrl + _avatar);
+								_user.Tximg = _avatar;
+								localStorage.setItem("TOKEN_USER", JSON.stringify(_user));
+								plus.nativeUI.toast("修改成功！", {
+									'verticalAlign': 'center'
+								});
+							} else {
+								plus.nativeUI.toast("头像修改失败，请重试！", {
+									'verticalAlign': 'center'
+								});
+							}
+
+							plus.nativeUI.closeWaiting();
+						}
+					);
+					task.addFile(_filePath, {
+						key: "avatar"
+					});
+					task.addData("UserId", JSON.parse(localStorage.TOKEN_USER).Id);
+					//task.addEventListener( "statechanged", onStateChanged, false );
+					task.start();
+				});
+			} else {
+				plus.nativeUI.toast("用户信息验证失败，请重新登录！", {
+					'verticalAlign': 'center'
+				});
+				plus.nativeUI.closeWaiting();
+			}
+
+		}
+
+		//添加自定义事件，其他页面调用
+		window.addEventListener("updateHeadImg", update_head_img);
+
+		//将BASE 64保存为文件 
+		function baseImgFile(filePath, base64, quality, callback) {
+			quality = quality || 100;
+			callback = callback || $.noop;
+			var bitmap = new plus.nativeObj.Bitmap();
+			// 从本地加载Bitmap图片 
+			bitmap.loadBase64Data(base64, function() {
+				//    console.log('加载图片成功'); 
+				bitmap.save(filePath, {
+					overwrite: true,
+					quality: quality
+				}, function(i) {
+					callback(i);
+					console.log('保存图片成功：' + JSON.stringify(i));
+				}, function(e) {
+					console.log('保存图片失败：' + JSON.stringify(e));
+				});
+			}, function(e) {
+				console.log('加载图片失败：' + JSON.stringify(e));
+			});
+		}
+	</script>
+
+</html>

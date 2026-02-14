@@ -1,0 +1,691 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>我的日报</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<!--<link rel="stylesheet" type="text/css" href="../css/daily.css" />-->
+		<link href="../css/iconfont.css" rel="stylesheet" />
+		<style>
+			.mui-bar-nav~.mui-content .mui-pull-top-pocket {
+				top: 0;
+				/*去除下拉出现的刷新的高度*/
+			}
+			
+			#refreshContainer .mui-table-view:before {
+				height: 0;
+				/*去除下拉第一个列表头部的线条*/
+			}
+			
+			#refreshContainer .mui-table-view:after {
+				height: 0;
+				/*去除下拉第一个列表头部的线条*/
+			}
+			
+			#refreshContainer .mui-table-view-cell:after {
+				height: 0;
+			}
+			
+			#refreshContainer .mui-table-view {
+				background-color: #efeff4;
+			}
+			
+			#refreshContainer .mui-table-view-cell {
+				background-color: #fff;
+				margin: 7px 10px;
+				padding: 10px;
+				border-radius: 3px;
+				border: 1px solid #FFFFFF;
+				-webkit-box-shadow: 0 1px 6px #ccc;
+				box-shadow: 0 1px 6px #ccc;
+			}
+			
+			#refreshContainer .mui-table-view-cell.mui-active {
+				background-color: #FFFFFF;
+			}
+			
+			#refreshContainer .mui-table-view-cell .mui-row {
+				border-bottom: 1px solid #efeff4;
+				padding: 10px;
+			}
+			
+			#refreshContainer .mui-table-view-cell .mui-row:first-child {
+				padding-top: 0;
+			}
+			
+			#refreshContainer .mui-table-view-cell .mui-row:last-child {
+				border: 0;
+				color: #a0a0a7;
+				font-size: 14px;
+				padding-bottom: 0;
+			}
+			/*查询,删除小图标蓝色*/
+			
+			.iconfont {
+				color: #288EFE;
+			}
+			
+			.icon-shanchu {
+				float: right;
+			}
+			/*日报状态正常显示绿色,未提交显示红色*/
+			
+			.greenColor {
+				color: green;
+			}
+			
+			.redColor {
+				color: red;
+			}
+			.grayColor{
+				color: gray;
+			}
+			/*内容样式*/
+			
+			.daily-content,
+			.daily-summary,
+			.daily-resource {
+				padding: 5px 0;
+				font-size: 14px;
+			}
+			/*底部添加按钮*/
+			
+			.footer {
+				height: 50px;
+				position: fixed;
+				bottom: 2px;
+				z-index: 999;
+				text-align: center;
+			}
+			
+			#dailySelect {
+				width: 100%;
+				background-color:#92B8B1;
+				font-size: 14px;
+				padding: 6px 0 6px 30px;
+				color: white;
+				position: fixed;
+				z-index: 999;
+			}
+			#topPopover {
+				position: fixed;
+				top: 16px;
+				right: 6px;
+			}
+			#topPopover .mui-popover-arrow {
+				left: auto;
+				right: 90px;
+			}
+			
+			.avatar {
+				width: 30px;
+				height: 30px;
+				line-height: 30px;
+				max-width: 30px;
+				/*margin: 10px 15px 10px 0;*/
+				/*margin: 2px 8px 2px 0;*/
+				margin-right: 8px;
+				border-radius: 50%;
+				display: inline-block;
+				background-color: #3296FA;
+				color: #fff;
+				font-size: 16px;
+				border: none;
+				vertical-align: middle;
+				text-align: center;
+			}
+			
+			.avatar img {
+				border: none;
+				border-radius: 50%;
+				width: 30px;
+				height: 30px;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="mui-content">
+			<div class="mui-row" id="dailySelect" style="display: none;">
+				<div class="stitle mui-col-sm-11 mui-col-xs-11">
+					查询状态
+				</div>
+				<div class="mui-col-sm-1 mui-col-xs-1" style="font-size: 20px; line-height: 18px;" @tap="DelSelect">
+					×
+				</div>
+			</div>
+			<div class="mui-scroll-wrapper" id="refreshContainer">
+				<div class="mui-scroll">
+					<ul class="mui-table-view" id="daily">
+						<li class="mui-table-view-cell" v-for="item in dailyDatas">
+							<div class="mui-row" style="font-size: 14px;line-height: 30px;">
+							<div class="mui-col-sm-4 mui-col-xs-4" >
+							<!--<span class="avatar iconfont icon-my"></span>-->
+							<span class="avatar iconfont "  v-if="item.Tximg.trim() ==''" v-text="item.CreateName.substr(name.length - 2)"></span>
+							<span class="avatar " v-else><img :src="appSiteUrl+item.Tximg.trim()+'?'+(new Date()).getTime()" alt="" /></span>
+							<span  v-text="item.CreateName"></span>
+								</div>
+								<div class="mui-col-sm-5 mui-col-xs-5 " v-html="getdate(item.RecordTime,1)">
+									<!--{{getdate(item.RecordTime,1)}}-->
+								</div>
+								<div class="mui-col-sm-2 mui-col-xs-2 mui-text-center" v-html="getdate(item.RecordTime,3)">
+									<!--{{getdate(item.RecordTime,3)}}-->
+								</div>
+								<i class="iconfont icon-shanchu"  v-if="btnindex==0" @tap="DailyRemove(item)"></i>
+							</div>
+							<div class="mui-row" @tap="open_detail(item)">
+								<div class="mui-col-sm-12 mui-col-xs-12">
+									<div class="daily-content">
+									<span v-html="item.Content"></span><!--{{item.Content | subStr}}-->
+									</div>
+								</div>
+								<!--<div class="mui-col-sm-12 mui-col-xs-12" v-if="item.Summary">
+									<div class="daily-summary">
+										<b>说明：</b><span v-html="subStr(item.Summary)"></span><!--{{item.Summary | subStr}}-->
+									<!--</div>-->
+								<!--</div>-->
+								<!--<div class="mui-col-sm-12 mui-col-xs-12" v-if="item.resource">
+									<div class="daily-resource">
+										<b>资源：</b><span v-html="subStr(item.Resource)"></span>
+									</div>
+								</div>-->
+							</div>
+							<div class="mui-row">
+								<div class="mui-col-sm-9 mui-col-xs-9">
+									提交时间：<span v-html="getdate(item.PostTime,2)"></span><!--{{getdate(item.PostTime,2)}}-->
+								</div>
+								<div class="mui-col-sm-2 mui-col-xs-2" :class="fontColor(item)" v-html="dealStatus(item)">
+									<!--{{dealStatus(item)}}-->
+								</div>
+							</div>
+						</li>
+					</ul>
+
+				</div>
+			</div>
+			<!--右上角弹出菜单-->
+		<div id="topPopover" class="mui-popover">
+			<div class="mui-popover-arrow"></div>
+			<div class="mui-scroll-wrapper">
+				<div class="mui-scroll">
+					<ul class="mui-table-view mui-table-view-radio">
+						<li class="mui-table-view-cell " v-for="(btn,index) in btnValue" :value="index">
+							<a class="mui-navigate-right" v-text="btn" ></a>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+		</div>
+	</body>
+	<script type="text/javascript" src="../js/app.js" ></script>
+	<script type="text/javascript" src="../js/zepto-1.2.min.js" ></script>
+	<script src="../js/mui.min.js"></script>
+	<script src="../js/vue.min.js"></script>
+	<script>
+		/*-------------------	页面初始化   配置上拉加载和下拉刷新 ------------------------------------------------------------*/
+		mui.init({
+			pullRefresh: {
+				container: '#refreshContainer',
+				down: {
+					auto: true, //可选,默认false.首次加载自动下拉刷新一次
+					style: 'circle',
+					callback: refreshData //必选，刷新函数，根据具体业务来编写，比如通过ajax从服务器获取新数据；
+				},
+				up: {
+					height: 50, //可选.默认50.触发上拉加载拖动距离
+//					auto: true, //可选,默认false.自动上拉加载一次
+					contentnomore: '没有更多数据了', //可选，请求完毕若没有更多数据时显示的提醒内容；
+					callback: loadMoreData //必选，刷新函数，根据具体业务来编写，比如通过ajax从服务器获取新数据；
+				}
+			}
+		});
+		var where ='';
+		var type ="GetDailyWorkByPage";
+		//Vue数据
+		var daily = new Vue({
+			el: ".mui-content",
+			data: {
+				dailyDatas: [],
+				btnValue:['我的日报'],
+				btnindex:'0'
+			},
+			methods: {
+				//处理时间
+				getdate: function(value, state) {
+					var arrDate = value.substring(0, value.lastIndexOf('T')).split('-');
+					var day = arrDate[2]; //返回一个月中的某一天
+					var month = arrDate[1]; //返回月份
+					var year = arrDate[0]; //以四位数字返回年份
+
+					if(state == 1) {
+						return year + '-' + month + '-' + day;
+					}
+					if(state == 2) {
+						var arrTime = value.substring(value.lastIndexOf('T') + 1).split(':');
+						var hours = arrTime[0]; //返回小时
+						var minutes = arrTime[1]; //返回分钟
+						return year + '-' + month + '-' + day + ' ' + hours + ':' + minutes;
+					}
+					if(state == 3) {
+						var datetime = new Date(value.split('T')[0]);
+						var today = new Array("星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六");
+						return today[datetime.getDay()];
+					}
+				},
+				//字体颜色
+				fontColor: function(value) {
+					if(value.IsOver) {
+						return "redColor"
+					} else {
+						if(value.Status) {
+							return "grayColor"
+						} else {
+							return "greenColor"
+						}
+					}
+				},
+				//限制内容字数
+				subStr: function(value) {
+					var newVal = value.replace(/<.*?>/g, "");
+					if(newVal.length > 50) {
+						return newVal.slice(0, 50) + "...";
+					} else {
+						return newVal;
+					}
+				},
+				//状态
+				dealStatus: function(value) {
+					if(value.IsOver) {
+						return "超时"
+					} else {
+						if(value.Status) {
+							return "草稿"
+						} else {
+							return "正常"
+						}
+					}
+				},
+				//点击删除
+				DailyRemove: function(item) {
+					var el = event.currentTarget;
+					mui.confirm("是否要删除日报", "提示", ["取消", "删除"], function(e) {
+						var daily = document.getElementById("daily");
+						var parentNode = el.parentNode.parentNode;
+
+						if(e.index == 1) {
+							var data =
+								"?type=DelDailyWork" +
+								"&NewId=" + item.Id +
+								"&UserId=" + item.CreateUserId +
+								"&RecordTime=" + item.RecordTime.split("T")[0];
+							mui.ajax(appServiceApiUrl+"/API/daily.ashx" + data, {
+								data: {},
+								type: "post",
+								dataType: "json",
+								timeout: 10000,
+								success: function(data) {
+									var dailySelect = document.getElementById("dailySelect");
+									if(dailySelect.style.display == "none") {
+										refreshData();
+									} else {
+										daily.removeChild(parentNode);
+									}
+									//									refreshData();
+									mui.toast("删除成功");
+								},
+								error: function() {
+									mui.alert("<网络连接失败，请重新尝试一下>", "错误", "OK", null);
+								}
+							});
+						} else {
+							//mui.alert("删除失败");
+						}
+					});
+				},
+				//关闭查询状态
+				DelSelect: function() {
+					plus.nativeUI.showWaiting('加载中');
+					where='';
+					type ="GetDailyWorkByPage";
+					daily.btnindex = 0;
+					refreshData();
+					mui.toast("退出查询模式");
+					mui("#refreshContainer").pullRefresh().setStopped(false);
+					document.getElementById("dailySelect").style.display = "none";
+					document.getElementById("refreshContainer").style.top = "0px";
+					$('#refreshContainer').css("padding-top","0")
+					plus.nativeUI.closeWaiting();
+				}
+			},
+			mounted:function(){
+				//console.log(localStorage.TOKEN_AUTH)
+				if(localStorage.TOKEN_AUTH.indexOf("0310") !=-1)
+				{
+					this.btnValue.push("部门日报");
+				}                                                                                                               
+				if(localStorage.TOKEN_AUTH.indexOf("0303") !=-1)
+				{
+					this.btnValue.push("所有日报");
+				}
+			}
+		});
+
+		window.addEventListener('custom', function(event) {
+//			var datetime = new Date();
+//			var day = PlusZero(datetime.getDate()); //返回一个月中的某一天
+//			var month = PlusZero(parseInt(datetime.getMonth()) + 1); //返回月份
+//			var year = datetime.getFullYear(); //以四位数字返回年份
+//			var DateTime = year + '-' + month + '-' + day;
+//
+//			var Dates = daily.dailyDatas[0].RecordTime.split('T')[0];
+//
+//			if(Dates == DateTime && daily.dailyDatas[0].NewStatus == false) {
+//				mui.toast("今日已完成日报");
+//			} else {
+				mui.openWindow({
+					url: './daily-add.html',
+					id: 'daily-add', //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": {
+							backgroundColor: '#16A2FF', //导航栏背景色
+							titleText: '写日报', //导航栏标题
+							titleColor: '#FFFFFF', //文字颜色
+							//								type: 'transparent', //透明渐变样式
+							autoBackButton: true, //自动绘制返回箭头
+							splitLine: { //底部分割线
+								color: '#cccccc'
+							},
+						}
+					},
+					waiting: {
+						autoShow: false,
+					},	
+				});
+//			}
+		});
+		var url="";
+		var urlid ="";
+		window.addEventListener('select', function(event) {
+			switch (type){
+				case "GetDailyWorkByPage":
+				url='./daily-search.html';
+				urlid ='daily-search';
+					break;
+				case "GetdeptDailyWorkByPage":
+				url='./deptdaily-search.html';
+				urlid ='deptdaily-search';
+					break;
+				case "GetallDailyWorkByPage":
+				url='./alldaily-search.html';
+				urlid ='alldaily-search';
+					break;
+				default:
+					break;
+			}
+			mui.openWindow({
+				url: url,
+				id: urlid, //默认使用当前页面的url作为id
+				styles: {
+					"titleNView": {
+						backgroundColor: '#16A2FF', //导航栏背景色
+						titleText: '查询', //导航栏标题
+						titleColor: '#FFFFFF', //文字颜色
+						//								type: 'transparent', //透明渐变样式
+						autoBackButton: true, //自动绘制返回箭头
+						splitLine: { //底部分割线
+							color: '#cccccc'
+						},
+						buttons: [{
+							text: '搜索',
+							float: 'right',
+							fontSize: '16px',
+							onclick: function() {
+								var qurecords = plus.webview.getWebviewById(urlid);
+								mui.fire(qurecords, 'check');
+							}
+						}],
+					}
+				},
+				waiting: {
+					autoShow: false,
+				},
+			});
+		});
+		
+			
+		//筛选
+		window.addEventListener('tanchu', function(event) {
+			$('#topPopover li').removeClass('mui-selected');
+			mui('#topPopover').popover('toggle');
+			document.querySelector('.mui-table-view.mui-table-view-radio').addEventListener('selected',function(e){
+			var dailySelect = document.getElementById("dailySelect");
+			switch($(e.detail.el).val()) {
+						case 0:
+							$('.stitle').html("我的日报");
+							type = "GetDailyWorkByPage";
+							daily.btnindex = 0;
+							refreshData();
+							break;
+						case 1:
+							$('.stitle').html("部门日报");
+							type = "GetdeptDailyWorkByPage";
+							daily.btnindex = 1;
+							refreshData();
+							break;
+						case 2:
+							$('.stitle').html("所有日报");
+							type = "GetallDailyWorkByPage";
+							daily.btnindex = 2;
+							refreshData();
+							break;
+						default:
+							break;
+					}
+					mui('#topPopover').popover('hide');
+					dailySelect.style.display = "block";
+					$('#refreshContainer').css("padding-top","35px");
+		});
+
+//			mui.confirm("筛选日报", '', daily.btnValue,
+//				function(e) {
+//					var dailySelect = document.getElementById("dailySelect");
+//					switch(e.index) {
+//						case 0:
+//							$('.stitle').html("我的日报");
+//							type = "GetDailyWorkByPage";
+//							daily.btnindex = 0;
+//							refreshData();
+//							break;
+//						case 1:
+//							$('.stitle').html("部门日报");
+//							type = "GetdeptDailyWorkByPage";
+//							daily.btnindex = 1;
+//							refreshData();
+//							break;
+//						case 2:
+//							$('.stitle').html("所有日报");
+//							type = "GetallDailyWorkByPage";
+//							daily.btnindex = 2;
+//							refreshData();
+//							break;
+//						default:
+//							break;
+//					}
+//					dailySelect.style.display = "block";
+//					$('#refreshContainer').css("padding-top","35px")
+//				})
+
+		})
+		//处理一位数的时间加0
+		function PlusZero(value) {
+			if(value < 10) {
+				return "0" + value;
+			} else {
+				return value;
+			}
+		}
+		
+		//下拉刷新数据
+		function refreshData() {
+			//请求首页列表接口
+			mui.getJSON(appServiceApiUrl+'/API/daily.ashx', {
+				type: type,
+				userId: JSON.parse(localStorage.TOKEN_USER).Id,
+				groupId: JSON.parse(localStorage.TOKEN_USER).GroupId,
+				where: where,
+				start: 0,
+				count: 10
+			}, function(resp) {
+				//				console.log(123);
+				daily.dailyDatas.splice(0, daily.dailyDatas.length);
+				daily.dailyDatas = daily.dailyDatas.concat(resp.dailyWorks.ds);
+				mui('#refreshContainer').pullRefresh().endPulldownToRefresh();
+				mui('#refreshContainer').pullRefresh().refresh(true);
+				if(daily.dailyDatas.length < 10) {
+					mui('#refreshContainer').pullRefresh().endPullupToRefresh(true);
+				}
+			});
+		}
+
+		//上划请求下一页数据
+		function loadMoreData() {
+			//JSON.parse(localStorage.TOKEN_USER).Id
+			mui.getJSON(appServiceApiUrl+'/API/daily.ashx', {
+				type: type,
+				userId: JSON.parse(localStorage.TOKEN_USER).Id,
+				groupId: JSON.parse(localStorage.TOKEN_USER).GroupId,
+				where: where,
+				start: daily.dailyDatas.length,
+				count: 10
+			}, function(resp) {
+				//				console.log(1234);
+				daily.dailyDatas = daily.dailyDatas.concat(resp.dailyWorks.ds);
+				mui('#refreshContainer').pullRefresh().endPullupToRefresh(daily.dailyDatas.length >= resp.count);
+			});
+		}
+
+		/*--------------------------   自定义事件  日报到日报详情页      --------------------------------------------------------------*/
+		mui.plusReady(function() {});
+		//打开日报详情
+		function open_detail(item) {
+			if(item.Status) {
+				mui.openWindow({
+					url: './daily-add.html',
+					id: 'daily-add', //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": {
+							backgroundColor: '#16A2FF', //导航栏背景色
+							titleText: '添加日报', //导航栏标题
+							titleColor: '#FFFFFF', //文字颜色
+							//								type: 'transparent', //透明渐变样式
+							autoBackButton: true, //自动绘制返回箭头
+							splitLine: { //底部分割线
+								color: '#cccccc'
+							}
+						}
+					},
+					extras: {
+						RecordTime: item.RecordTime.split('T')[0]
+					},
+				waiting: {
+						autoShow: false,
+					},	
+				});
+			} else {
+				mui.openWindow({
+					url: './daily-detail.html',
+					id: 'daily-detail', //默认使用当前页面的url作为id
+					styles: {
+						"titleNView": {
+							backgroundColor: '#16A2FF', //导航栏背景色
+							titleText: '日报详情', //导航栏标题
+							titleColor: '#FFFFFF', //文字颜色
+							//								type: 'transparent', //透明渐变样式
+							autoBackButton: true, //自动绘制返回箭头
+							splitLine: { //底部分割线
+								color: '#cccccc'
+							}
+						}
+					},
+					extras: {
+						Id: item.CreateUserId,
+						NewsId: item.Id,
+						RecordTime: item.RecordTime.split('T')[0],
+						PostTime: item.PostTime
+					},
+				waiting: {
+						autoShow: false,
+					},	
+				});
+			}
+		};
+
+		//监听返回刷新
+		window.addEventListener('renovate', function(e) { //执行刷新
+			var dailySelect = document.getElementById("dailySelect");
+			if(dailySelect.style.display == "none") {
+				refreshData();
+				document.getElementById("daily").style.display = "block";
+			}
+
+			mui('.mui-scroll-wrapper').pullRefresh().scrollTo(0, 0, 100);
+		});
+
+		window.addEventListener("setwhere", function(e) {
+			where = JSON.parse(e.detail.where);
+			if(where != "") {
+				var dailySelect = document.getElementById("dailySelect");
+				dailySelect.style.display = "block";
+				$('#refreshContainer').css("padding-top","35px")
+			}
+			refreshData();
+		});
+
+		//监听返回查询
+		//		window.addEventListener('search', function(e) { //执行刷新
+		//			daily.dailyDatas = [];
+		//			var StartDate = event.detail.StartDate; //开始时间
+		//			var EndDate = event.detail.EndDate; //结束时间
+		//			var IsActive = event.detail.IsActive; //0 正常 1草稿和超时
+		//
+		//			if(StartDate == "请选择") {
+		//				StartDate = "";
+		//			}
+		//			if(EndDate == "请选择") {
+		//				EndDate = "";
+		//			}
+		//			//			console.log(StartDate);
+		//			//			console.log(EndDate);
+		//			if(StartDate != "" || EndDate != "") {
+		//				var dailySelect = document.getElementById("dailySelect");
+		//				dailySelect.style.display = "block";
+		//				document.getElementById("refreshContainer").style.top = "35px";
+		//
+		//				mui("#refreshContainer").pullRefresh().setStopped(true); //禁止上拉下拉
+		//			}
+		//
+		//			plus.nativeUI.showWaiting('加载中');
+		//
+		//			mui.getJSON('http://192.168.1.8:8082/API/daily.ashx', {
+		//				type: "GetDailyWork",
+		//				userId: JSON.parse(localStorage.TOKEN_USER).Id,
+		//				StartDate: StartDate,
+		//				EndDate: EndDate,
+		//				IsActive: IsActive
+		//			}, function(resp) {
+		//				document.getElementById("daily").style.display = "block";
+		//				daily.dailyDatas.splice(0, daily.dailyDatas.length);
+		//				daily.dailyDatas = daily.dailyDatas.concat(resp.dailyWorks.ds);
+		//
+		//				plus.nativeUI.closeWaiting();
+		//
+		//			});
+		//		});
+	</script>
+
+</html>

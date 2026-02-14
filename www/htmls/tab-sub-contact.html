@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+
+	<head>
+		<meta charset="UTF-8">
+		<title>通讯录</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<!--删除默认的苹果工具栏和菜单栏-->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<!--状态栏显示样式-->
+		<!--默认值为default（白色），可以定为black（黑色）和black-translucent（灰色半透明）。-->
+		<!--注意： 若值为“black-translucent”将会占据页面px位置，浮在页面上方（会覆盖页面20px高度–iphone4和itouch4的Retina屏幕为40px）。-->
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link href="../css/mui.min.css" rel="stylesheet" />
+		<link href="../css/iconfont.css" rel="stylesheet" />
+		<link rel="stylesheet" href="../css/contact.css" />
+	</head>
+
+	<body>
+		<div class="mui-content" id="contact">
+			<div class="mui-scroll-wrapper">
+				<div class="mui-scroll">
+					<div class="panel-group" :id="'panel-'+group.id" v-for="group in groups">
+						<div class="row group-title" v-text="group.name"></div>
+						<ul class="mui-table-view">
+							<li class="panel mui-table-view-cell mui-collapse" v-for="user in group.users">
+								<a class="panel-title panel-heading mui-row">
+									<span class="avatar mui-col-sm-3 mui-col-xs-3 " v-if="user.Tximg.trim()==''" v-text="user.Cname.substr(name.length - 2)"></span>
+									<span class="avatar mui-col-sm-3 mui-col-xs-3 " v-else><img :src="appSiteUrl+user.Tximg.trim()+'?'+(new Date()).getTime()" alt="" /></span>
+									<span class="name mui-col-sm-3 mui-col-xs-3" v-text="user.Cname"></span>
+									<span class="post mui-col-sm-6 mui-col-xs-6" v-text="user.PostName"></span>
+								</a>
+								<div :id="user.UserName" class="mui-collapse-content">
+									<div class="panel-body">
+										<div class="phone mui-col-sm-6 mui-col-xs-6">
+											<i class="iconfont icon-phone"></i><span v-text="user.MobilePhone"></span>
+										</div>
+										<div class="phone call">
+											<!--<i class="iconfont icon-addadressbook"></i>-->
+											<a :href="'tel:'+user.MobilePhone"><i class="iconfont icon-bohao"></i></a>
+										</div>
+									</div>
+									<div class="panel-body"><i class="iconfont icon-qq"></i><span v-text="user.QQ"></span></div>
+									<div class="panel-body"><i class="iconfont icon-email"></i><span v-text="user.Email"></span></div>
+									<div class="panel-body"><i class="iconfont icon-birthday-cake"></i><span v-text="user.Birthday"></span></div>
+								</div>
+							</li>
+						</ul>
+					</div>
+					<div class="contact-count">{{count}}位联系人</div>
+				</div>
+			</div>
+		</div>
+	</body>
+	<script src="../js/app.js"></script>
+	<script src="../js/mui.min.js"></script>
+	<!--<script src="js/browser.min.js" type="text/javascript"></script>-->
+	<!--<script src="js/jquery-1.11.3.min.js"></script>-->
+	<script src="../js/zepto-1.2.min.js"></script>
+	<script type="text/javascript" src="../js/vue.min.js"></script>
+	<script type="text/javascript" charset="utf-8">
+		mui.init();
+
+		mui.plusReady(function() {
+			//初始化scroll
+			mui('.mui-scroll-wrapper').scroll({
+				indicators: false, //是否显示滚动条
+				deceleration: 0.0006 //flick 减速系数，系数越大，滚动速度越慢，滚动距离越小，默认值0.0006
+			});
+
+		});
+		//vue开始
+		var vm = new Vue({
+			el: '#contact',
+			data: {
+				groups: [],
+				count: 0
+			},
+			methods: {
+
+			},
+			created: function() {
+				if(localStorage.groups != undefined) {
+					this.groups = JSON.parse(localStorage.groups);
+				}
+			},
+			mounted: function() {
+				if(localStorage.TOKEN_USER != null) {
+					//ajax 获取后台数据开始
+					$.getJSON(appServiceApiUrl + "/API/contact.ashx", {
+							"action": "GetContact",
+							"GroupId": JSON.parse(localStorage.TOKEN_USER).GroupId
+						},
+						function(json) {
+							vm.groups = json.groups;
+
+							localStorage.setItem("groups", JSON.stringify(json.groups));
+							var _count = 0;
+							var _groups = JSON.parse(localStorage.groups);
+							_groups.forEach(function(item, index) {
+								var _users = item.users;
+								_users.forEach(function(obj, i) {
+									obj.Tximg = "";
+									_count++;
+								});
+							});
+							vm.count = _count;
+							localStorage.setItem("groups", JSON.stringify(_groups));
+						});
+				}
+			}
+		});
+	</script>
+
+</html>

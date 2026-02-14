@@ -1,0 +1,120 @@
+/*****************************全局*****************************/
+
+  body {
+  	font-family: 微软雅黑, 宋体, Arial;
+  	width: 100%;
+  	height: 100%;
+  	background-color: #fff;
+  	font-size: 16px;
+  	background-color: #efeff4;
+  }
+
+  a:focus,
+  a:hover {
+  	text-decoration: none;
+  }
+
+  .mui-row {
+  	background-color: #fff;
+  	padding-bottom: 50px;
+  }
+
+  .mine-top {
+  	height: 15px;
+  	background-color: #16A2FF;
+  }
+
+  .mine-top-bg {
+  	background: url(../imgs/mine-top.png) no-repeat;
+  	background-size: contain;
+  	text-align: center;
+  }
+
+  .avatar {
+  	width: 80px;
+  	height: 80px;
+  	display: inline-block;
+  	border-radius: 50%;
+  	margin-top: -10px;
+  	-webkit-box-shadow: 1px 1px 10px #aaa;
+  	border: 2px solid #fff;
+  	background-color: #fff;
+  	z-index: 999;
+  }
+
+  .userCname {
+  	color: #5a5a5a;
+  }
+
+  .dept {
+  	position: absolute;
+  	top: 50px;
+  	left: 56%;
+  	color: #fff;
+  	font-size: 11px;
+  	padding: 0px 8px;
+  	background-color: #FFBC2D;
+  	border-radius: 10px;
+  }
+
+  .mui-table-view {
+  	margin-top: 20px;
+  }
+
+  .mui-table-view.info {
+  	margin-top: 0;
+  }
+
+  .mui-table-view.info:before {
+  	height: 0;
+  }
+
+  .mui-table-view-cell {
+  	padding: 16px 22px;
+  }
+
+  .mui-table-view-cell>a:not(.logout) {
+  	margin: -16px -22px;
+  	/*vertical-align: middle;*/
+  }
+
+  .mui-table-view-cell>a:not(.logout).mui-active {}
+
+  .mui-table-view-cell:after {
+  	background-color: #eaeaea;
+  	left: 48px;
+  }
+
+  .iconfont:before {
+  	font-size: 26px;
+  	padding-right: 8px;
+  	vertical-align: middle;
+  }
+
+  .icon-info:before {
+  	color: #4DC350;
+  }
+
+  .icon-changepwd:before {
+  	color: #FF576A;
+  }
+
+  .icon-jifen:before {
+  	color: #FF943E;
+  }
+
+  .icon-label:before {
+  	color: #16A2FF;
+  }
+
+  .icon-setting:before {
+  	color: #575a5a;
+  }
+
+  .version-update {
+  	display: none;
+  	color: red;
+		font-size: 12px;
+		margin-right: 20px;
+		font-style: normal;
+  }

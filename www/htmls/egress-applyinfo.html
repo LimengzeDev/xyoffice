@@ -1,0 +1,170 @@
+<!doctype html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<title></title>
+	<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+	<link href="../css/mui.min.css" rel="stylesheet" />
+	<link rel="stylesheet" href="../js/layDate-v5.0.9/theme/default/laydate.css">
+	<link rel="stylesheet" href="../js/jquery.uploadify-v3.1/uploadify.css">
+	<link href="../css/flow.css" rel="stylesheet" />
+	<style>
+		.input-inline {
+			padding-top: 13px;
+		}
+
+		.input-block {
+			padding-top: 7px;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="content">
+		<div class="form-list" style="min-height:0; padding:0 10px;">
+			<div class="items ">
+				<div class="form-item" v-text="title"></div>
+			</div>
+			<div class="items ">
+				<div class="form-item">
+					<label class="form-label">申请编号</label>
+					<div class="input-inline" v-text="applyno"></div>
+				</div>
+			</div>
+			<div class="items ">
+				<div class="form-item">
+					<label class="form-label">审批状态</label>
+					<div class="input-inline" v-text="statustext"></div>
+				</div>
+			</div>
+
+			<form-view v-for="(element,index) in formData" :key="index" :label="element.label" :text="element.text"></form-view>
+		</div>
+		<!--  流程-->
+		<div class="form-list" style="margin-top:10px;min-height: 0;">
+			<flow-show v-for="(element,index) in flowdata" :key="index" :label="element.label" :text="element.text" :name="element.name"
+			    :mark="element.mark" :id="element.id" :status="element.status" :time="element.time" :img="element.img.split('|')[0]"></flow-show>
+		</div>
+		<div class="submit" v-if="statustext=='待审批'">
+			<input type="button" class="mui-btn mui-btn-danger" value="撤销" @click="cehui">
+		</div>
+	</div>
+	<script type="text/javascript" src="../js/app.js" ></script>
+	<script src="../js/mui.min.js"></script>
+	<script type="text/javascript" src="../js/jquery-1.8.3.min.js"></script>
+	<script src="../js/jquery.uploadify-v3.1/jquery.uploadify-3.1.js"></script>
+	<script src="../js/jquery.uploadify-v3.1/UploadFile.js"></script>
+	<script type="text/javascript" src="../js/vue.min.js"></script>
+	<script src="../js/render/form-view.js"></script>
+	<script src="../js/render/flow-show.js"></script>
+	<script type="text/javascript">
+		mui.init();
+		(function ($) {
+			Date.prototype.Format = function (fmt) { //author: meizz
+				var o = {
+					"M+": this.getMonth() + 1, //月份
+					"d+": this.getDate(), //日
+					"H+": this.getHours(), //小时
+					"m+": this.getMinutes(), //分
+					"s+": this.getSeconds(), //秒
+					"q+": Math.floor((this.getMonth() + 3) / 3), //季度
+					"S": this.getMilliseconds() //毫秒
+				};
+				if (/(y+)/.test(fmt)) fmt = fmt.replace(RegExp.$1, (this.getFullYear() + "").substr(4 - RegExp.$1
+					.length));
+				for (var k in o)
+					if (new RegExp("(" + k + ")").test(fmt)) fmt = fmt.replace(RegExp.$1, (RegExp.$1.length ==
+						1) ? (o[k]) : (("00" + o[k]).substr(("" + o[k]).length)));
+				return fmt;
+			}
+			$.getUrlParam = function (name) {
+				var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+				var r = window.location.search.substr(1).match(reg);
+				if (r != null && r != undefined) return unescape(r[2]);
+				return null;
+			};
+		})(jQuery);
+
+		var vm = new Vue({
+			el: '.content',
+			data: {
+				formData: {},
+				title: '',
+				applyno: '',
+				statustext: '',
+				id: $.getUrlParam("Id"),
+				flowdata: {},
+				list: '',
+			},
+			computed: {},
+			methods: {
+				getRecord: function () {
+					var _self = this;
+					$.ajax({
+						type: 'get',
+						url: appServiceApiUrl+'/api/approve_record.ashx?action=getRecord',
+						data: {
+							id: this.id
+						},
+						dataType: 'json',
+						success: function (result) {
+							if (result.code == "0") {
+								_self.formData = JSON.parse(result.msg);
+								_self.title = result.title;
+								_self.applyno = result.applyno;
+								_self.statustext = result.statustext;
+								_self.flowdata = JSON.parse(result.flowdata != "[" ? result.flowdata : "{}");
+							}
+						}
+					})
+				},
+				handlerValueChange: function (id, label, text, value) {
+					this.formData[id] = {
+						label: label,
+						text: text,
+						value: value
+					}
+				},
+				cehui: function () {
+					$.ajax({
+						type: 'post',
+						url: appServiceApiUrl+'/api/approve_record.ashx?action=cehui',
+						data: {
+							id: this.id,
+						},
+						dataType: 'json',
+						success: function (result) {
+							mui.alert(result.msg);
+							if (result.code == "0") {
+								// 跳转
+								//关闭当前窗口
+								setTimeout(function () {
+									mui.back();
+								}, 150)
+							}
+						}
+					})
+				}
+			},
+			beforeCreate: function () {
+				this.$nextTick(function () {
+					this.getRecord();
+				})
+			},
+		})
+		//监听自定义事件，获取详情
+		document.addEventListener('egress-applyinfo', function (event) {
+
+			var id = event.detail.list.Id;
+			if (!id) {
+				return;
+			}
+			//前页传入的数据，直接渲染，无需等待ajax请求详情后
+			vm.id = id
+			vm.getRecord();
+		});
+	</script>
+</body>
+
+</html>
